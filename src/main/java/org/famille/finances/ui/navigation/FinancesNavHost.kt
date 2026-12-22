@@ -70,6 +70,9 @@ import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 import java.util.Optional
 import java.util.concurrent.ExecutorService
+import androidx.compose.material3.OutlinedButton
+import org.famille.finances.ui.components.CompteFormDialog
+import org.famille.finances.ui.components.NatureFormDialog
 
 object FinancesRoutes {
     const val COMPTES = "comptes"
@@ -90,6 +93,7 @@ fun FinancesNavHost(
     importJsonStream: suspend (InputStream) -> ImportJson.ImportReport = {
         ImportJson.ImportReport(0, 0, 0, 0, 0)
     },
+    editionComptesNaturesActif: Boolean = false,
     onSyncCompleted: () -> Unit = {}
 ) {
     var reloadTrigger by remember { mutableIntStateOf(0) }
@@ -115,6 +119,7 @@ fun FinancesNavHost(
             var compteTauxOuvert by remember { mutableStateOf<Compte?>(null) }
             var tauxCompteOuvert by remember { mutableStateOf<List<TauxInteret>>(emptyList()) }
             var chargementTaux by remember { mutableStateOf(false) }
+            var erreurTaux by remember { mutableStateOf<String?>(null) }
 
             LaunchedEffect(reloadTrigger) {
                 dbExecutor.execute {
@@ -173,6 +178,7 @@ fun FinancesNavHost(
                         moisCourant = mois,
                         dernierePerequation = dernierePerequation,
                         operations = readyData?.operationsMois ?: emptyList(),
+                        nomsNaturesParId = natures.associate { it.id() to it.libelle() },
                         chargement = readyData?.isLoadingDetail ?: true,
                         erreur = (vmState as? UiState.Error)?.message
                     )
@@ -233,6 +239,10 @@ fun FinancesNavHost(
                     }
                 }
 
+            var compteEnEdition by remember { mutableStateOf<Compte?>(null) }
+            var afficherCreationCompte by remember { mutableStateOf(false) }
+            var erreurEditionCompte by remember { mutableStateOf<String?>(null) }
+
             Column(modifier = Modifier.fillMaxSize()) {
                 JsonSyncCard(
                     exportJsonProvider = exportJsonProvider,
@@ -243,6 +253,24 @@ fun FinancesNavHost(
                         onSyncCompleted()
                     }
                 )
+
+                if (editionComptesNaturesActif) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                erreurEditionCompte = null
+                                afficherCreationCompte = true
+                            }
+                        ) {
+                            Text("Nouveau compte")
+                        }
+                    }
+                }
 
                 if (vmState is UiState.Error && comptesAffiches.isEmpty()) {
                     Text(
@@ -278,16 +306,183 @@ fun FinancesNavHost(
                         onNouvellePerequation = {
                             comptesVm.ouvrirFeuille(FeuilleCompte.AjustementForm())
                         },
-                        onVoirTaux = ouvrirHistoriqueTaux
+                        onVoirTaux = ouvrirHistoriqueTaux,
+                        editionActif = editionComptesNaturesActif,
+                        onEditerCompte = { compte ->
+                            erreurEditionCompte = null
+                            afficherCreationCompte = false
+                            compteEnEdition = compte
+                        }
                     )
                 }
             }
 
             compteTauxOuvert?.let { compte ->
+                val rechargerTaux: () -> Unit = {
+                    chargementTaux = true
+                    dbExecutor.execute {
+                        val liste = runCatching {
+                            metierProvider().listerTauxPourCompte(compte.id())
+                        }.getOrDefault(emptyList())
+                        mainHandler.post {
+                            tauxCompteOuvert = liste
+                            chargementTaux = false
+                        }
+                    }
+                }
                 HistoriqueTauxLectureSheet(
                     nomCompte = compte.nom(),
                     taux = if (chargementTaux) emptyList() else tauxCompteOuvert,
-                    onDismiss = { compteTauxOuvert = null }
+                    onDismiss = {
+                        erreurTaux = null
+                        compteTauxOuvert = null
+                    },
+                    editionActif = editionComptesNaturesActif,
+                    erreurAction = erreurTaux,
+                    onCreerTaux = { date, valeur ->
+                        dbExecutor.execute {
+                            val res = runCatching {
+                                metierProvider().creerTaux(compte.id(), date, valeur)
+                                val c = FinancesContainer.getInstance()
+                                runCatching {
+                                    metierProvider().supprimerPerequationsOuInterets(compte.id(), date)
+                                }
+                                c.calculDeltaAjustement().invaliderTousDeltas()
+                                c.statistiquesDepensesNatureService().viderCache()
+                            }
+                            mainHandler.post {
+                                res.fold(
+                                    onSuccess = {
+                                        erreurTaux = null
+                                        rechargerTaux()
+                                        reloadTrigger++
+                                    },
+                                    onFailure = { err ->
+                                        erreurTaux = err.message ?: "Erreur création taux"
+                                    }
+                                )
+                            }
+                        }
+                    },
+                    onModifierTaux = { idTaux, date, valeur ->
+                        dbExecutor.execute {
+                            val res = runCatching {
+                                metierProvider().mettreAJourTaux(idTaux, date, valeur)
+                                val c = FinancesContainer.getInstance()
+                                runCatching {
+                                    metierProvider().supprimerPerequationsOuInterets(compte.id(), date)
+                                }
+                                c.calculDeltaAjustement().invaliderTousDeltas()
+                                c.statistiquesDepensesNatureService().viderCache()
+                            }
+                            mainHandler.post {
+                                res.fold(
+                                    onSuccess = {
+                                        erreurTaux = null
+                                        rechargerTaux()
+                                        reloadTrigger++
+                                    },
+                                    onFailure = { err ->
+                                        erreurTaux = err.message ?: "Erreur mise à jour taux"
+                                    }
+                                )
+                            }
+                        }
+                    },
+                    onSupprimerTaux = { idTaux ->
+                        dbExecutor.execute {
+                            val res = runCatching {
+                                metierProvider().supprimerTaux(idTaux)
+                                val c = FinancesContainer.getInstance()
+                                runCatching {
+                                    metierProvider().supprimerPerequationsOuInterets(compte.id(), compte.dateDebut())
+                                }
+                                c.calculDeltaAjustement().invaliderTousDeltas()
+                                c.statistiquesDepensesNatureService().viderCache()
+                            }
+                            mainHandler.post {
+                                res.fold(
+                                    onSuccess = {
+                                        erreurTaux = null
+                                        rechargerTaux()
+                                        reloadTrigger++
+                                    },
+                                    onFailure = { err ->
+                                        erreurTaux = err.message ?: "Erreur suppression taux"
+                                    }
+                                )
+                            }
+                        }
+                    }
+                )
+            }
+
+            if (afficherCreationCompte || compteEnEdition != null) {
+                val initial = compteEnEdition
+                CompteFormDialog(
+                    initial = initial,
+                    erreur = erreurEditionCompte,
+                    onDismiss = {
+                        afficherCreationCompte = false
+                        compteEnEdition = null
+                        erreurEditionCompte = null
+                    },
+                    onConfirm = { compteSaisi ->
+                        dbExecutor.execute {
+                            val res = runCatching {
+                                val metier = metierProvider()
+                                if (initial == null) metier.creerCompte(compteSaisi)
+                                else metier.mettreAJourCompte(compteSaisi)
+                                val c = FinancesContainer.getInstance()
+                                runCatching {
+                                    if (initial != null) {
+                                        metier.supprimerPerequationsOuInterets(initial.id(), compteSaisi.dateDebut())
+                                    }
+                                }
+                                c.calculDeltaAjustement().invaliderTousDeltas()
+                                c.statistiquesDepensesNatureService().viderCache()
+                            }
+                            mainHandler.post {
+                                res.fold(
+                                    onSuccess = {
+                                        afficherCreationCompte = false
+                                        compteEnEdition = null
+                                        erreurEditionCompte = null
+                                        reloadTrigger++
+                                    },
+                                    onFailure = { err ->
+                                        erreurEditionCompte = err.message ?: "Erreur compte"
+                                    }
+                                )
+                            }
+                        }
+                    },
+                    onDelete = initial?.let { cible ->
+                        {
+                            dbExecutor.execute {
+                                val res = runCatching {
+                                    metierProvider().supprimerCompte(cible.id())
+                                    val c = FinancesContainer.getInstance()
+                                    c.calculDeltaAjustement().invaliderTousDeltas()
+                                    c.statistiquesDepensesNatureService().viderCache()
+                                }
+                                mainHandler.post {
+                                    res.fold(
+                                        onSuccess = {
+                                            if (detailOuvertId == cible.id()) detailOuvertId = null
+                                            afficherCreationCompte = false
+                                            compteEnEdition = null
+                                            erreurEditionCompte = null
+                                            reloadTrigger++
+                                        },
+                                        onFailure = { err ->
+                                            erreurEditionCompte = err.message ?: "Erreur suppression compte"
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
                 )
             }
 
@@ -429,6 +624,17 @@ fun FinancesNavHost(
                 )
             }
 
+            var natureEnEdition by remember { mutableStateOf<Nature?>(null) }
+            var afficherCreationNature by remember { mutableStateOf(false) }
+            var erreurCrudNature by remember { mutableStateOf<String?>(null) }
+
+            val estNatureTechnique: (Long) -> Boolean = { id ->
+                id == ConfigurationFinancesService.ID_SOLDE_OPERATION ||
+                        id == ConfigurationFinancesService.ID_PEREQUATION_OPERATION ||
+                        id == ConfigurationFinancesService.ID_INTERETS_OPERATION ||
+                        id == ConfigurationFinancesService.ID_VIREMENT_OPERATION
+            }
+
             NaturesRootScreen(
                 natures = natures,
                 detailState = detailState,
@@ -436,6 +642,18 @@ fun FinancesNavHost(
                 onCloseDetail = { natureSelectionnee = null },
                 onChangeMode = { nouveauMode: ModeAffichageNature -> mode = nouveauMode },
                 onChangeMois = { nouveauMois: YearMonth -> moisCourant = nouveauMois },
+                editionActif = editionComptesNaturesActif,
+                onCreerNature = {
+                    erreurCrudNature = null
+                    afficherCreationNature = true
+                },
+                onEditerNature = { nat ->
+                    if (!estNatureTechnique(nat.id())) {
+                        erreurCrudNature = null
+                        afficherCreationNature = false
+                        natureEnEdition = nat
+                    }
+                },
                 onOperationClick = { op ->
                     if (op.typeTransaction() != TypeTransaction.INTERET &&
                         op.typeTransaction() != TypeTransaction.PEREQUATION
@@ -514,6 +732,84 @@ fun FinancesNavHost(
                     },
                     onSaveAjustement = {},
                     onSaveVirement = {}
+                )
+            }
+            if (afficherCreationNature || natureEnEdition != null) {
+                val initial = natureEnEdition
+                val estTechnique = initial != null && estNatureTechnique(initial.id())
+
+                NatureFormDialog(
+                    initial = initial,
+                    erreur = if (estTechnique) "Nature technique protégée (modification/suppression impossible)." else erreurCrudNature,
+                    lectureSeule = estTechnique,
+                    onDismiss = {
+                        afficherCreationNature = false
+                        natureEnEdition = null
+                        erreurCrudNature = null
+                    },
+                    onConfirm = { libelle ->
+                        if (estTechnique) return@NatureFormDialog
+                        dbExecutor.execute {
+                            val res = runCatching {
+                                val metier = metierProvider()
+                                if (initial == null) {
+                                    metier.creerNature(libelle)
+                                } else {
+                                    metier.mettreAJourNature(initial.id(), libelle)
+                                }
+                                FinancesContainer.getInstance()
+                                    .statistiquesDepensesNatureService()
+                                    .viderCache()
+                            }
+                            mainHandler.post {
+                                res.fold(
+                                    onSuccess = {
+                                        afficherCreationNature = false
+                                        natureEnEdition = null
+                                        erreurCrudNature = null
+                                        natureReloadKey++
+                                        reloadTrigger++
+                                    },
+                                    onFailure = { err ->
+                                        erreurCrudNature =
+                                            err.message ?: "Erreur lors de l'enregistrement"
+                                    }
+                                )
+                            }
+                        }
+                    },
+                    onDelete = if (initial != null && !estTechnique) {
+                        {
+                            dbExecutor.execute {
+                                val res = runCatching {
+                                    metierProvider().supprimerNature(initial.id())
+                                    FinancesContainer.getInstance()
+                                        .statistiquesDepensesNatureService()
+                                        .viderCache()
+                                }
+                                mainHandler.post {
+                                    res.fold(
+                                        onSuccess = {
+                                            if (natureSelectionnee?.id() == initial.id()) {
+                                                natureSelectionnee = null
+                                            }
+                                            afficherCreationNature = false
+                                            natureEnEdition = null
+                                            erreurCrudNature = null
+                                            natureReloadKey++
+                                            reloadTrigger++
+                                        },
+                                        onFailure = { err ->
+                                            erreurCrudNature =
+                                                err.message ?: "Erreur lors de la suppression"
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        null
+                    }
                 )
             }
         }

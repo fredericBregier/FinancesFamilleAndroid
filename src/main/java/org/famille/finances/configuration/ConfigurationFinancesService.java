@@ -18,6 +18,7 @@ public class ConfigurationFinancesService {
     public static final long ID_VIREMENT_OPERATION = 4;
     public static final int MIN_SAUVEGARDES_AUTO = 1;
     public static final int MAX_SAUVEGARDES_AUTO = 50;
+    public static final int DEFAUT_SAUVEGARDES_AUTO = 10;
     public static final int MIN_HISTORIQUE = 1;
     public static final int MAX_HISTORIQUE = 30;
     public static final int MIN_ANNEES_FUTURES = 5;
@@ -43,6 +44,7 @@ public class ConfigurationFinancesService {
     private int projectionAnnees;
     private int minAnneeProjection;
     private int maxAnneeProjection;
+    private boolean editionComptesNaturesActif;
 
     public ConfigurationFinancesService(final Context context,
                                         final AndroidFinancesConfigStore store) {
@@ -77,6 +79,32 @@ public class ConfigurationFinancesService {
         return res;
     }
 
+    private void enregistrerDansStore() {
+        final FinancesConfig config = new FinancesConfig(
+                new FinancesConfig.StockageConfig(
+                        cheminBdd.isBlank() ? java.util.Optional.empty() : java.util.Optional.of(cheminBdd),
+                        cheminSauvegarde.isBlank() ? java.util.Optional.empty() : java.util.Optional.of(cheminSauvegarde),
+                        getMaxBackups()
+                ),
+                new FinancesConfig.BaseConfig(
+                        nomBaseCourant,
+                        historiqueCourant,
+                        maxHistoriqueBases
+                ),
+                new FinancesConfig.GraphiquesConfig(
+                        anneesFutures,
+                        exclureVirementsDefaut,
+                        projectionAnnees,
+                        minAnneeProjection,
+                        maxAnneeProjection
+                ),
+                new FinancesConfig.EditionConfig(
+                        editionComptesNaturesActif
+                )
+        );
+        store.save(config);
+    }
+
     public void chargerDepuisStore() {
         final FinancesConfig config = store.load();
         this.cheminBdd = normaliserTexte(config.stockage().cheminBdd().orElse(""));
@@ -94,6 +122,9 @@ public class ConfigurationFinancesService {
                 Math.max(MIN_PROJECTION_ANNEES, config.graphiques().projectionAnnees());
         this.minAnneeProjection = config.graphiques().minAnneeProjection();
         this.maxAnneeProjection = config.graphiques().maxAnneeProjection();
+
+        this.editionComptesNaturesActif =
+                config.edition() != null && config.edition().comptesNaturesActif();
 
         assurerDossiersStockageExistants();
         log.info("Config Android chargée: base={} bdd={} sauv={}", nomBaseCourant, dossierBdd(),
@@ -175,5 +206,19 @@ public class ConfigurationFinancesService {
                 brut.replace('/', '_').replace('\\', '_').replaceAll("[^a-zA-Z0-9._-]", "_");
         final String base = nettoye.isBlank() ? "finances" : nettoye;
         return base.endsWith(".db") ? base : base + ".db";
+    }
+
+    public boolean isEditionComptesNaturesActif() {
+        return editionComptesNaturesActif;
+    }
+
+    public void setEditionComptesNaturesActif(final boolean actif) {
+        this.editionComptesNaturesActif = actif;
+        enregistrerDansStore();
+    }
+
+    public void setMaxBackups(final int valeur) {
+        this.maxBackups = Math.max(MIN_SAUVEGARDES_AUTO, Math.min(MAX_SAUVEGARDES_AUTO, valeur));
+        enregistrerDansStore();
     }
 }

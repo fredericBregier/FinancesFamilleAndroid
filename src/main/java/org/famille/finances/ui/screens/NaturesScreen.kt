@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -45,6 +47,13 @@ private val IDS_NATURES_TECHNIQUES_MASQUEES = setOf(
     ConfigurationFinancesService.ID_INTERETS_OPERATION
 )
 
+private val IDS_NATURES_TECHNIQUES_PROTEGEES = setOf(
+    ConfigurationFinancesService.ID_SOLDE_OPERATION,
+    ConfigurationFinancesService.ID_PEREQUATION_OPERATION,
+    ConfigurationFinancesService.ID_INTERETS_OPERATION,
+    ConfigurationFinancesService.ID_VIREMENT_OPERATION
+)
+
 private val MOIS_FORMATTER = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH)
 
 fun filtrerNaturesLecture(natures: List<Nature>): List<Nature> {
@@ -57,27 +66,48 @@ fun filtrerNaturesLecture(natures: List<Nature>): List<Nature> {
 
 @Composable
 fun NaturesRootScreen(
-    natures: List<Nature>, detailState: DetailNatureUiState?, onSelectNature: (Nature) -> Unit,
-    onCloseDetail: () -> Unit, onChangeMode: (ModeAffichageNature) -> Unit,
-    onChangeMois: (YearMonth) -> Unit, modifier: Modifier = Modifier,
-    onOperationClick: (OperationAffichage) -> Unit = {}
+    natures: List<Nature>,
+    detailState: DetailNatureUiState?,
+    onSelectNature: (Nature) -> Unit,
+    onCloseDetail: () -> Unit,
+    onChangeMode: (ModeAffichageNature) -> Unit,
+    onChangeMois: (YearMonth) -> Unit,
+    modifier: Modifier = Modifier,
+    onOperationClick: (OperationAffichage) -> Unit = {},
+    editionActif: Boolean = false,
+    onCreerNature: () -> Unit = {},
+    onEditerNature: (Nature) -> Unit = {}
 ) {
     if (detailState == null) {
         ListeNaturesScreen(
-            natures = natures, onSelectNature = onSelectNature, modifier = modifier
+            natures = natures,
+            onSelectNature = onSelectNature,
+            modifier = modifier,
+            editionActif = editionActif,
+            onCreerNature = onCreerNature,
+            onEditerNature = onEditerNature
         )
     } else {
         DetailNatureScreen(
-            state = detailState, onBack = onCloseDetail, onChangeMode = onChangeMode,
-            onChangeMois = onChangeMois, modifier = modifier,
-            onOperationClick = onOperationClick
+            state = detailState,
+            onBack = onCloseDetail,
+            onChangeMode = onChangeMode,
+            onChangeMois = onChangeMois,
+            modifier = modifier,
+            onOperationClick = onOperationClick,
+            editionActif = editionActif
         )
     }
 }
 
 @Composable
 private fun ListeNaturesScreen(
-    natures: List<Nature>, onSelectNature: (Nature) -> Unit, modifier: Modifier = Modifier
+    natures: List<Nature>,
+    onSelectNature: (Nature) -> Unit,
+    modifier: Modifier = Modifier,
+    editionActif: Boolean = false,
+    onCreerNature: () -> Unit = {},
+    onEditerNature: (Nature) -> Unit = {}
 ) {
     val naturesFiltrees = remember(natures) { filtrerNaturesLecture(natures) }
 
@@ -95,9 +125,23 @@ private fun ListeNaturesScreen(
         ) {
             Text("Natures", style = MaterialTheme.typography.headlineSmall)
             Text(
-                text = "Lecture seule", style = MaterialTheme.typography.labelMedium,
+                text = if (editionActif) "Édition active" else "Lecture seule",
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+
+        if (editionActif) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                Button(onClick = onCreerNature) {
+                    Text("Nouvelle nature")
+                }
+            }
         }
 
         if (naturesFiltrees.isEmpty()) {
@@ -108,26 +152,39 @@ private fun ListeNaturesScreen(
             }
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(naturesFiltrees, key = { it.id() }) { nature ->
+                    val estTechnique = nature.id() in IDS_NATURES_TECHNIQUES_PROTEGEES
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onSelectNature(nature) }) {
+                            .clickable { onSelectNature(nature) }
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(14.dp),
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = nature.libelle(),
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.weight(1f)
                             )
+                            if (editionActif && !estTechnique) {
+                                IconButton(onClick = { onEditerNature(nature) }) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Edit,
+                                        contentDescription = "Modifier la nature"
+                                    )
+                                }
+                            }
                             Text(
-                                text = "Voir", style = MaterialTheme.typography.labelMedium,
+                                text = "Voir",
+                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -140,9 +197,13 @@ private fun ListeNaturesScreen(
 
 @Composable
 private fun DetailNatureScreen(
-    state: DetailNatureUiState, onBack: () -> Unit, onChangeMode: (ModeAffichageNature) -> Unit,
-    onChangeMois: (YearMonth) -> Unit, modifier: Modifier = Modifier,
-    onOperationClick: (OperationAffichage) -> Unit
+    state: DetailNatureUiState,
+    onBack: () -> Unit,
+    onChangeMode: (ModeAffichageNature) -> Unit,
+    onChangeMois: (YearMonth) -> Unit,
+    modifier: Modifier = Modifier,
+    onOperationClick: (OperationAffichage) -> Unit,
+    editionActif: Boolean = false
 ) {
     val operationsAffichees = remember(
         state.mode, state.operationsMois, state.operationsGlobales
@@ -184,7 +245,8 @@ private fun DetailNatureScreen(
                     text = state.nature.libelle(), style = MaterialTheme.typography.titleLarge
                 )
                 Text(
-                    text = "Consultation uniquement", style = MaterialTheme.typography.bodySmall,
+                    text = if (editionActif) "Consultation et édition" else "Consultation uniquement",
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

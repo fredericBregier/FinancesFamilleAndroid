@@ -22,13 +22,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.TextButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.famille.finances.backend.ImportJson
+import org.famille.finances.backend.AndroidJsonBackupManager
 import org.json.JSONObject
+import java.io.File
 import java.io.InputStream
 import java.nio.charset.StandardCharsets
+import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -44,6 +52,8 @@ fun JsonSyncCard(
     var status by remember { mutableStateOf("Prêt.") }
     var pendingJsonToWrite by remember { mutableStateOf<String?>(null) }
     var pendingExportSummary by remember { mutableStateOf<String?>(null) }
+    var showBackupPicker by remember { mutableStateOf(false) }
+    var backupToConfirm by remember { mutableStateOf<File?>(null) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -130,6 +140,98 @@ fun JsonSyncCard(
                 ) {
                     Text("Importer JSON")
                 }
+            }
+            val backups = remember(status, showBackupPicker) {
+                AndroidJsonBackupManager.listBackups(context)
+            }
+            if (backups.isNotEmpty()) {
+                val latest = backups.first()
+                OutlinedButton(
+                    onClick = { showBackupPicker = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Restaurer un backup (${backups.size} dispo — dernier : ${latest.name})")
+                }
+            }
+
+            if (showBackupPicker) {
+                AlertDialog(
+                    onDismissRequest = { showBackupPicker = false },
+                    title = { Text("Choisir une sauvegarde locale") },
+                    text = {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(backups, key = { it.absolutePath }) { file ->
+                                val dateLabel = DateFormat.getDateTimeInstance(
+                                    DateFormat.SHORT,
+                                    DateFormat.SHORT,
+                                    Locale.FRANCE
+                                ).format(Date(file.lastModified()))
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            showBackupPicker = false
+                                            backupToConfirm = file
+                                        }
+                                        .padding(vertical = 8.dp)
+                                ) {
+                                    Text(file.name, style = MaterialTheme.typography.bodyMedium)
+                                    Text(
+                                        "$dateLabel • ${file.length()} octets",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {},
+                    dismissButton = {
+                        TextButton(onClick = { showBackupPicker = false }) {
+                            Text("Fermer")
+                        }
+                    }
+                )
+            }
+
+            backupToConfirm?.let { target ->
+                AlertDialog(
+                    onDismissRequest = { backupToConfirm = null },
+                    title = { Text("Confirmer la restauration") },
+                    text = {
+                        Text(
+                            "Remplacer les données actuelles par ${target.name} ? " +
+                                    "Un backup automatique de l'état actuel sera créé avant l'import."
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                backupToConfirm = null
+                                scope.launch {
+                                    val result = withContext(Dispatchers.IO) {
+                                        runCatching {
+                                            target.inputStream().use { input -> importJsonStream(input) }
+                                        }
+                                    }
+                                    status = result.fold(
+                                        onSuccess = { report ->
+                                            onSyncCompleted()
+                                            "Restauré ${target.name} : ${report.comptesImported} comptes, ${report.operationsImported} opérations."
+                                        },
+                                        onFailure = { "Erreur restauration : ${it.message}" }
+                                    )
+                                }
+                            }
+                        ) {
+                            Text("Restaurer")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { backupToConfirm = null }) {
+                            Text("Annuler")
+                        }
+                    }
+                )
             }
             Text(
                 text = status, style = MaterialTheme.typography.bodySmall

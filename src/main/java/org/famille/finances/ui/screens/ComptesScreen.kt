@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -22,6 +23,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -91,14 +93,18 @@ fun ComptesRootScreen(
     onNouveauVirement: () -> Unit,
     onNouvellePerequation: () -> Unit,
     modifier: Modifier = Modifier,
-    onVoirTaux: (Compte) -> Unit = {}
+    onVoirTaux: (Compte) -> Unit = {},
+    editionActif: Boolean = false,
+    onEditerCompte: (Compte) -> Unit = {}
 ) {
     if (detailState == null) {
         ListeComptesScreen(
             comptes = comptes,
             onSelectCompte = onSelectCompte,
             onVoirTaux = onVoirTaux,
-            modifier = modifier
+            modifier = modifier,
+            editionActif = editionActif,
+            onEditerCompte = onEditerCompte
         )
     } else {
         DetailCompteScreen(
@@ -119,7 +125,9 @@ private fun ListeComptesScreen(
     comptes: List<CompteResumeUi>,
     onSelectCompte: (Long) -> Unit,
     onVoirTaux: (Compte) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    editionActif: Boolean = false,
+    onEditerCompte: (Compte) -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -157,6 +165,14 @@ private fun ListeComptesScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.weight(1f)
                             )
+                            if (editionActif) {
+                                IconButton(onClick = { onEditerCompte(item.compte) }) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Edit,
+                                        contentDescription = "Modifier le compte"
+                                    )
+                                }
+                            }
                             Text(
                                 "${item.soldeActuel} €",
                                 style = MaterialTheme.typography.titleMedium,
@@ -189,11 +205,12 @@ private fun ListeComptesScreen(
                                     )
                                 }
                             }
-                            if (!item.compte.tauxInterets().isNullOrEmpty()) {
-                                androidx.compose.material3.TextButton(
+                            val hasTaux = !item.compte.tauxInterets().isNullOrEmpty()
+                            if (hasTaux || editionActif) {
+                                TextButton(
                                     onClick = { onVoirTaux(item.compte) }
                                 ) {
-                                    Text("Taux")
+                                    Text(if (hasTaux) "Taux" else "+ Taux")
                                 }
                             }
                         }
@@ -307,8 +324,12 @@ private fun DetailCompteScreen(
                 val op = ligne.operation
                 val freqLabel = formaterFrequence(op)
                 val virementTag = if (op.virement() != null) " • Virement" else ""
+                val nomNature = state.nomsNaturesParId[op.idNature()]
                 val meta = buildString {
                     append("${op.date()} • ${op.typeTransaction().name}")
+                    if (!nomNature.isNullOrBlank()) {
+                        append(" • $nomNature")
+                    }
                     append(virementTag)
                     if (freqLabel != null) {
                         append(" • $freqLabel")

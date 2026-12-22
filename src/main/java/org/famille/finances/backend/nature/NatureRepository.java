@@ -49,4 +49,40 @@ public final class NatureRepository {
         final String libelle = c.isNull(1) ? "" : c.getString(1);
         return new NatureEntity().setId(id).setLibelle(libelle);
     }
+
+    public Nature creerNature(final String libelle) {
+        final String propre = libelle == null ? "" : libelle.trim();
+        if (propre.isEmpty()) {
+            throw new IllegalArgumentException("Le libellé de nature est obligatoire");
+        }
+        final android.content.ContentValues values = new android.content.ContentValues();
+        values.put("libelle", propre);
+        final long id = db.insertOrThrow("NatureEntity", null, values);
+        return new Nature(id, propre);
+    }
+
+    public void mettreAJourNature(final long id, final String libelle) {
+        verifierNatureModifiable(id);
+        final String propre = libelle == null ? "" : libelle.trim();
+        if (propre.isEmpty()) {
+            throw new IllegalArgumentException("Le libellé de nature est obligatoire");
+        }
+        final android.content.ContentValues values = new android.content.ContentValues();
+        values.put("libelle", propre);
+        db.update("NatureEntity", values, "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    public void supprimerNature(final long id) {
+        verifierNatureModifiable(id);
+        db.delete("NatureEntity", "id = ?", new String[]{String.valueOf(id)});
+    }
+
+    private static void verifierNatureModifiable(final long id) {
+        if (id == ConfigurationFinancesService.ID_SOLDE_OPERATION
+                || id == ConfigurationFinancesService.ID_PEREQUATION_OPERATION
+                || id == ConfigurationFinancesService.ID_INTERETS_OPERATION
+                || id == ConfigurationFinancesService.ID_VIREMENT_OPERATION) {
+            throw new IllegalStateException("Nature technique protégée");
+        }
+    }
 }

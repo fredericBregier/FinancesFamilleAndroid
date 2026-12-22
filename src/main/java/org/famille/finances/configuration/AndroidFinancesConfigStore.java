@@ -23,7 +23,7 @@ public final class AndroidFinancesConfigStore {
     private static final String KEY_PROJECTION_ANNEES = "graphiques.projection_annees";
     private static final String KEY_MIN_ANNEE_PROJ = "graphiques.min_annee_projection";
     private static final String KEY_MAX_ANNEE_PROJ = "graphiques.max_annee_projection";
-
+    private static final String KEY_EDITION_COMPTES_NATURES = "edition.comptes_natures_actif";
     private final SharedPreferences prefs;
     private final ObjectMapper mapper;
 
@@ -54,11 +54,15 @@ public final class AndroidFinancesConfigStore {
         final int maxAnneeProj =
                 prefs.getInt(KEY_MAX_ANNEE_PROJ, d.graphiques().maxAnneeProjection());
 
+        final boolean editionComptesNaturesActif =
+                prefs.getBoolean(KEY_EDITION_COMPTES_NATURES, d.edition().comptesNaturesActif());
+
         return new FinancesConfig(
                 new FinancesConfig.StockageConfig(cheminBdd, cheminSauvegarde, maxBackups),
                 new FinancesConfig.BaseConfig(nomCourant, historique, maxHistorique),
                 new FinancesConfig.GraphiquesConfig(anneesFutures, exclureVirements,
-                        projectionAnnees, minAnneeProj, maxAnneeProj));
+                        projectionAnnees, minAnneeProj, maxAnneeProj),
+                new FinancesConfig.EditionConfig(editionComptesNaturesActif));
     }
 
     public void save(final FinancesConfig config) {
@@ -78,6 +82,8 @@ public final class AndroidFinancesConfigStore {
         editor.putInt(KEY_PROJECTION_ANNEES, config.graphiques().projectionAnnees());
         editor.putInt(KEY_MIN_ANNEE_PROJ, config.graphiques().minAnneeProjection());
         editor.putInt(KEY_MAX_ANNEE_PROJ, config.graphiques().maxAnneeProjection());
+
+        editor.putBoolean(KEY_EDITION_COMPTES_NATURES, config.edition().comptesNaturesActif());
 
         editor.apply();
     }

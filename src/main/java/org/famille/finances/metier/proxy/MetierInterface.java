@@ -60,6 +60,20 @@ public class MetierInterface {
                 .orElseGet(List::of);
     }
 
+    public TauxInteret creerTaux(final long idCompte, final LocalDate dateTaux,
+                                  final java.math.BigDecimal taux) {
+        return compteRepository.creerTaux(idCompte, dateTaux, taux);
+    }
+
+    public void mettreAJourTaux(final long id, final LocalDate dateTaux,
+                                final java.math.BigDecimal taux) {
+        compteRepository.mettreAJourTaux(id, dateTaux, taux);
+    }
+
+    public void supprimerTaux(final long id) {
+        compteRepository.supprimerTaux(id);
+    }
+
     // --- Natures (lecture seule sur Android) ---
 
     public List<Nature> listerNatures() {
@@ -204,5 +218,29 @@ public class MetierInterface {
     public void supprimerOperation(final long id) {
         LOG.debug("supprimerOperation {}", id);
         operationRepository.removeOperation(id);
+    }
+
+    public Nature creerNature(final String libelle) {
+        return natureRepository.creerNature(libelle);
+    }
+
+    public void mettreAJourNature(final long id, final String libelle) {
+        natureRepository.mettreAJourNature(id, libelle);
+    }
+
+    public void supprimerNature(final long id) {
+        natureRepository.supprimerNature(id);
+    }
+
+    public Compte creerCompte(final Compte compte) {
+        return compteRepository.creerCompte(compte);
+    }
+
+    public void mettreAJourCompte(final Compte compte) {
+        compteRepository.mettreAJourCompte(compte);
+    }
+
+    public void supprimerCompte(final long id) {
+        compteRepository.supprimerCompte(id);
     }
 }

@@ -7,25 +7,38 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import org.famille.finances.backend.AndroidJsonBackupManager
 import org.famille.finances.backend.AndroidJsonSync
 import org.famille.finances.backend.ExportJsonAndroid
 import org.famille.finances.backend.FinancesContainer
 import org.famille.finances.backend.ImportJson
+import org.famille.finances.configuration.ConfigurationFinancesService
 import org.famille.finances.metier.dto.ResultatDeltaAnnuel
 import org.famille.finances.metier.dto.TypeTransaction
+import org.famille.finances.ui.components.AProposDialog
+import org.famille.finances.ui.components.ConfigurationDialog
+import org.famille.finances.ui.components.lireAppInfo
 import org.famille.finances.ui.navigation.FinanceTab
 import org.famille.finances.ui.navigation.FinancesNavHost
 import org.famille.finances.ui.viewmodel.ComptesViewModelFactory
@@ -106,6 +119,25 @@ class MainActivity : ComponentActivity() {
         }
 
         val importJsonStream: suspend (InputStream) -> ImportJson.ImportReport = { input ->
+            // 1. Snapshot de sécurité avant remplacement complet
+            // 1. Snapshot de sécurité avant remplacement complet
+            val currentJson = runCatching { ExportJsonAndroid.exportToJson(applicationContext) }.getOrNull()
+            if (!currentJson.isNullOrBlank()) {
+                runCatching {
+                    val keepLast = container?.configurationService()?.maxBackups
+                        ?: ConfigurationFinancesService.DEFAUT_SAUVEGARDES_AUTO
+                    val backupFile = AndroidJsonBackupManager.createAutoBackup(
+                        context = applicationContext,
+                        jsonPayload = currentJson,
+                        keepLast = keepLast
+                    )
+                    Log.i("JsonSync", "Backup auto créé : ${backupFile.name} (keepLast=$keepLast)")
+                }.onFailure {
+                    Log.w("JsonSync", "Impossible de créer le backup auto avant import", it)
+                }
+            }
+
+            // 2. Import JSON existant
             val report = AndroidJsonSync.importFromStream(
                 context = applicationContext,
                 inputStream = input,
@@ -155,11 +187,43 @@ private fun FinancesMainScaffold(
     comptesFactory: ComptesViewModelFactory, exportJsonProvider: suspend () -> String,
     importJsonStream: suspend (InputStream) -> ImportJson.ImportReport, onSyncCompleted: () -> Unit
 ) {
+    val context = LocalContext.current
+    val appInfo = remember(context) { lireAppInfo(context) }
+    var afficherAPropos by remember { mutableStateOf(false) }
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
+    val configService = remember(container) { container.configurationService() }
+    var editionComptesNaturesActif by remember(configService) {
+        mutableStateOf(configService.isEditionComptesNaturesActif)
+    }
+    var maxBackups by remember(configService) {
+        mutableStateOf(configService.maxBackups)
+    }
+    var afficherConfig by remember { mutableStateOf(false) }
+
     Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Finances Famille") },
+                actions = {
+                    IconButton(onClick = { afficherConfig = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Settings,
+                            contentDescription = "Configuration"
+                        )
+                    }
+                    IconButton(onClick = { afficherAPropos = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = "À propos"
+                        )
+                    }
+                }
+            )
+        },
         bottomBar = {
             NavigationBar {
                 FinanceTab.entries.forEach { tab ->
@@ -185,7 +249,30 @@ private fun FinancesMainScaffold(
             navController = navController, metierProvider = { container.metierInterface() },
             dbExecutor = dbExecutor, factory = comptesFactory,
             exportJsonProvider = exportJsonProvider, importJsonStream = importJsonStream,
-            onSyncCompleted = onSyncCompleted, modifier = Modifier.padding(innerPadding)
+            onSyncCompleted = onSyncCompleted, editionComptesNaturesActif = editionComptesNaturesActif,
+            modifier = Modifier.padding(innerPadding)
+        )
+    }
+
+    if (afficherAPropos) {
+        AProposDialog(
+            appInfo = appInfo,
+            onDismiss = { afficherAPropos = false }
+        )
+    }
+    if (afficherConfig) {
+        ConfigurationDialog(
+            initialEditionActif = editionComptesNaturesActif,
+            initialMaxBackups = maxBackups,
+            onSave = { nouveauEditionActif, nouveauMaxBackups ->
+                configService.setEditionComptesNaturesActif(nouveauEditionActif)
+                configService.setMaxBackups(nouveauMaxBackups)
+                AndroidJsonBackupManager.pruneBackups(context, nouveauMaxBackups)
+                editionComptesNaturesActif = nouveauEditionActif
+                maxBackups = nouveauMaxBackups
+                afficherConfig = false
+            },
+            onDismiss = { afficherConfig = false }
         )
     }
 }

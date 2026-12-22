@@ -10,7 +10,6 @@ jackson = "2.23.1"
 desugar = "2.1.5"
 junit = "4.13.2"
 assertj = "3.27.7"
-leanback = "1.2.0"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -31,5 +30,4 @@ jackson-jsr310 = { module = "com.fasterxml.jackson.datatype:jackson-datatype-jsr
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar" }
 junit = { module = "junit:junit", version.ref = "junit" }
 assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
-androidx-leanback = { group = "androidx.leanback", name = "leanback", version.ref = "leanback" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }

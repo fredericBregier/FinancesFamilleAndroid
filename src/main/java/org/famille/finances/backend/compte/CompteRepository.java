@@ -24,6 +24,19 @@ public final class CompteRepository {
         this.tauxRepository = new TauxRepository(db);
     }
 
+    public TauxInteret creerTaux(final long idCompte, final LocalDate dateTaux,
+                                  final BigDecimal taux) {
+        return tauxRepository.creerTaux(idCompte, dateTaux, taux);
+    }
+
+    public void mettreAJourTaux(final long id, final LocalDate dateTaux, final BigDecimal taux) {
+        tauxRepository.mettreAJourTaux(id, dateTaux, taux);
+    }
+
+    public void supprimerTaux(final long id) {
+        tauxRepository.supprimerTaux(id);
+    }
+
     private static TypeCompte parseTypeCompte(final Cursor c, final int colIndex) {
         if (c.isNull(colIndex)) {
             return null;
@@ -83,5 +96,39 @@ public final class CompteRepository {
 
         return new CompteEntity().setId(id).setNom(nom).setBalanceInitial(balanceInitial)
                 .setDateDebut(dateDebut).setType(type);
+    }
+
+    public Compte creerCompte(final Compte compte) {
+        final String nom = compte.nom() == null ? "" : compte.nom().trim();
+        if (nom.isEmpty()) {
+            throw new IllegalArgumentException("Le nom du compte est obligatoire");
+        }
+        final android.content.ContentValues values = new android.content.ContentValues();
+        values.put("nom", nom);
+        values.put("balanceInitial", compte.balanceInitial() != null ? compte.balanceInitial().toPlainString() : "0");
+        values.put("dateDebut", compte.dateDebut() != null ? compte.dateDebut().toString() : null);
+        values.put("type", compte.type() != null ? compte.type().ordinal() : 0);
+        final long id = db.insertOrThrow("CompteEntity", null, values);
+        return recupererCompte(id).orElseThrow();
+    }
+
+    public void mettreAJourCompte(final Compte compte) {
+        final String nom = compte.nom() == null ? "" : compte.nom().trim();
+        if (nom.isEmpty()) {
+            throw new IllegalArgumentException("Le nom du compte est obligatoire");
+        }
+        final android.content.ContentValues values = new android.content.ContentValues();
+        values.put("nom", nom);
+        values.put("balanceInitial", compte.balanceInitial() != null ? compte.balanceInitial().toPlainString() : "0");
+        values.put("dateDebut", compte.dateDebut() != null ? compte.dateDebut().toString() : null);
+        values.put("type", compte.type() != null ? compte.type().ordinal() : 0);
+        db.update("CompteEntity", values, "id = ?", new String[]{String.valueOf(compte.id())});
+    }
+
+    public void supprimerCompte(final long id) {
+        db.delete("TauxEntity", "idcompte = ?", new String[]{String.valueOf(id)});
+        db.delete("PerequationEntity", "idcompte = ?", new String[]{String.valueOf(id)});
+        db.delete("OperationEntity", "idcompte = ?", new String[]{String.valueOf(id)});
+        db.delete("CompteEntity", "id = ?", new String[]{String.valueOf(id)});
     }
 }
