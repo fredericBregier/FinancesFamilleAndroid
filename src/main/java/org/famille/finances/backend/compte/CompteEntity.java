@@ -1,27 +1,21 @@
 package org.famille.finances.backend.compte;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import org.famille.finances.metier.dto.Compte;
+import org.famille.finances.metier.dto.TauxInteret;
 import org.famille.finances.metier.dto.TypeCompte;
 import org.famille.finances.metier.outils.GestionEuros;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Objects;
+import java.util.TreeMap;
 
-@Entity
-public class CompteEntity {
-    @Id
-    @GeneratedValue
-    long id;
-    String nom;
-    @Column(nullable = false)
-    BigDecimal balanceInitial;
-    @Column(nullable = false)
-    LocalDate dateDebut;
-    @Column(nullable = false)
-    TypeCompte type;
+public final class CompteEntity {
+    private long id;
+    private String nom;
+    private BigDecimal balanceInitial;
+    private LocalDate dateDebut;
+    private TypeCompte type;
 
     public long getId() {
         return id;
@@ -46,7 +40,17 @@ public class CompteEntity {
     }
 
     public CompteEntity setBalanceInitial(final BigDecimal balanceInitial) {
-        this.balanceInitial = GestionEuros.arrondirEuros(balanceInitial);
+        this.balanceInitial = balanceInitial == null ? BigDecimal.ZERO :
+                GestionEuros.arrondirEuros(balanceInitial);
+        return this;
+    }
+
+    public LocalDate getDateDebut() {
+        return dateDebut;
+    }
+
+    public CompteEntity setDateDebut(final LocalDate dateDebut) {
+        this.dateDebut = dateDebut;
         return this;
     }
 
@@ -59,12 +63,8 @@ public class CompteEntity {
         return this;
     }
 
-    public LocalDate getDateDebut() {
-        return dateDebut;
-    }
-
-    public CompteEntity setDateDebut(final LocalDate dateDebut) {
-        this.dateDebut = dateDebut;
-        return this;
+    public Compte toDto(final TreeMap<LocalDate, TauxInteret> tauxMap) {
+        return new Compte(id, nom, Objects.requireNonNullElse(balanceInitial, BigDecimal.ZERO),
+                dateDebut, type, tauxMap);
     }
 }

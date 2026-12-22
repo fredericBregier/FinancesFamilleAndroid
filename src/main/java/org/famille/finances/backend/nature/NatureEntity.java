@@ -1,17 +1,10 @@
 package org.famille.finances.backend.nature;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import org.famille.finances.metier.dto.Nature;
 
-@Entity
-public class NatureEntity {
-    @Id
-    @GeneratedValue
-    long id;
-    @Column(nullable = false)
-    String libelle;
+public final class NatureEntity {
+    private long id;
+    private String libelle;
 
     public long getId() {
         return id;
@@ -29,5 +22,9 @@ public class NatureEntity {
     public NatureEntity setLibelle(final String libelle) {
         this.libelle = libelle;
         return this;
+    }
+
+    public Nature toDto() {
+        return new Nature(id, libelle);
     }
 }

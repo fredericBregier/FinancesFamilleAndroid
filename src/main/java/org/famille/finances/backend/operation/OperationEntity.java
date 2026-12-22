@@ -1,11 +1,6 @@
 package org.famille.finances.backend.operation;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Index;
-import jakarta.persistence.Table;
+import org.famille.finances.metier.dto.Operation;
 import org.famille.finances.metier.dto.TypeFrequence;
 import org.famille.finances.metier.dto.TypeTransaction;
 import org.famille.finances.metier.outils.GestionEuros;
@@ -14,30 +9,18 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
-@Entity
-@Table(indexes = {@Index(name = "idx_operations_idcompte_debut", columnList = "idcompte, debut"),
-        @Index(name = "idx_operations_idnature_debut", columnList = "idnature, debut")})
-public class OperationEntity {
-    @Id
-    @GeneratedValue
-    long id;
-    @Column(name = "idcompte", nullable = false, columnDefinition = "BIGINT REFERENCES " +
-            "CompteEntity(id) ON DELETE CASCADE")
-    long idCompte;
-    @Column(name = "idnature", nullable = false, columnDefinition = "BIGINT REFERENCES " +
-            "NatureEntity(id) ON DELETE CASCADE")
-    long idNature;
-    String label;
-    @Column(nullable = false)
-    BigDecimal montant;
-    @Column(nullable = false)
-    TypeTransaction typeTransaction;
-    @Column(nullable = false)
-    TypeFrequence typeFrequence;
-    int frequence;
-    LocalDate debut;
-    LocalDate fin;
-    UUID virement;
+public final class OperationEntity {
+    private long id;
+    private long idCompte;
+    private long idNature;
+    private String label;
+    private BigDecimal montant;
+    private TypeTransaction typeTransaction;
+    private TypeFrequence typeFrequence;
+    private int frequence;
+    private LocalDate debut;
+    private LocalDate fin;
+    private UUID virement;
 
     public long getId() {
         return id;
@@ -80,7 +63,7 @@ public class OperationEntity {
     }
 
     public OperationEntity setMontant(final BigDecimal montant) {
-        this.montant = GestionEuros.arrondirEuros(montant);
+        this.montant = montant == null ? BigDecimal.ZERO : GestionEuros.arrondirEuros(montant);
         return this;
     }
 
@@ -136,5 +119,10 @@ public class OperationEntity {
     public OperationEntity setVirement(final UUID virement) {
         this.virement = virement;
         return this;
+    }
+
+    public Operation toDto() {
+        return new Operation(id, idCompte, idNature, label, montant, typeTransaction, typeFrequence,
+                frequence, debut, fin, virement);
     }
 }

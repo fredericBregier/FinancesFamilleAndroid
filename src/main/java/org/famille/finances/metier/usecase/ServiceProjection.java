@@ -5,7 +5,7 @@ import org.famille.finances.metier.dto.LigneProjectionMensuelle;
 import org.famille.finances.metier.dto.Perequation;
 import org.famille.finances.metier.dto.PointProjectionMensuel;
 import org.famille.finances.metier.outils.GestionEuros;
-import org.famille.finances.metier.proxy.JfxMetierInterface;
+import org.famille.finances.metier.proxy.MetierInterface;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -22,12 +22,12 @@ import java.util.TreeMap;
 public class ServiceProjection {
 
     private final CalculParMois calculParMois;
-    private final JfxMetierInterface jfxMetierInterface;
+    private final MetierInterface metierInterface;
 
-    ServiceProjection(final CalculParMois calculParMois,
-                             final JfxMetierInterface jfxMetierInterface) {
+    public ServiceProjection(final CalculParMois calculParMois,
+                             final MetierInterface metierInterface) {
         this.calculParMois = Objects.requireNonNull(calculParMois);
-        this.jfxMetierInterface = jfxMetierInterface;
+        this.metierInterface = metierInterface;
     }
 
     /**
@@ -63,20 +63,20 @@ public class ServiceProjection {
 
             // 2. Relit directement les péréquations calculées sur [borneDebut .. borneFin]
             final List<Perequation> perequations =
-                    jfxMetierInterface.listerPerequationsPourCompte(compte.id(), borneDebut,
-                            borneFin, Optional.of(Boolean.TRUE));
+                    metierInterface.listerPerequationsPourCompte(compte.id(), borneDebut, borneFin,
+                            Optional.of(Boolean.TRUE));
 
             for (final Perequation p : perequations) {
                 final YearMonth mois = YearMonth.from(p.date());
                 resultats.add(new PointProjectionMensuel(compte.id(), compte.nom(), mois,
-                        p.montant_reel()));
+                        p.montantReel()));
             }
         }
         return resultats;
     }
 
     private List<Compte> chargerComptesTries(final Collection<Long> compteIds) {
-        return jfxMetierInterface.listerComptes().stream().filter(c -> compteIds.contains(c.id()))
+        return metierInterface.listerComptes().stream().filter(c -> compteIds.contains(c.id()))
                 .toList();
     }
 
@@ -90,7 +90,7 @@ public class ServiceProjection {
         }
 
         final List<LigneProjectionMensuelle> lignes = new ArrayList<>(parMois.size());
-        for (final var entry : parMois.entrySet()) {
+        for (final Map.Entry<YearMonth, Map<Long, BigDecimal>> entry : parMois.entrySet()) {
             final YearMonth mois = entry.getKey();
             final Map<Long, BigDecimal> mapComptes = entry.getValue();
 

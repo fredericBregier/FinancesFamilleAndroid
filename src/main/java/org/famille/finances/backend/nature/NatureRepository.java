@@ -1,47 +1,52 @@
 package org.famille.finances.backend.nature;
 
-import io.quarkus.hibernate.orm.panache.PanacheRepository;
-import io.quarkus.panache.common.Sort;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.transaction.Transactional;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+
 import org.famille.finances.configuration.ConfigurationFinancesService;
 import org.famille.finances.metier.dto.Nature;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
-@ApplicationScoped
-public class NatureRepository implements PanacheRepository<NatureEntity> {
+public final class NatureRepository {
+    private final SQLiteDatabase db;
 
-    @Transactional
-    public Nature creerNature(final String libelle) {
-        final NatureEntity natureEntity = new NatureEntity().setLibelle(libelle);
-        persist(natureEntity);
-        return new Nature(natureEntity.getId(), natureEntity.getLibelle());
+    public NatureRepository(final SQLiteDatabase db) {
+        this.db = db;
     }
 
-    @Transactional
     public List<Nature> listNatures() {
-        return listAll(Sort.ascending("libelle")).stream()
-                .filter(n -> n.id != ConfigurationFinancesService.ID_SOLDE_OPERATION &&
-                        n.id != ConfigurationFinancesService.ID_INTERETS_OPERATION)
-                .map(n -> new Nature(n.getId(), n.getLibelle())).toList();
+        return listAllNatures().stream()
+                .filter(n -> n.id() != ConfigurationFinancesService.ID_SOLDE_OPERATION &&
+                        n.id() != ConfigurationFinancesService.ID_INTERETS_OPERATION).toList();
     }
 
-    @Transactional
     public List<Nature> listAllNatures() {
-        return listAll(Sort.ascending("libelle")).stream()
-                .map(n -> new Nature(n.getId(), n.getLibelle())).toList();
+        final List<Nature> natures = new ArrayList<>();
+        try (final Cursor c = db.rawQuery(
+                "SELECT id, libelle FROM NatureEntity ORDER BY libelle ASC", null)) {
+            while (c.moveToNext()) {
+                natures.add(mapEntity(c).toDto());
+            }
+        }
+        return natures;
     }
 
-    @Transactional
-    public void updateNature(final Nature nature) {
-        final NatureEntity natureEntity =
-                findByIdOptional(nature.id()).orElseThrow().setLibelle(nature.libelle());
-        persist(natureEntity);
+    public Optional<Nature> findById(final long id) {
+        try (final Cursor c = db.rawQuery("SELECT id, libelle FROM NatureEntity WHERE id = ?",
+                new String[]{String.valueOf(id)})) {
+            if (!c.moveToFirst()) {
+                return Optional.empty();
+            }
+            return Optional.of(mapEntity(c).toDto());
+        }
     }
 
-    @Transactional
-    public void deleteNature(final Nature nature) {
-        deleteById(nature.id());
+    private NatureEntity mapEntity(final Cursor c) {
+        final long id = c.getLong(0);
+        final String libelle = c.isNull(1) ? "" : c.getString(1);
+        return new NatureEntity().setId(id).setLibelle(libelle);
     }
 }

@@ -1,11 +1,5 @@
 package org.famille.finances.configuration;
 
-import io.smallrye.config.ConfigMapping;
-import io.smallrye.config.WithDefault;
-
-import java.util.List;
-import java.util.Optional;
-
 import static org.famille.finances.configuration.ConfigurationFinancesService.BASE_NOM_FINANCES;
 import static org.famille.finances.configuration.ConfigurationFinancesService.DEFAULT_FUTURE_PROJECTION;
 import static org.famille.finances.configuration.ConfigurationFinancesService.DEFAUT_ANNEES_FUTURES;
@@ -13,53 +7,36 @@ import static org.famille.finances.configuration.ConfigurationFinancesService.MA
 import static org.famille.finances.configuration.ConfigurationFinancesService.MAX_SAUVEGARDES_AUTO;
 import static org.famille.finances.configuration.ConfigurationFinancesService.MINIMUM_ANNEE_PROJECTION;
 
-@ConfigMapping(prefix = "org/famille/finances")
-public interface FinancesConfig {
+import java.util.List;
+import java.util.Optional;
 
-    StockageConfig stockage();
-
-    BaseConfig base();
-
-    GraphiquesConfig graphiques();
-
-    interface StockageConfig {
-        // Optionnel : si vide, se déduit de cheminReference() -> <reference>/donnees
-        @WithDefault("")
-        Optional<String> cheminBdd();
-
-        // Optionnel : si vide, se déduit de cheminReference() -> <reference>/sauvegardes
-        @WithDefault("")
-        Optional<String> cheminSauvegarde();
-
-        @WithDefault("" + MAX_SAUVEGARDES_AUTO)
-        int maxBackups();
+public record FinancesConfig(StockageConfig stockage, BaseConfig base,
+                             GraphiquesConfig graphiques) {
+    public static FinancesConfig defaults() {
+        return new FinancesConfig(StockageConfig.defaults(), BaseConfig.defaults(),
+                GraphiquesConfig.defaults());
     }
 
-    interface BaseConfig {
-        @WithDefault(BASE_NOM_FINANCES)
-        String nomCourant();
-
-        @WithDefault(BASE_NOM_FINANCES)
-        List<String> historique();
-
-        @WithDefault("" + MAX_SAUVEGARDES_AUTO)
-        int maxHistorique();
+    public record StockageConfig(Optional<String> cheminBdd, Optional<String> cheminSauvegarde,
+                                 int maxBackups) {
+        public static StockageConfig defaults() {
+            return new StockageConfig(Optional.empty(), Optional.empty(), MAX_SAUVEGARDES_AUTO);
+        }
     }
 
-    interface GraphiquesConfig {
-        @WithDefault("" + DEFAUT_ANNEES_FUTURES)
-        int anneesFutures();
+    public record BaseConfig(String nomCourant, List<String> historique, int maxHistorique) {
+        public static BaseConfig defaults() {
+            return new BaseConfig(BASE_NOM_FINANCES, List.of(BASE_NOM_FINANCES),
+                    MAX_SAUVEGARDES_AUTO);
+        }
+    }
 
-        @WithDefault("true")
-        boolean exclureVirementsDefaut();
-
-        @WithDefault("" + DEFAULT_FUTURE_PROJECTION)
-        int projectionAnnees();
-
-        @WithDefault("" + MINIMUM_ANNEE_PROJECTION)
-        int minAnneeProjection();
-
-        @WithDefault("" + MAXIMUM_ANNEE_PROJECTION)
-        int maxAnneeProjection();
+    public record GraphiquesConfig(int anneesFutures, boolean exclureVirementsDefaut,
+                                   int projectionAnnees, int minAnneeProjection,
+                                   int maxAnneeProjection) {
+        public static GraphiquesConfig defaults() {
+            return new GraphiquesConfig(DEFAUT_ANNEES_FUTURES, true, DEFAULT_FUTURE_PROJECTION,
+                    MINIMUM_ANNEE_PROJECTION, MAXIMUM_ANNEE_PROJECTION);
+        }
     }
 }

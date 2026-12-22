@@ -7,8 +7,8 @@ import java.util.UUID;
 
 /**
  * @param id              id technique de l'opération
- * @param id_compte       id technique du compte associé à cette opération
- * @param id_nature       id technique de la id_nature de l'opération (thème=
+ * @param idCompte        id technique du compte associé à cette opération
+ * @param idNature        id technique de la idNature de l'opération (thème=
  * @param label           label de l'opération
  * @param montant         montant de l'opération
  * @param typeTransaction type de la transaction associée à l'opération
@@ -17,7 +17,7 @@ import java.util.UUID;
  * @param debut           date de début de l'opération (ou date simple pour la Transaction UNIQUE)
  * @param fin             date de fin de l'opération répétée (ou null si fin non déterminée)
  */
-public record Operation(long id, long id_compte, long id_nature, String label, BigDecimal montant,
+public record Operation(long id, long idCompte, long idNature, String label, BigDecimal montant,
                         TypeTransaction typeTransaction, TypeFrequence typeFrequence, int frequence,
                         LocalDate debut, LocalDate fin, UUID virement) {
     public boolean activeACetteDate(final LocalDate date) {
@@ -61,7 +61,7 @@ public record Operation(long id, long id_compte, long id_nature, String label, B
     }
 
     public OperationAffichage transforme(final LocalDate date) {
-        return new OperationAffichage(id, id_compte, id_nature, label, montant, typeTransaction,
+        return new OperationAffichage(id, idCompte, idNature, label, montant, typeTransaction,
                 typeFrequence, date, frequence, debut, fin, virement);
     }
 }

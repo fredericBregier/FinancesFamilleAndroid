@@ -1,47 +1,67 @@
 package org.famille.finances.backend.compte;
 
-import io.quarkus.hibernate.orm.panache.PanacheRepository;
-import io.quarkus.panache.common.Sort;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.transaction.Transactional;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+
 import org.famille.finances.metier.dto.TauxInteret;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
-@ApplicationScoped
-public class TauxRepository implements PanacheRepository<TauxEntity> {
+public final class TauxRepository {
+    private final SQLiteDatabase db;
 
-    @Transactional
+    public TauxRepository(final SQLiteDatabase db) {
+        this.db = db;
+    }
+
     public TreeMap<LocalDate, TauxInteret> tauxInterets(final long idCompte) {
-        final List<TauxEntity> liste = list("idCompte", Sort.ascending("dateTaux"), idCompte);
-        return liste.stream().collect(Collectors.toMap(TauxEntity::getDateTaux,
-                t -> new TauxInteret(t.getId(), t.getIdCompte(), t.getDateTaux(), t.getTaux()),
-                (o1, o2) -> o2, TreeMap::new));
+        final TreeMap<LocalDate, TauxInteret> map = new TreeMap<>();
+        for (final TauxEntity entity : listerEntitiesParCompte(idCompte)) {
+            map.put(entity.getDateTaux(), entity.toDto());
+        }
+        return map;
     }
 
-    @Transactional
-    public void updateTaux(final TauxInteret interet) {
-        final TauxEntity tauxEntity =
-                findByIdOptional(interet.id()).orElseThrow().setDateTaux(interet.dateTaux())
-                        .setIdCompte(interet.idCompte()).setTaux(interet.taux());
-        persist(tauxEntity);
+    public List<TauxEntity> listerEntitiesParCompte(final long idCompte) {
+        final List<TauxEntity> result = new ArrayList<>();
+        try (final Cursor c = db.rawQuery(
+                "SELECT id, idcompte, dateTaux, taux FROM TauxEntity WHERE idcompte = ? ORDER BY " +
+                        "dateTaux ASC", new String[]{String.valueOf(idCompte)})) {
+            while (c.moveToNext()) {
+                if (c.isNull(2) || c.isNull(3)) {
+                    continue;
+                }
+                result.add(new TauxEntity().setId(c.getLong(0)).setIdCompte(c.getLong(1))
+                        .setDateTaux(LocalDate.parse(c.getString(2)))
+                        .setTaux(new BigDecimal(c.getString(3))));
+            }
+        }
+        return result;
     }
 
-    @Transactional
-    public TauxInteret creerTauxInterets(final long id_compte, final LocalDate date,
-                                         final BigDecimal tauxInteret) {
-        final TauxEntity tauxEntity = new TauxEntity();
-        tauxEntity.setDateTaux(date).setTaux(tauxInteret).setIdCompte(id_compte);
-        persist(tauxEntity);
-        return new TauxInteret(tauxEntity.getId(), id_compte, date, tauxInteret);
-    }
-
-    @Transactional
-    public void deleteTauxInterets(final long idCompte) {
-        delete("idCompte", idCompte);
+    public Map<Long, TreeMap<LocalDate, TauxInteret>> chargerTousGroupesParCompte() {
+        final Map<Long, TreeMap<LocalDate, TauxInteret>> parCompte = new HashMap<>();
+        try (final Cursor c = db.rawQuery(
+                "SELECT id, idcompte, dateTaux, taux FROM TauxEntity ORDER BY idcompte ASC, " +
+                        "dateTaux ASC", null)) {
+            while (c.moveToNext()) {
+                if (c.isNull(2) || c.isNull(3)) {
+                    continue;
+                }
+                final TauxEntity entity =
+                        new TauxEntity().setId(c.getLong(0)).setIdCompte(c.getLong(1))
+                                .setDateTaux(LocalDate.parse(c.getString(2)))
+                                .setTaux(new BigDecimal(c.getString(3)));
+                parCompte.computeIfAbsent(entity.getIdCompte(), k -> new TreeMap<>())
+                        .put(entity.getDateTaux(), entity.toDto());
+            }
+        }
+        return parCompte;
     }
 }

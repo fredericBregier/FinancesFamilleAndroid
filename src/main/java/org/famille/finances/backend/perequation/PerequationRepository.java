@@ -1,172 +1,284 @@
 package org.famille.finances.backend.perequation;
 
-import io.quarkus.hibernate.orm.panache.PanacheRepository;
-import io.quarkus.panache.common.Sort;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.transaction.Transactional;
-import org.famille.finances.backend.perequation.PerequationEntity;
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+
 import org.famille.finances.configuration.ConfigurationFinancesService;
 import org.famille.finances.metier.dto.Perequation;
 import org.famille.finances.metier.dto.TypeTransaction;
+import org.famille.finances.metier.outils.GestionEuros;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-@ApplicationScoped
-public class PerequationRepository implements PanacheRepository<PerequationEntity> {
+public final class PerequationRepository {
+    private static final String TABLE = "PerequationEntity";
+    private static final String COLONNES =
+            "id, idcompte, date, montantReel, libelle, type, isAutomatique";
 
-    @Transactional
-    public void effacerPerequationsOuInterets(final long id_compte, final LocalDate debut) {
-        delete("date >= ?1 AND idCompte = ?2 and isAutomatique = true", debut, id_compte);
+    private final SQLiteDatabase db;
+
+    public PerequationRepository(final SQLiteDatabase db) {
+        this.db = db;
     }
 
-    @Transactional
-    public void effacerInterets(final long id_compte, final LocalDate debut) {
-        delete("date >= ?1 AND idCompte = ?2 and type = ?3 and isAutomatique = true", debut,
-                id_compte, TypeTransaction.INTERET);
+    private static TypeTransaction parseTypeTransaction(final Cursor c, final int colIndex) {
+        if (c.isNull(colIndex)) {
+            return null;
+        }
+        final String raw = c.getString(colIndex).trim();
+        final TypeTransaction[] values = TypeTransaction.values();
+        try {
+            final int ordinal = Integer.parseInt(raw);
+            if (ordinal >= 0 && ordinal < values.length) {
+                return values[ordinal];
+            }
+        } catch (final NumberFormatException ignored) {
+            // Valeur textuelle
+        }
+        for (final TypeTransaction val : values) {
+            if (val.name().equalsIgnoreCase(raw)) {
+                return val;
+            }
+        }
+        return TypeTransaction.PEREQUATION;
     }
 
-    @Transactional
-    public void effacerPerequationsOuInterets(final long id_compte) {
-        delete("idCompte = ?", id_compte);
-    }
-
-    @Transactional
-    public void effacerPerequationOuInteret(final long id) {
-        deleteById(id);
-    }
-
-    @Transactional
-    public void updatePerequationOuInteret(final Perequation perequation) {
-        final PerequationEntity perequationEntity = findByIdOptional(perequation.id()).orElseThrow()
-                .setIdCompte(perequation.id_compte()).setDate(perequation.date())
-                .setMontantReel(perequation.montant_reel()).setLibelle(perequation.libelle())
-                .setType(perequation.type()).setAutomatique(perequation.isAutomatique());
-        persist(perequationEntity);
-    }
-
-    @Transactional
     public Perequation ajouterPerequationOuInteret(final Perequation perequation) {
-        final PerequationEntity perequationEntity = new PerequationEntity();
-        perequationEntity.setIdCompte(perequation.id_compte()).setDate(perequation.date())
-                .setMontantReel(perequation.montant_reel()).setLibelle(perequation.libelle())
-                .setAutomatique(perequation.isAutomatique()).setType(perequation.type());
-        persist(perequationEntity);
-        return new Perequation(perequationEntity.getId(), perequationEntity.getIdCompte(),
-                perequationEntity.getDate(), perequationEntity.getMontantReel(),
-                perequationEntity.getLibelle(), perequationEntity.getType(),
-                perequationEntity.isAutomatique());
+        final BigDecimal montantArrondi = perequation.montantReel() == null ? BigDecimal.ZERO :
+                GestionEuros.arrondirEuros(perequation.montantReel());
+
+        final ContentValues values = new ContentValues();
+        values.put("idcompte", perequation.idCompte());
+        values.put("date", perequation.date().toString());
+        values.put("montantReel", montantArrondi.toPlainString());
+        values.put("libelle", perequation.libelle());
+        values.put("type", perequation.type() == null ? null : perequation.type().ordinal());
+        values.put("isAutomatique", perequation.isAutomatique() ? 1 : 0);
+
+        final long newId;
+        db.beginTransaction();
+        try {
+            newId = db.insertOrThrow(TABLE, null, values);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+
+        return new Perequation(newId, perequation.idCompte(), perequation.date(), montantArrondi,
+                perequation.libelle(), perequation.type(), perequation.isAutomatique());
     }
 
-    @Transactional
+    public int effacerPerequationsOuInterets(final long idCompte) {
+        db.beginTransaction();
+        try {
+            final int deleted =
+                    db.delete(TABLE, "idcompte = ?", new String[]{String.valueOf(idCompte)});
+            db.setTransactionSuccessful();
+            return deleted;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public int effacerPerequationOuInteret(final long id) {
+        db.beginTransaction();
+        try {
+            final int deleted = db.delete(TABLE, "id = ?", new String[]{String.valueOf(id)});
+            db.setTransactionSuccessful();
+            return deleted;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public void updatePerequationOuInteret(final Perequation perequation) {
+        final BigDecimal montantArrondi = perequation.montantReel() == null ? BigDecimal.ZERO :
+                GestionEuros.arrondirEuros(perequation.montantReel());
+
+        final ContentValues values = new ContentValues();
+        values.put("idcompte", perequation.idCompte());
+        values.put("date", perequation.date() == null ? null : perequation.date().toString());
+        values.put("montantReel", montantArrondi.toPlainString());
+        values.put("libelle", perequation.libelle());
+        values.put("type", perequation.type() == null ? null : perequation.type().ordinal());
+        values.put("isAutomatique", perequation.isAutomatique() ? 1 : 0);
+
+        db.beginTransaction();
+        try {
+            final int updated = db.update(TABLE, values, "id = ?",
+                    new String[]{String.valueOf(perequation.id())});
+            if (updated == 0) {
+                throw new java.util.NoSuchElementException(
+                        "Perequation introuvable : " + perequation.id());
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public Perequation enregistrerAjustementAutomatique(final long idCompte, final LocalDate date,
+                                                        final BigDecimal montantReel,
+                                                        final String libelle) {
+        return ajouterPerequationOuInteret(new Perequation(0L, idCompte, date, montantReel, libelle,
+                TypeTransaction.PEREQUATION, true));
+    }
+
+    public Perequation enregistrerInteretAutomatique(final long idCompte, final LocalDate date,
+                                                     final BigDecimal montantReel,
+                                                     final String libelle) {
+        return ajouterPerequationOuInteret(
+                new Perequation(0L, idCompte, date, montantReel, libelle, TypeTransaction.INTERET,
+                        true));
+    }
+
+    public int effacerPerequationsOuInterets(final long idCompte, final LocalDate debut) {
+        db.beginTransaction();
+        try {
+            final int deleted = db.delete(TABLE, "idcompte = ? AND date >= ? AND isAutomatique = 1",
+                    new String[]{String.valueOf(idCompte), debut.toString()});
+            db.setTransactionSuccessful();
+            return deleted;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    public int effacerInterets(final long idCompte, final LocalDate debut) {
+        db.beginTransaction();
+        try {
+            final int deleted = db.delete(TABLE,
+                    "idcompte = ? AND date >= ? AND type IN (?, ?) AND isAutomatique = 1",
+                    new String[]{String.valueOf(idCompte), debut.toString(),
+                            TypeTransaction.INTERET.name(),
+                            String.valueOf(TypeTransaction.INTERET.ordinal())});
+            db.setTransactionSuccessful();
+            return deleted;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     public Optional<Perequation> dernierPerequationAvantDate(final long idCompte,
                                                              final LocalDate dateLimite,
                                                              final Optional<Boolean> automaticOpt) {
-        final Optional<PerequationEntity> optionalPerequationEntity = automaticOpt.isEmpty() ?
-                find("idCompte = ?1 AND date <= ?2 AND type = ?3", Sort.descending("date"),
-                        idCompte, dateLimite, TypeTransaction.PEREQUATION).firstResultOptional() :
-                find("idCompte = ?1 AND date <= ?2 AND type = ?3 AND isAutomatique = ?4",
-                        Sort.descending("date"), idCompte, dateLimite, TypeTransaction.PEREQUATION,
-                        automaticOpt.get()).firstResultOptional();
-        if (optionalPerequationEntity.isPresent()) {
-            final PerequationEntity perequationEntity = optionalPerequationEntity.get();
-            return Optional.of(
-                    new Perequation(perequationEntity.getId(), perequationEntity.getIdCompte(),
-                            perequationEntity.getDate(), perequationEntity.getMontantReel(),
-                            perequationEntity.getLibelle(), perequationEntity.getType(),
-                            perequationEntity.isAutomatique()));
-        } else {
-            return Optional.empty();
+        final StringBuilder sql = new StringBuilder("SELECT " + COLONNES + " FROM " + TABLE +
+                " WHERE idcompte = ? AND date <= ? AND type IN (?, ?)");
+        final List<String> args = new ArrayList<>();
+        args.add(String.valueOf(idCompte));
+        args.add(dateLimite.toString());
+        args.add(TypeTransaction.PEREQUATION.name());
+        args.add(String.valueOf(TypeTransaction.PEREQUATION.ordinal()));
+
+        if (automaticOpt.isPresent()) {
+            sql.append(" AND isAutomatique = ?");
+            args.add(automaticOpt.get() ? "1" : "0");
+        }
+        sql.append(" ORDER BY date DESC LIMIT 1");
+
+        try (final Cursor c = db.rawQuery(sql.toString(), args.toArray(new String[0]))) {
+            if (!c.moveToFirst()) {
+                return Optional.empty();
+            }
+            return Optional.of(mapPerequation(c));
         }
     }
 
-    @Transactional
     public Optional<Perequation> perequationADate(final long idCompte,
                                                   final LocalDate dateCourante) {
-        final Optional<PerequationEntity> optionalPerequationEntity =
-                find("idCompte = ?1 AND date = ?2 AND type = ?3", Sort.descending("date"), idCompte,
-                        dateCourante, TypeTransaction.PEREQUATION).firstResultOptional();
-        if (optionalPerequationEntity.isPresent()) {
-            final PerequationEntity perequationEntity = optionalPerequationEntity.get();
-            return Optional.of(
-                    new Perequation(perequationEntity.getId(), perequationEntity.getIdCompte(),
-                            perequationEntity.getDate(), perequationEntity.getMontantReel(),
-                            perequationEntity.getLibelle(), perequationEntity.getType(),
-                            perequationEntity.isAutomatique()));
-        } else {
-            return Optional.empty();
-        }
+        return trouverParDateEtType(idCompte, dateCourante, TypeTransaction.PEREQUATION);
     }
 
-    @Transactional
     public Optional<Perequation> interetADate(final long idCompte, final LocalDate dateCourante) {
-        final Optional<PerequationEntity> optionalPerequationEntity =
-                find("idCompte = ?1 AND date = ?2 AND type = ?3", Sort.descending("date"), idCompte,
-                        dateCourante, TypeTransaction.INTERET).firstResultOptional();
-        if (optionalPerequationEntity.isPresent()) {
-            final PerequationEntity perequationEntity = optionalPerequationEntity.get();
-            return Optional.of(
-                    new Perequation(perequationEntity.getId(), perequationEntity.getIdCompte(),
-                            perequationEntity.getDate(), perequationEntity.getMontantReel(),
-                            perequationEntity.getLibelle(), perequationEntity.getType(),
-                            perequationEntity.isAutomatique()));
-        } else {
-            return Optional.empty();
-        }
+        return trouverParDateEtType(idCompte, dateCourante, TypeTransaction.INTERET);
     }
 
-    @Transactional
     public List<Perequation> listerPerequationsPourNature(final long idNature,
                                                           final LocalDate debutIntervalle,
                                                           final LocalDate finIntervalle) {
-        /*
-         * operation: idNature == nature
-         * - UNIQUE : debutIntervalle <= date <= finIntervalle
-         */
-        final List<PerequationEntity> liste = list("""
-                        type = ?1 AND date >= ?2 AND date <= ?3 AND isAutomatique = ?4
-                        """, Sort.ascending("date"),
+        final TypeTransaction type =
                 idNature == ConfigurationFinancesService.ID_INTERETS_OPERATION ?
-                        TypeTransaction.INTERET :
-                        TypeTransaction.PEREQUATION, debutIntervalle, finIntervalle, false);
-        return liste.stream().map(p -> new Perequation(p.getId(), p.getIdCompte(), p.getDate(),
-                p.getMontantReel(), p.getLibelle(), p.getType(), p.isAutomatique())).toList();
+                        TypeTransaction.INTERET : TypeTransaction.PEREQUATION;
+
+        final String sql = "SELECT " + COLONNES + " FROM " + TABLE +
+                " WHERE type IN (?, ?) AND date >= ? AND date <= ? AND isAutomatique = 0 " +
+                "ORDER BY date ASC";
+        return lireListe(sql, new String[]{type.name(), String.valueOf(type.ordinal()),
+                debutIntervalle.toString(), finIntervalle.toString()});
     }
 
-    @Transactional
     public List<Perequation> listerPerequationsPourNature(final long idNature) {
-        /*
-         * operation: idNature == nature
-         * - UNIQUE
-         */
-        final List<PerequationEntity> liste = list("""
-                        type = ?1 AND isAutomatique = ?2
-                        """, Sort.ascending("date"),
+        final TypeTransaction type =
                 idNature == ConfigurationFinancesService.ID_INTERETS_OPERATION ?
-                        TypeTransaction.INTERET :
-                        TypeTransaction.PEREQUATION, false);
-        return liste.stream().map(p -> new Perequation(p.getId(), p.getIdCompte(), p.getDate(),
-                p.getMontantReel(), p.getLibelle(), p.getType(), p.isAutomatique())).toList();
+                        TypeTransaction.INTERET : TypeTransaction.PEREQUATION;
+
+        final String sql = "SELECT " + COLONNES + " FROM " + TABLE +
+                " WHERE type IN (?, ?) AND isAutomatique = 0 " + "ORDER BY date ASC";
+        return lireListe(sql, new String[]{type.name(), String.valueOf(type.ordinal())});
     }
 
-    @Transactional
     public List<Perequation> listerPerequationsPourCompte(final long idCompte,
                                                           final LocalDate debutIntervalle,
                                                           final LocalDate finIntervalle,
                                                           final Optional<Boolean> automaticOpt) {
-        /*
-         * operation: idNature == nature
-         * - UNIQUE : debutIntervalle <= date <= finIntervalle
-         */
-        final List<PerequationEntity> liste = automaticOpt.isEmpty() ? list("""
-                        type = ?1 AND date >= ?2 AND date <= ?3 AND idCompte = ?4
-                        """, Sort.ascending("date"), TypeTransaction.PEREQUATION, debutIntervalle,
-                finIntervalle, idCompte) : list("""
-                        type = ?1 AND date >= ?2 AND date <= ?3 AND idCompte = ?4 AND isAutomatique = ?5
-                        """, Sort.ascending("date"), TypeTransaction.PEREQUATION, debutIntervalle,
-                finIntervalle, idCompte, automaticOpt.get());
-        return liste.stream().map(p -> new Perequation(p.getId(), p.getIdCompte(), p.getDate(),
-                p.getMontantReel(), p.getLibelle(), p.getType(), p.isAutomatique())).toList();
+        final StringBuilder sql = new StringBuilder("SELECT " + COLONNES + " FROM " + TABLE +
+                " WHERE type IN (?, ?) AND date >= ? AND date <= ? AND idcompte = ?");
+        final List<String> args = new ArrayList<>();
+        args.add(TypeTransaction.PEREQUATION.name());
+        args.add(String.valueOf(TypeTransaction.PEREQUATION.ordinal()));
+        args.add(debutIntervalle.toString());
+        args.add(finIntervalle.toString());
+        args.add(String.valueOf(idCompte));
+
+        if (automaticOpt.isPresent()) {
+            sql.append(" AND isAutomatique = ?");
+            args.add(automaticOpt.get() ? "1" : "0");
+        }
+        sql.append(" ORDER BY date ASC");
+
+        return lireListe(sql.toString(), args.toArray(new String[0]));
+    }
+
+    private Optional<Perequation> trouverParDateEtType(final long idCompte, final LocalDate date,
+                                                       final TypeTransaction type) {
+        final String sql = "SELECT " + COLONNES + " FROM " + TABLE +
+                " WHERE idcompte = ? AND date = ? AND type IN (?, ?) " +
+                "ORDER BY date DESC LIMIT 1";
+        try (final Cursor c = db.rawQuery(sql,
+                new String[]{String.valueOf(idCompte), date.toString(), type.name(),
+                        String.valueOf(type.ordinal())})) {
+            if (!c.moveToFirst()) {
+                return Optional.empty();
+            }
+            return Optional.of(mapPerequation(c));
+        }
+    }
+
+    private List<Perequation> lireListe(final String sql, final String[] args) {
+        final List<Perequation> result = new ArrayList<>();
+        try (final Cursor c = db.rawQuery(sql, args)) {
+            while (c.moveToNext()) {
+                result.add(mapPerequation(c));
+            }
+        }
+        return result;
+    }
+
+    private Perequation mapPerequation(final Cursor c) {
+        final long id = c.getLong(0);
+        final long idCompte = c.getLong(1);
+        final LocalDate date = c.isNull(2) ? null : LocalDate.parse(c.getString(2));
+        final BigDecimal montantReel =
+                c.isNull(3) ? BigDecimal.ZERO : new BigDecimal(c.getString(3));
+        final String libelle = c.isNull(4) ? "" : c.getString(4);
+        final TypeTransaction type = parseTypeTransaction(c, 5);
+        final boolean isAutomatique = !c.isNull(6) && c.getInt(6) != 0;
+
+        return new Perequation(id, idCompte, date, montantReel, libelle, type, isAutomatique);
     }
 }

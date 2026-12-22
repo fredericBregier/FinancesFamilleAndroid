@@ -1,5 +1,7 @@
 package org.famille.finances.metier.usecase;
 
+import static org.famille.finances.configuration.OutilsFinances.ID_EMPTY;
+
 import org.famille.finances.configuration.ConfigurationFinancesService;
 import org.famille.finances.metier.dto.Compte;
 import org.famille.finances.metier.dto.Operation;
@@ -7,9 +9,7 @@ import org.famille.finances.metier.dto.OperationAffichage;
 import org.famille.finances.metier.dto.Perequation;
 import org.famille.finances.metier.dto.TypeTransaction;
 import org.famille.finances.metier.outils.GestionEuros;
-import org.famille.finances.metier.proxy.JfxMetierInterface;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.famille.finances.metier.proxy.MetierInterface;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -19,31 +19,26 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-import static org.famille.finances.application.transverse.OutilsJfx.ID_EMPTY;
-
 public class CalculParMois {
     public static final int PEREQUATION_SOLDE_AVANT_DATE = -10;
     public static final String AUTOMATIQUE = "automatique";
     public static final String SOLDE_DE_DEBUT_DE_MOIS = "Solde de début de mois";
     public static final String PEREQUATION_FICTIF = "Péréquation fictive";
     public static final String INTERETS = "Intérêts de la quinzaine";
-    private static final Logger LOG = LoggerFactory.getLogger(CalculParMois.class);
     private final Interet interet;
-    private final JfxMetierInterface jfxMetierInterface;
+    private final MetierInterface metierInterface;
 
-    CalculParMois(final Interet interet, final JfxMetierInterface jfxMetierInterface) {
+    public CalculParMois(final Interet interet, final MetierInterface metierInterface) {
         this.interet = interet;
-        this.jfxMetierInterface = jfxMetierInterface;
+        this.metierInterface = metierInterface;
     }
 
     public Perequation dernierPerequation(final LocalDate dateLimite, final long idCompte) {
-        LOG.debug("dernierPerequation {} {}", dateLimite, idCompte);
         final Compte compte = getCompte(idCompte);
         final LocalDate dateDebut = dateLimite.withDayOfMonth(1);
         // récupération du dernier Perequation avant cette date
         final Optional<Perequation> dernierExistant =
-                jfxMetierInterface.dernierPerequationAvantDate(idCompte, dateDebut,
-                        Optional.empty());
+                metierInterface.dernierPerequationAvantDate(idCompte, dateDebut, Optional.empty());
         final Perequation dernierPerequation;
         if (dernierExistant.isPresent()) {
             dernierPerequation =
@@ -51,19 +46,17 @@ public class CalculParMois {
         } else {
             final Perequation fakePerequation =
                     new Perequation(ID_EMPTY, compte.id(), compte.dateDebut(),
-                            compte.balance_initial(), PEREQUATION_FICTIF,
+                            compte.balanceInitial(), PEREQUATION_FICTIF,
                             TypeTransaction.PEREQUATION, true);
             dernierPerequation =
                     creerPerequationsRetourneLeDernier(compte, dateDebut, fakePerequation);
         }
         // retourne le dernier Perequation dans le mois précédent la date
-        LOG.debug("dernierPerequation FIN {} {} {}\n\n", dateLimite, idCompte,
-                dernierPerequation);
         return dernierPerequation;
     }
 
     Compte getCompte(final long idCompte) {
-        final Optional<Compte> compteOpt = jfxMetierInterface.recupererCompte(idCompte);
+        final Optional<Compte> compteOpt = metierInterface.recupererCompte(idCompte);
         if (compteOpt.isEmpty()) {
             throw new IllegalArgumentException("Compte n'existe pas: " + idCompte);
         }
@@ -80,13 +73,13 @@ public class CalculParMois {
         // intermédiaires ainsi que les intérêts
         if (dateDebut.isBefore(dateLimite)) {
             // Suppression des Perequations et Interets à compter de cette date
-            jfxMetierInterface.supprimerInteretsEtPerequationsDuLendemain(compte.id(), dateDebut);
+            metierInterface.supprimerInteretsEtPerequationsDuLendemain(compte.id(), dateDebut);
         }
         while (dateDebut.isBefore(dateLimite)) {
             final LocalDate dateMoisPerequation = dateDebut.plusMonths(1).withDayOfMonth(1);
             final BigDecimal solde =
                     calculSoldeAvantDate(compte, dateMoisPerequation, dernierPerequation);
-            dernierPerequation = jfxMetierInterface.creerPerequationOuInteret(
+            dernierPerequation = metierInterface.creerPerequationOuInteret(
                     new Perequation(ID_EMPTY, compte.id(), dateMoisPerequation, solde, AUTOMATIQUE,
                             TypeTransaction.PEREQUATION, true));
             dateDebut = dateMoisPerequation;
@@ -97,11 +90,10 @@ public class CalculParMois {
 
     BigDecimal calculSoldeAvantDate(final Compte compte, final LocalDate dateLimite,
                                     final Perequation perequation) {
-        LOG.debug("calculSoldeAvantDate {} {} {}", compte, dateLimite, perequation);
         // récupération de l'ensemble des opérations valides entre cet perequation et avant cette
         // date
         final LocalDate perequationDate = perequation.date();
-        BigDecimal balanceCompte = perequation.montant_reel();
+        BigDecimal balanceCompte = perequation.montantReel();
         balanceCompte =
                 genererListeOperationsMois(compte, perequationDate, dateLimite, balanceCompte,
                         null);
@@ -119,9 +111,6 @@ public class CalculParMois {
             // Jour suivant
             curseur = curseur.plusDays(1);
         }
-        LOG.debug("FIN genererListeOperationsMois {} {} {} {}", compte, curseur,
-                balanceEnCours,
-                operationAffichages);
         return balanceEnCours;
     }
 
@@ -130,9 +119,9 @@ public class CalculParMois {
                                           final List<OperationAffichage> operationAffichages) {
         // Recupérer l'ensemble des opérations pour la date curseur
         final List<Operation> operationsJour =
-                jfxMetierInterface.recupererOperationsADate(compte.id(), curseur);
+                metierInterface.recupererOperationsADate(compte.id(), curseur);
         final Optional<Perequation> perequationJour =
-                jfxMetierInterface.recupererPerequationADate(compte.id(), curseur);
+                metierInterface.recupererPerequationADate(compte.id(), curseur);
         BigDecimal balance = balanceCompte;
         if (perequationJour.isPresent() && !perequationJour.get().isAutomatique()) {
             // Si Perequation manuel : en premier avant les autres
@@ -148,7 +137,7 @@ public class CalculParMois {
             balance =
                     appliquerLesOperations(curseur, operationAffichages, sortedOperations, balance);
         }
-        if (!compte.taux_interets().isEmpty()) {
+        if (!compte.tauxInterets().isEmpty()) {
             // Calcul des intérêts
             balance = calculDesInterets(compte, curseur, operationAffichages, balance);
         }
@@ -157,7 +146,7 @@ public class CalculParMois {
 
     BigDecimal transformePerequationEnOperation(final List<OperationAffichage> operationAffichages,
                                                 final Perequation perequationJourExistant) {
-        final BigDecimal balance = perequationJourExistant.montant_reel();
+        final BigDecimal balance = perequationJourExistant.montantReel();
         if (operationAffichages != null) {
             operationAffichages.add(perequationJourExistant.transformePerequation());
         }
@@ -191,7 +180,7 @@ public class CalculParMois {
         if (curseur.getDayOfMonth() == Interet.PREMIERE_QUINZAINE ||
                 curseur.getDayOfMonth() == Interet.DEUXIEME_QUINZAINE) {
             final Optional<Perequation> interetExistantOpt =
-                    jfxMetierInterface.interetADate(compte.id(), curseur);
+                    metierInterface.interetADate(compte.id(), curseur);
             final BigDecimal interets = appliquerInterets(compte, balanceCourante, curseur);
             final boolean isValideInteret = interets.compareTo(BigDecimal.ZERO) > 0;
             final Perequation interetNouveau =
@@ -203,9 +192,6 @@ public class CalculParMois {
                     operationAffichages.add(interetNouveau.transformeInteret());
                 }
             }
-            LOG.debug("FIN calculDesInterets {} {} {} {} {}", compte, curseur,
-                    balance,
-                    operationAffichages != null ? operationAffichages.size() : -1, interets);
         }
         return GestionEuros.arrondirEuros(balanceCourante);
     }
@@ -220,24 +206,17 @@ public class CalculParMois {
                                                     final BigDecimal interets,
                                                     final boolean isValideInteret) {
         Perequation interetNouveau = null;
-        if (interetExistant != null && interetExistant.montant_reel().compareTo(interets) != 0) {
+        if (interetExistant != null && interetExistant.montantReel().compareTo(interets) != 0) {
             if (!isValideInteret) {
-                LOG.debug("Interets invalide et différent {} {}",
-                        interetExistant.montant_reel(),
-                        interets);
-                jfxMetierInterface.supprimerInteretsEtPerequationsDuLendemain(compte.id(), curseur);
+                metierInterface.supprimerInteretsEtPerequationsDuLendemain(compte.id(), curseur);
             } else {
-                LOG.debug("Interets valide mais différent: {} {}",
-                        interetExistant.montant_reel(),
-                        interets);
-                interetNouveau = new Perequation(interetExistant.id(), interetExistant.id_compte(),
+                interetNouveau = new Perequation(interetExistant.id(), interetExistant.idCompte(),
                         interetExistant.date(), interets, interetExistant.libelle(),
                         interetExistant.type(), interetExistant.isAutomatique());
-                jfxMetierInterface.mettreAJourPerequationOuInteret(interetNouveau);
+                metierInterface.mettreAJourPerequationOuInteret(interetNouveau);
             }
         } else if (interetExistant == null && isValideInteret) {
-            LOG.debug("Interets valide mais nouveau: {}", interets);
-            interetNouveau = jfxMetierInterface.creerPerequationOuInteret(
+            interetNouveau = metierInterface.creerPerequationOuInteret(
                     new Perequation(ID_EMPTY, compte.id(), curseur, interets, INTERETS,
                             TypeTransaction.INTERET, true));
         } else {
@@ -249,11 +228,9 @@ public class CalculParMois {
     public List<OperationAffichage> genererListeOperationsMois(final long idCompte,
                                                                final LocalDate jourDuMois,
                                                                final Perequation perequationAvant) {
-        LOG.debug("genererListeOperationsMois {} {} {}", idCompte, jourDuMois,
-                perequationAvant);
         final Compte compte = getCompte(idCompte);
         final List<OperationAffichage> operationsMois = new ArrayList<>();
-        final BigDecimal balanceCompte = perequationAvant.montant_reel();
+        final BigDecimal balanceCompte = perequationAvant.montantReel();
         final LocalDate jourSolde = perequationAvant.date();
         final OperationAffichage soldeDebutMois =
                 new OperationAffichage(PEREQUATION_SOLDE_AVANT_DATE, idCompte,
@@ -263,8 +240,6 @@ public class CalculParMois {
         final LocalDate curseur = perequationAvant.date();
         final LocalDate finMois = jourDuMois.withDayOfMonth(1).plusMonths(1);
         genererListeOperationsMois(compte, curseur, finMois, balanceCompte, operationsMois);
-        LOG.debug("genererListeOperationsMois FIN {} {} {} {}\n\n", idCompte, jourDuMois,
-                perequationAvant, operationsMois.size());
         return operationsMois;
     }
 
@@ -274,31 +249,28 @@ public class CalculParMois {
         if (idNature <= ConfigurationFinancesService.ID_INTERETS_OPERATION) {
             // Dans Perequation
             final List<Perequation> liste =
-                    jfxMetierInterface.listerPerequationsPourNature(idNature, start, end);
-            LOG.debug("Liste Perequations: {}", liste);
+                    metierInterface.listerPerequationsPourNature(idNature, start, end);
             if (idNature == ConfigurationFinancesService.ID_INTERETS_OPERATION) {
                 return liste.stream().map(Perequation::transformeInteret).toList();
             }
             return liste.stream().map(Perequation::transformePerequation).toList();
         }
 
-        return jfxMetierInterface.listerOperationsPourNature(idNature, start, end).stream()
+        return metierInterface.listerOperationsPourNature(idNature, start, end).stream()
                 .map(op -> op.transforme(LocalDate.now(Clock.systemDefaultZone()))).toList();
     }
 
     public List<OperationAffichage> genererListeOperationsPourNature(final long idNature) {
         if (idNature <= ConfigurationFinancesService.ID_INTERETS_OPERATION) {
             // Dans Perequation
-            final List<Perequation> liste =
-                    jfxMetierInterface.listerPerequationsPourNature(idNature);
-            LOG.debug("Liste Perequations: {}", liste);
+            final List<Perequation> liste = metierInterface.listerPerequationsPourNature(idNature);
             if (idNature == ConfigurationFinancesService.ID_INTERETS_OPERATION) {
                 return liste.stream().map(Perequation::transformeInteret).toList();
             }
             return liste.stream().map(Perequation::transformePerequation).toList();
         }
 
-        return jfxMetierInterface.listerOperationsPourNature(idNature).stream()
+        return metierInterface.listerOperationsPourNature(idNature).stream()
                 .map(op -> op.transforme(LocalDate.now(Clock.systemDefaultZone()))).toList();
     }
 

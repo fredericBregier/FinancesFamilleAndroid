@@ -5,7 +5,7 @@ import org.famille.finances.metier.dto.Nature;
 import org.famille.finances.metier.dto.OperationAffichage;
 import org.famille.finances.metier.dto.Perequation;
 import org.famille.finances.metier.dto.TypeTransaction;
-import org.famille.finances.metier.proxy.JfxMetierInterface;
+import org.famille.finances.metier.proxy.MetierInterface;
 
 import java.math.BigDecimal;
 import java.time.Month;
@@ -21,13 +21,13 @@ import java.util.stream.Collectors;
 public class StatistiquesDepensesNatureService {
     private static final String LIBELLE_SANS_NATURE = "Sans nature";
     private final CalculParMois calculParMois;
-    private final JfxMetierInterface jfxMetierInterface;
+    private final MetierInterface metierInterface;
     private final Map<CleCache, Map<String, BigDecimal>> cache = new ConcurrentHashMap<>();
 
-    StatistiquesDepensesNatureService(final CalculParMois calculParMois,
-                                             final JfxMetierInterface jfxMetierInterface) {
+    public StatistiquesDepensesNatureService(final CalculParMois calculParMois,
+                                             final MetierInterface metierInterface) {
         this.calculParMois = calculParMois;
-        this.jfxMetierInterface = jfxMetierInterface;
+        this.metierInterface = metierInterface;
     }
 
     /**
@@ -41,8 +41,8 @@ public class StatistiquesDepensesNatureService {
     public Map<String, BigDecimal> calculerDepensesAnnuellesParNature(final int annee,
                                                                       final Compte compte,
                                                                       final boolean exclureVirements) {
-        final List<Compte> tousLesComptes = jfxMetierInterface.listerComptes();
-        final Map<Long, String> libellesNatures = jfxMetierInterface.listerNatures().stream()
+        final List<Compte> tousLesComptes = metierInterface.listerComptes();
+        final Map<Long, String> libellesNatures = metierInterface.listerNatures().stream()
                 .collect(Collectors.toMap(Nature::id, Nature::libelle));
         final CleCache cle =
                 (compte != null) ? CleCache.pourCompte(annee, compte.id(), exclureVirements) :
@@ -112,7 +112,7 @@ public class StatistiquesDepensesNatureService {
     private String resoudreLibelleNature(final OperationAffichage op,
                                          final Map<Long, String> libellesNatures) {
         if (libellesNatures != null) {
-            final String libelle = libellesNatures.get(op.id_nature());
+            final String libelle = libellesNatures.get(op.idNature());
             if (libelle != null && !libelle.isBlank()) {
                 return libelle;
             }
@@ -125,6 +125,13 @@ public class StatistiquesDepensesNatureService {
      */
     public void invaliderCacheCompte(final long idCompte) {
         cache.keySet().removeIf(cle -> cle.idCompte() == null || cle.idCompte() == idCompte);
+    }
+
+    /**
+     * Vide intégralement le cache (ex. après un import JSON complet).
+     */
+    public void viderCache() {
+        cache.clear();
     }
 
     private record CleCache(int annee, Long idCompte, boolean exclureVirements) {

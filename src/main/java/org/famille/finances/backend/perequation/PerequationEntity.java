@@ -1,35 +1,20 @@
 package org.famille.finances.backend.perequation;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.Index;
-import jakarta.persistence.Table;
 import org.famille.finances.metier.dto.TypeTransaction;
 import org.famille.finances.metier.outils.GestionEuros;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Objects;
 
-@Entity
-@Table(indexes = {
-        @Index(name = "idx_perequations_idcompte_type_date", columnList = "idcompte, type, date")})
-public class PerequationEntity {
-    @Id
-    @GeneratedValue
-    long id;
-    @Column(name = "idcompte", nullable = false, columnDefinition = "BIGINT REFERENCES " +
-            "CompteEntity(id) ON DELETE CASCADE")
-    long idCompte;
-    @Column(nullable = false)
-    LocalDate date;
-    @Column(nullable = false)
-    BigDecimal montantReel;
-    String libelle;
-    @Column(nullable = false)
-    TypeTransaction type;
-    boolean isAutomatique;
+public final class PerequationEntity {
+    private long id;
+    private long idCompte;
+    private LocalDate date;
+    private BigDecimal montantReel;
+    private String libelle;
+    private TypeTransaction type;
+    private boolean automatique;
 
     public long getId() {
         return id;
@@ -63,16 +48,8 @@ public class PerequationEntity {
     }
 
     public PerequationEntity setMontantReel(final BigDecimal montantReel) {
-        this.montantReel = GestionEuros.arrondirEuros(montantReel);
-        return this;
-    }
-
-    public TypeTransaction getType() {
-        return type;
-    }
-
-    public PerequationEntity setType(final TypeTransaction type) {
-        this.type = type;
+        this.montantReel =
+                montantReel == null ? BigDecimal.ZERO : GestionEuros.arrondirEuros(montantReel);
         return this;
     }
 
@@ -85,12 +62,25 @@ public class PerequationEntity {
         return this;
     }
 
+    public TypeTransaction getType() {
+        return type;
+    }
+
+    public PerequationEntity setType(final TypeTransaction type) {
+        this.type = type;
+        return this;
+    }
+
     public boolean isAutomatique() {
-        return isAutomatique;
+        return automatique;
     }
 
     public PerequationEntity setAutomatique(final boolean automatique) {
-        isAutomatique = automatique;
+        this.automatique = automatique;
         return this;
+    }
+
+    public BigDecimal montantReelOuZero() {
+        return Objects.requireNonNullElse(montantReel, BigDecimal.ZERO);
     }
 }

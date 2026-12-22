@@ -1,0 +1,746 @@
+package org.famille.finances.ui.navigation
+
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import org.famille.finances.backend.FinancesContainer
+import org.famille.finances.backend.ImportJson
+import org.famille.finances.configuration.ConfigurationFinancesService
+import org.famille.finances.metier.dto.Compte
+import org.famille.finances.metier.dto.Nature
+import org.famille.finances.metier.dto.Operation
+import org.famille.finances.metier.dto.OperationAffichage
+import org.famille.finances.metier.dto.Perequation
+import org.famille.finances.metier.dto.TauxInteret
+import org.famille.finances.metier.dto.TypeTransaction
+import org.famille.finances.metier.proxy.MetierInterface
+import org.famille.finances.metier.usecase.ServiceProjection
+import org.famille.finances.ui.DetailCompteUiState
+import org.famille.finances.ui.DetailNatureUiState
+import org.famille.finances.ui.ModeAffichageNature
+import org.famille.finances.ui.ModePeriode
+import org.famille.finances.ui.ProjectionsUiState
+import org.famille.finances.ui.components.JsonSyncCard
+import org.famille.finances.ui.model.CompteResumeUi
+import org.famille.finances.ui.model.FeuilleCompte
+import org.famille.finances.ui.screens.ComptesRootScreen
+import org.famille.finances.ui.screens.FeuilleCompteHost
+import org.famille.finances.ui.screens.HistoriqueTauxLectureSheet
+import org.famille.finances.ui.screens.NaturesRootScreen
+import org.famille.finances.ui.screens.ProjectionsScreen
+import org.famille.finances.ui.screens.RepartitionScreen
+import org.famille.finances.ui.viewmodel.ComptesViewModel
+import org.famille.finances.ui.viewmodel.ComptesViewModelFactory
+import java.io.InputStream
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.ChronoUnit
+import java.util.Optional
+import java.util.concurrent.ExecutorService
+
+object FinancesRoutes {
+    const val COMPTES = "comptes"
+    const val NATURES = "natures"
+    const val COURBES = "courbes"
+    const val REPARTITION = "repartition"
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FinancesNavHost(
+    navController: NavHostController,
+    metierProvider: () -> MetierInterface,
+    dbExecutor: ExecutorService,
+    factory: ComptesViewModelFactory,
+    modifier: Modifier = Modifier,
+    exportJsonProvider: suspend () -> String = { "{}" },
+    importJsonStream: suspend (InputStream) -> ImportJson.ImportReport = {
+        ImportJson.ImportReport(0, 0, 0, 0, 0)
+    },
+    onSyncCompleted: () -> Unit = {}
+) {
+    var reloadTrigger by remember { mutableIntStateOf(0) }
+
+    NavHost(
+        navController = navController,
+        startDestination = FinancesRoutes.COMPTES,
+        modifier = modifier
+    ) {
+        composable(FinancesRoutes.COMPTES) {
+            val comptesVm: ComptesViewModel = viewModel(factory = factory)
+            val mainHandler = remember { Handler(Looper.getMainLooper()) }
+
+            val vmState by comptesVm.state.collectAsState()
+            val feuilleActive by comptesVm.feuilleActive.collectAsState()
+            val erreurAction by comptesVm.erreurAction.collectAsState()
+
+            var detailOuvertId by remember { mutableStateOf<Long?>(null) }
+            var dernierePerequation by remember { mutableStateOf<Perequation?>(null) }
+            var natures by remember { mutableStateOf<List<Nature>>(emptyList()) }
+            var fallbackComptes by remember { mutableStateOf<List<CompteResumeUi>>(emptyList()) }
+
+            var compteTauxOuvert by remember { mutableStateOf<Compte?>(null) }
+            var tauxCompteOuvert by remember { mutableStateOf<List<TauxInteret>>(emptyList()) }
+            var chargementTaux by remember { mutableStateOf(false) }
+
+            LaunchedEffect(reloadTrigger) {
+                dbExecutor.execute {
+                    val loadedNatures = runCatching {
+                        metierProvider().listerAllNatures()
+                    }.onFailure { err ->
+                        Log.e("ComptesReload", "Erreur chargement natures", err)
+                    }.getOrDefault(emptyList())
+
+                    val loadedComptes = runCatching {
+                        val metier = metierProvider()
+                        metier.listerComptes().map { c ->
+                            CompteResumeUi(
+                                compte = c,
+                                soldeActuel = c.balanceInitial() ?: BigDecimal.ZERO,
+                                deltaAnnuel = null
+                            )
+                        }
+                    }.onFailure { err ->
+                        Log.e("ComptesReload", "Erreur chargement comptes", err)
+                    }.getOrDefault(emptyList())
+
+                    mainHandler.post {
+                        natures = loadedNatures
+                        fallbackComptes = loadedComptes
+                    }
+                }
+                comptesVm.rafraichir(detailOuvertId)
+            }
+
+            val readyData = (vmState as? UiState.Ready)?.data
+            val comptesAffiches = readyData?.comptes ?: fallbackComptes
+            val compteSelectionne: Compte? = detailOuvertId?.let { id ->
+                comptesAffiches.firstOrNull { it.compte.id() == id }?.compte
+            }
+
+            LaunchedEffect(detailOuvertId, readyData?.moisSelectionne, reloadTrigger) {
+                val id = detailOuvertId ?: return@LaunchedEffect
+                val mois = readyData?.moisSelectionne ?: YearMonth.now()
+                dbExecutor.execute {
+                    val pereq = runCatching {
+                        FinancesContainer.getInstance().calculParMois()
+                            .dernierPerequation(mois.atEndOfMonth(), id)
+                    }.getOrNull()
+                    mainHandler.post {
+                        dernierePerequation = pereq
+                    }
+                }
+            }
+
+            val detailState: DetailCompteUiState? =
+                if (detailOuvertId != null && compteSelectionne != null) {
+                    val mois = readyData?.moisSelectionne ?: YearMonth.now()
+                    DetailCompteUiState(
+                        compte = compteSelectionne,
+                        moisCourant = mois,
+                        dernierePerequation = dernierePerequation,
+                        operations = readyData?.operationsMois ?: emptyList(),
+                        chargement = readyData?.isLoadingDetail ?: true,
+                        erreur = (vmState as? UiState.Error)?.message
+                    )
+                } else {
+                    null
+                }
+
+            val ouvrirHistoriqueTaux: (Compte) -> Unit = { compte ->
+                compteTauxOuvert = compte
+                tauxCompteOuvert = emptyList()
+                chargementTaux = true
+                dbExecutor.execute {
+                    val liste = runCatching {
+                        metierProvider().listerTauxPourCompte(compte.id())
+                    }.getOrDefault(emptyList())
+                    mainHandler.post {
+                        tauxCompteOuvert = liste
+                        chargementTaux = false
+                    }
+                }
+            }
+
+            val onOperationClick: (OperationAffichage) -> Unit =
+                remember(comptesVm, dbExecutor, mainHandler) {
+                    { op ->
+                        when {
+                            op.virement() != null -> {
+                                dbExecutor.execute {
+                                    val virement = runCatching {
+                                        FinancesContainer.getInstance().virementService()
+                                            .recupererVirement(op)
+                                    }.getOrNull()
+                                    mainHandler.post {
+                                        comptesVm.ouvrirFeuille(
+                                            FeuilleCompte.VirementForm(initial = virement)
+                                        )
+                                    }
+                                }
+                            }
+
+                            op.typeTransaction() == TypeTransaction.INTERET -> {
+                                // Intérêts : toujours automatiques, non éditables manuellement
+                            }
+
+                            op.typeTransaction() == TypeTransaction.PEREQUATION -> {
+                                val perequation = op.transformePerequation()
+                                if (!perequation.isAutomatique) {
+                                    comptesVm.ouvrirFeuille(
+                                        FeuilleCompte.AjustementForm(initial = perequation)
+                                    )
+                                }
+                            }
+
+                            else -> {
+                                comptesVm.ouvrirFeuille(FeuilleCompte.OperationForm(initial = op))
+                            }
+                        }
+                    }
+                }
+
+            Column(modifier = Modifier.fillMaxSize()) {
+                JsonSyncCard(
+                    exportJsonProvider = exportJsonProvider,
+                    importJsonStream = importJsonStream,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    onSyncCompleted = {
+                        reloadTrigger++
+                        onSyncCompleted()
+                    }
+                )
+
+                if (vmState is UiState.Error && comptesAffiches.isEmpty()) {
+                    Text(
+                        text = (vmState as UiState.Error).message,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                } else {
+                    ComptesRootScreen(
+                        comptes = comptesAffiches,
+                        detailState = detailState,
+                        onSelectCompte = { id ->
+                            detailOuvertId = id
+                            comptesVm.selectionnerCompte(id)
+                        },
+                        onCloseDetail = {
+                            detailOuvertId = null
+                        },
+                        onChangeMois = { nouveauMois ->
+                            val courant = readyData?.moisSelectionne ?: YearMonth.now()
+                            val delta = ChronoUnit.MONTHS.between(courant, nouveauMois)
+                            if (delta != 0L) {
+                                comptesVm.changerMois(delta)
+                            }
+                        },
+                        onOperationClick = onOperationClick,
+                        onNouvelleOperation = {
+                            comptesVm.ouvrirFeuille(FeuilleCompte.OperationForm())
+                        },
+                        onNouveauVirement = {
+                            comptesVm.ouvrirFeuille(FeuilleCompte.VirementForm())
+                        },
+                        onNouvellePerequation = {
+                            comptesVm.ouvrirFeuille(FeuilleCompte.AjustementForm())
+                        },
+                        onVoirTaux = ouvrirHistoriqueTaux
+                    )
+                }
+            }
+
+            compteTauxOuvert?.let { compte ->
+                HistoriqueTauxLectureSheet(
+                    nomCompte = compte.nom(),
+                    taux = if (chargementTaux) emptyList() else tauxCompteOuvert,
+                    onDismiss = { compteTauxOuvert = null }
+                )
+            }
+
+            val feuille = feuilleActive
+            val compteCourantId = detailOuvertId ?: readyData?.compteSelectionneId
+            if (feuille != null && compteCourantId != null) {
+                val dateDefaut = (readyData?.moisSelectionne ?: YearMonth.now()).atDay(1)
+                FeuilleCompteHost(
+                    feuille = feuille,
+                    compteCourantId = compteCourantId,
+                    dateDefaut = dateDefaut,
+                    comptes = comptesAffiches.map { it.compte },
+                    natures = natures,
+                    erreurAction = erreurAction,
+                    onDismiss = {
+                        comptesVm.consommerErreurAction()
+                        comptesVm.fermerFeuille()
+                    },
+                    onSaveOperation = { op ->
+                        comptesVm.validerOperation(op, compteRetourId = compteCourantId)
+                    },
+                    onDeleteOperation = { op ->
+                        comptesVm.supprimerOperation(op, compteRetourId = compteCourantId)
+                    },
+                    onSaveAjustement = { p ->
+                        comptesVm.validerAjustement(p, compteRetourId = compteCourantId)
+                    },
+                    onDeleteAjustement = { p ->
+                        comptesVm.supprimerOperation(
+                            p.transformePerequation(),
+                            compteRetourId = compteCourantId
+                        )
+                    },
+                    onSaveVirement = { v ->
+                        comptesVm.validerVirement(v, compteRetourId = compteCourantId)
+                    }
+                )
+            }
+        }
+
+        composable(FinancesRoutes.NATURES) {
+            val mainHandler = remember { Handler(Looper.getMainLooper()) }
+            var natures by remember { mutableStateOf<List<Nature>>(emptyList()) }
+            var natureSelectionnee by remember { mutableStateOf<Nature?>(null) }
+            var mode by remember { mutableStateOf(ModeAffichageNature.PAR_MOIS) }
+            var moisCourant by remember { mutableStateOf(YearMonth.now()) }
+            var opsMois by remember { mutableStateOf<List<OperationAffichage>>(emptyList()) }
+            var opsGlobales by remember { mutableStateOf<List<OperationAffichage>>(emptyList()) }
+            var nomsComptes by remember { mutableStateOf<Map<Long, String>>(emptyMap()) }
+            var chargement by remember { mutableStateOf(false) }
+
+            LaunchedEffect(reloadTrigger) {
+                dbExecutor.execute {
+                    val loadedNatures =
+                        runCatching { metierProvider().listerAllNatures() }.getOrDefault(
+                            emptyList()
+                        )
+                    val comptes =
+                        runCatching { metierProvider().listerComptes() }.getOrDefault(emptyList())
+                    mainHandler.post {
+                        natures = loadedNatures
+                        nomsComptes = comptes.associate { it.id() to it.nom() }
+                    }
+                }
+            }
+
+            LaunchedEffect(natureSelectionnee, mode, moisCourant) {
+                val nat = natureSelectionnee ?: return@LaunchedEffect
+                chargement = true
+                dbExecutor.execute {
+                    val container = FinancesContainer.getInstance()
+                    val metier = metierProvider()
+                    val calculParMois = container.calculParMois()
+                    val comptes = runCatching { metier.listerComptes() }.getOrDefault(emptyList())
+
+                    val filtreesMois = if (mode == ModeAffichageNature.PAR_MOIS) {
+                        val premierJour = moisCourant.atDay(1)
+                        comptes.flatMap { c ->
+                            val pereq = calculParMois.dernierPerequation(premierJour, c.id())
+                            if (pereq != null) {
+                                calculParMois.genererListeOperationsMois(c.id(), premierJour, pereq)
+                                    .filter { it.idNature() == nat.id() }
+                            } else {
+                                emptyList()
+                            }
+                        }
+                    } else {
+                        opsMois
+                    }
+
+                    val globalesSansRepetition: List<OperationAffichage> =
+                        if (mode == ModeAffichageNature.GLOBAL_SANS_REPETITION) {
+                            val opsBrutes: List<OperationAffichage> = runCatching {
+                                if (nat.id() <= ConfigurationFinancesService.ID_INTERETS_OPERATION) {
+                                    val perequations = metier.listerPerequationsPourNature(nat.id())
+                                    if (nat.id() == ConfigurationFinancesService.ID_INTERETS_OPERATION) {
+                                        perequations.map { p -> p.transformeInteret() }
+                                    } else {
+                                        perequations.map { p -> p.transformePerequation() }
+                                    }
+                                } else {
+                                    metier.listerOperationsPourNature(nat.id())
+                                        .map { op -> op.transforme(op.debut()) }
+                                }
+                            }.getOrElse { emptyList() }
+
+                            opsBrutes.filter { it.idNature() == nat.id() }
+                                .associateBy { it.id() }.values.sortedByDescending {
+                                    it.debut() ?: it.date()
+                                }
+                        } else {
+                            opsGlobales
+                        }
+
+                    mainHandler.post {
+                        opsMois = filtreesMois
+                        opsGlobales = globalesSansRepetition
+                        chargement = false
+                    }
+                }
+            }
+
+            val detailState = natureSelectionnee?.let { nat ->
+                DetailNatureUiState(
+                    nature = nat,
+                    mode = mode,
+                    moisCourant = moisCourant,
+                    operationsMois = opsMois,
+                    operationsGlobales = opsGlobales,
+                    nomsComptesParId = nomsComptes,
+                    chargement = chargement
+                )
+            }
+
+            NaturesRootScreen(
+                natures = natures,
+                detailState = detailState,
+                onSelectNature = { nat -> natureSelectionnee = nat },
+                onCloseDetail = { natureSelectionnee = null },
+                onChangeMode = { nouveauMode: ModeAffichageNature -> mode = nouveauMode },
+                onChangeMois = { nouveauMois: YearMonth -> moisCourant = nouveauMois }
+            )
+        }
+
+        composable(FinancesRoutes.COURBES) {
+            val mainHandler = remember { Handler(Looper.getMainLooper()) }
+            var projState by remember { mutableStateOf(ProjectionsUiState(chargement = true)) }
+            var refreshKey by remember { mutableIntStateOf(0) }
+
+            LaunchedEffect(
+                refreshKey,
+                projState.modePeriode,
+                projState.anneeCible,
+                projState.nbAnnees,
+                projState.comptesSelectionnes
+            ) {
+                dbExecutor.execute {
+                    val current = projState
+                    val metier = metierProvider()
+                    val comptes = runCatching { metier.listerComptes() }.getOrDefault(emptyList())
+                    val selectedIds =
+                        if (current.comptesSelectionnes.isEmpty() && comptes.isNotEmpty()) {
+                            comptes.map { it.id() }.toSet()
+                        } else {
+                            current.comptesSelectionnes.intersect(comptes.map { it.id() }.toSet())
+                        }
+
+                    val debut = YearMonth.now()
+                    val fin = when (current.modePeriode) {
+                        ModePeriode.FIN_ANNEE_COURANTE -> YearMonth.of(debut.year, 12)
+                        ModePeriode.ANNEE_FUTURE -> YearMonth.of(
+                            current.anneeCible.coerceAtLeast(debut.year),
+                            12
+                        )
+
+                        ModePeriode.PLURIANNUEL -> debut.plusYears(
+                            current.nbAnnees.coerceAtLeast(1).toLong()
+                        ).minusMonths(1)
+                    }
+
+                    val calcul = runCatching {
+                        val container = FinancesContainer.getInstance()
+                        val service = ServiceProjection(container.calculParMois(), metier)
+                        val ordresIds = comptes.filter { it.id() in selectedIds }.map { it.id() }
+                        val points = if (ordresIds.isEmpty()) {
+                            emptyList()
+                        } else {
+                            val tx = runCatching { container.transactionRunner() }.getOrNull()
+                            if (tx != null) {
+                                tx.inTransaction {
+                                    service.projeterSoldesDebutMois(ordresIds, debut, fin)
+                                }
+                            } else {
+                                service.projeterSoldesDebutMois(ordresIds, debut, fin)
+                            }
+                        }
+                        service.construireLignesCroisees(points, ordresIds)
+                    }
+
+                    mainHandler.post {
+                        projState = calcul.fold(
+                            onSuccess = { lignes ->
+                                current.copy(
+                                    comptes = comptes,
+                                    comptesSelectionnes = selectedIds,
+                                    lignes = lignes,
+                                    chargement = false,
+                                    erreur = null
+                                )
+                            },
+                            onFailure = { err ->
+                                current.copy(
+                                    comptes = comptes,
+                                    comptesSelectionnes = selectedIds,
+                                    chargement = false,
+                                    erreur = err.message ?: "Erreur lors du calcul des projections"
+                                )
+                            }
+                        )
+                    }
+                }
+            }
+
+            ProjectionsScreen(
+                state = projState,
+                onToggleCompte = { id ->
+                    val next = projState.comptesSelectionnes.toMutableSet().apply {
+                        if (!add(id)) remove(id)
+                    }
+                    projState = projState.copy(comptesSelectionnes = next, chargement = true)
+                },
+                onSelectAllComptes = {
+                    val allIds = projState.comptes.map { it.id() }.toSet()
+                    val next = if (projState.comptesSelectionnes == allIds) emptySet() else allIds
+                    projState = projState.copy(comptesSelectionnes = next, chargement = true)
+                },
+                onSelectMode = { mode ->
+                    projState = projState.copy(modePeriode = mode, chargement = true)
+                },
+                onChangeAnneeCible = { annee ->
+                    projState = projState.copy(anneeCible = annee, chargement = true)
+                },
+                onChangeNbAnnees = { nb ->
+                    projState = projState.copy(nbAnnees = nb, chargement = true)
+                },
+                onToggleGraphe = { afficher ->
+                    projState = projState.copy(afficherGraphe = afficher)
+                },
+                onActualiser = {
+                    projState = projState.copy(chargement = true)
+                    refreshKey++
+                }
+            )
+        }
+
+        composable(FinancesRoutes.REPARTITION) {
+            val mainHandler = remember { Handler(Looper.getMainLooper()) }
+            val anneeCourante = LocalDate.now().year
+            var anneeSelectionnee by remember { mutableIntStateOf(anneeCourante) }
+            var anneesDisponibles by remember {
+                mutableStateOf(listOf(anneeCourante - 1, anneeCourante, anneeCourante + 1))
+            }
+            var comptes by remember { mutableStateOf<List<Compte>>(emptyList()) }
+            var compteFiltre by remember { mutableStateOf<Compte?>(null) }
+            var exclureVirements by remember { mutableStateOf(true) }
+            var totauxParNature by remember { mutableStateOf<Map<String, BigDecimal>>(emptyMap()) }
+            var chargement by remember { mutableStateOf(true) }
+            var erreur by remember { mutableStateOf<String?>(null) }
+
+            var natureDrillDown by remember { mutableStateOf<String?>(null) }
+            var operationsDrillDown by remember { mutableStateOf<List<Operation>>(emptyList()) }
+            var chargementDrillDown by remember { mutableStateOf(false) }
+
+            LaunchedEffect(reloadTrigger, anneeSelectionnee, compteFiltre, exclureVirements) {
+                chargement = true
+                erreur = null
+                dbExecutor.execute {
+                    val metier = metierProvider()
+                    val loadedComptes =
+                        runCatching { metier.listerComptes() }.getOrDefault(emptyList())
+
+                    val anneesCalculees = runCatching {
+                        val years = linkedSetOf<Int>()
+                        val debutRecherche = LocalDate.of(anneeCourante - 1, 1, 1)
+                        val finRecherche = LocalDate.of(anneeCourante + 10, 12, 31)
+                        loadedComptes.forEach { c ->
+                            metier.listerPerequationsPourCompte(
+                                c.id(), debutRecherche, finRecherche, Optional.empty()
+                            ).forEach { p ->
+                                years.add(p.date().year)
+                            }
+                        }
+                        years.add(anneeCourante)
+                        years.sorted()
+                    }.getOrElse {
+                        (anneeCourante - 1..anneeCourante + 10).toList()
+                    }
+
+                    val resultat = runCatching {
+                        val container = FinancesContainer.getInstance()
+                        val service = container.statistiquesDepensesNatureService()
+                        service.calculerDepensesAnnuellesParNature(
+                            anneeSelectionnee, compteFiltre, exclureVirements
+                        )
+                    }
+
+                    mainHandler.post {
+                        comptes = loadedComptes
+                        if (anneesCalculees.isNotEmpty()) {
+                            anneesDisponibles = anneesCalculees
+                        }
+                        resultat.fold(
+                            onSuccess = { map ->
+                                totauxParNature = map
+                                erreur = null
+                            },
+                            onFailure = { err ->
+                                Log.e("RepartitionNav", "Erreur calcul répartition", err)
+                                totauxParNature = emptyMap()
+                                erreur = err.message ?: "Erreur lors du calcul de la répartition"
+                            }
+                        )
+                        chargement = false
+                    }
+                }
+            }
+
+            fun ouvrirDrillDown(libelleNature: String) {
+                natureDrillDown = libelleNature
+                operationsDrillDown = emptyList()
+                chargementDrillDown = true
+                dbExecutor.execute {
+                    val metier = metierProvider()
+                    val natureId = runCatching {
+                        metier.listerAllNatures()
+                            .firstOrNull { it.libelle().equals(libelleNature, ignoreCase = true) }
+                            ?.id()
+                    }.getOrNull()
+
+                    val debutAnnee = LocalDate.of(anneeSelectionnee, 1, 1)
+                    val finAnnee = LocalDate.of(anneeSelectionnee, 12, 31)
+                    val filtreCompteId = compteFiltre?.id()
+
+                    val ops = if (natureId != null) {
+                        runCatching {
+                            metier.listerOperationsPourNature(natureId, debutAnnee, finAnnee)
+                                .filter { op -> filtreCompteId == null || op.idCompte() == filtreCompteId }
+                                .sortedByDescending { it.debut() }
+                        }.getOrDefault(emptyList())
+                    } else {
+                        emptyList()
+                    }
+
+                    mainHandler.post {
+                        operationsDrillDown = ops
+                        chargementDrillDown = false
+                    }
+                }
+            }
+
+            Column(modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Top) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = compteFiltre == null,
+                        onClick = { compteFiltre = null },
+                        label = { Text("Tous comptes") }
+                    )
+                    comptes.forEach { c ->
+                        FilterChip(
+                            selected = compteFiltre?.id() == c.id(),
+                            onClick = { compteFiltre = c },
+                            label = { Text(c.nom()) }
+                        )
+                    }
+                    FilterChip(
+                        selected = exclureVirements,
+                        onClick = { exclureVirements = !exclureVirements },
+                        label = { Text("Sans virements") }
+                    )
+                }
+
+                if (erreur != null) {
+                    Text(
+                        text = erreur!!,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                }
+
+                RepartitionScreen(
+                    annee = anneeSelectionnee,
+                    anneesDisponibles = anneesDisponibles,
+                    totauxParNature = totauxParNature,
+                    onSelectAnnee = { y -> anneeSelectionnee = y },
+                    modifier = Modifier.fillMaxWidth().weight(1f)
+                ) { libelle -> ouvrirDrillDown(libelle) }
+            }
+
+            natureDrillDown?.let { libelle ->
+                ModalBottomSheet(onDismissRequest = { natureDrillDown = null }) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = "$libelle — $anneeSelectionnee",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        if (chargementDrillDown) {
+                            Text("Chargement…", style = MaterialTheme.typography.bodyMedium)
+                        } else if (operationsDrillDown.isEmpty()) {
+                            Text(
+                                "Aucune opération sur cette période.",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        } else {
+                            LazyColumn(
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.padding(bottom = 24.dp)
+                            ) {
+                                items(operationsDrillDown) { op ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(op.label().ifBlank { "Opération" })
+                                            Text(
+                                                text = op.debut().toString(),
+                                                style = MaterialTheme.typography.bodySmall
+                                            )
+                                        }
+                                        Text(
+                                            text = "${op.montant()} €",
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
