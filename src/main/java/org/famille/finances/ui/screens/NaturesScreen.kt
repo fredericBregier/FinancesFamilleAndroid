@@ -59,7 +59,8 @@ fun filtrerNaturesLecture(natures: List<Nature>): List<Nature> {
 fun NaturesRootScreen(
     natures: List<Nature>, detailState: DetailNatureUiState?, onSelectNature: (Nature) -> Unit,
     onCloseDetail: () -> Unit, onChangeMode: (ModeAffichageNature) -> Unit,
-    onChangeMois: (YearMonth) -> Unit, modifier: Modifier = Modifier
+    onChangeMois: (YearMonth) -> Unit, modifier: Modifier = Modifier,
+    onOperationClick: (OperationAffichage) -> Unit = {}
 ) {
     if (detailState == null) {
         ListeNaturesScreen(
@@ -68,7 +69,8 @@ fun NaturesRootScreen(
     } else {
         DetailNatureScreen(
             state = detailState, onBack = onCloseDetail, onChangeMode = onChangeMode,
-            onChangeMois = onChangeMois, modifier = modifier
+            onChangeMois = onChangeMois, modifier = modifier,
+            onOperationClick = onOperationClick
         )
     }
 }
@@ -139,7 +141,8 @@ private fun ListeNaturesScreen(
 @Composable
 private fun DetailNatureScreen(
     state: DetailNatureUiState, onBack: () -> Unit, onChangeMode: (ModeAffichageNature) -> Unit,
-    onChangeMois: (YearMonth) -> Unit, modifier: Modifier = Modifier
+    onChangeMois: (YearMonth) -> Unit, modifier: Modifier = Modifier,
+    onOperationClick: (OperationAffichage) -> Unit
 ) {
     val operationsAffichees = remember(
         state.mode, state.operationsMois, state.operationsGlobales
@@ -269,15 +272,23 @@ private fun DetailNatureScreen(
             }
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 items(
                     items = operationsAffichees,
-                    key = { op -> "${op.idCompte()}_${op.id()}_${op.date()}_${op.typeTransaction()}" }) { op ->
+                    key = { op -> "${op.idCompte()}_${op.id()}_${op.date()}_${op.typeTransaction()}" }
+                ) { op ->
+                    val editable = estOperationEditableDansNature(op)
                     LigneOperationNatureLecture(
-                        operation = op, nomCompte = state.nomsComptesParId[op.idCompte()]
-                            ?: "Compte #${op.idCompte()}",
-                        afficherFrequence = state.mode == ModeAffichageNature.GLOBAL_SANS_REPETITION
+                        operation = op,
+                        nomCompte = state.nomsComptesParId[op.idCompte()] ?: "Compte #${op.idCompte()}",
+                        afficherFrequence = state.mode == ModeAffichageNature.GLOBAL_SANS_REPETITION,
+                        onClick = if (editable) {
+                            { onOperationClick(op) }
+                        } else {
+                            null
+                        }
                     )
                     HorizontalDivider()
                 }
@@ -288,7 +299,10 @@ private fun DetailNatureScreen(
 
 @Composable
 private fun LigneOperationNatureLecture(
-    operation: OperationAffichage, nomCompte: String, afficherFrequence: Boolean
+    operation: OperationAffichage,
+    nomCompte: String,
+    afficherFrequence: Boolean,
+    onClick: (() -> Unit)? = null
 ) {
     val signe = when (operation.typeTransaction()) {
         TypeTransaction.RECETTE, TypeTransaction.INTERET -> "+"
@@ -303,10 +317,14 @@ private fun LigneOperationNatureLecture(
         ""
     }
 
+    val rowModifier = Modifier
+        .fillMaxWidth()
+        .let { base ->
+            if (onClick != null) base.clickable(onClick = onClick) else base
+        }
+        .padding(vertical = 8.dp, horizontal = 4.dp)
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp, horizontal = 4.dp),
+        modifier = rowModifier,
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -323,7 +341,12 @@ private fun LigneOperationNatureLecture(
         }
         Text(
             text = "$signe${operation.montant()?.toPlainString() ?: "0"} €",
-            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium
         )
     }
 }
+
+private fun estOperationEditableDansNature(op: OperationAffichage): Boolean =
+    op.typeTransaction() != TypeTransaction.INTERET &&
+            op.typeTransaction() != TypeTransaction.PEREQUATION

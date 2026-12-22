@@ -6,10 +6,17 @@ import java.math.BigDecimal
 import java.time.LocalDate
 
 data class SaisieOperationDraft(
-    val id: Long = 0L, val idCompte: Long, val idNature: Long = 0L, val label: String = "",
-    val montantTexte: String = "", val typeTransaction: TypeTransaction = TypeTransaction.DEPENSE,
-    val typeFrequence: TypeFrequence = TypeFrequence.UNIQUE, val frequenceTexte: String = "1",
-    val date: LocalDate = LocalDate.now()
+    val id: Long = 0L,
+    val idCompte: Long,
+    val idNature: Long = 0L,
+    val label: String = "",
+    val montantTexte: String = "",
+    val typeTransaction: TypeTransaction = TypeTransaction.DEPENSE,
+    val typeFrequence: TypeFrequence = TypeFrequence.UNIQUE,
+    val frequenceTexte: String = "1",
+    val date: LocalDate = LocalDate.now(),
+    val dateDebut: LocalDate = date,
+    val dateFin: LocalDate? = null
 )
 
 data class SaisieAjustementDraft(

@@ -3,6 +3,8 @@ package org.famille.finances.metier.dto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -58,6 +60,41 @@ public record Operation(long id, long idCompte, long idNature, String label, Big
                 return false;
             }
         }
+    }
+
+    public List<LocalDate> occurrencesDansIntervalle(final LocalDate start, final LocalDate end) {
+        if (start == null || end == null || end.isBefore(start)) {
+            return List.of();
+        }
+        final LocalDate borneDebut = debut.isAfter(start) ? debut : start;
+        final LocalDate borneFin = (fin != null && fin.isBefore(end)) ? fin : end;
+        if (borneFin.isBefore(borneDebut)) {
+            return List.of();
+        }
+
+        return switch (typeFrequence) {
+            case UNIQUE ->
+                    (!debut.isBefore(borneDebut) && !debut.isAfter(borneFin)) ? List.of(debut) :
+                            List.of();
+            case HEBDOMADAIRE, MENSUEL, ANNUEL -> {
+                final List<LocalDate> occurrences = new ArrayList<>();
+                for (LocalDate d = borneDebut; !d.isAfter(borneFin); d = d.plusDays(1)) {
+                    if (activeACetteDate(d)) {
+                        occurrences.add(d);
+                    }
+                }
+                yield occurrences;
+            }
+        };
+    }
+
+    public boolean estActiveDansIntervalle(final LocalDate start, final LocalDate end) {
+        return !occurrencesDansIntervalle(start, end).isEmpty();
+    }
+
+    public List<OperationAffichage> transformerPourIntervalle(final LocalDate start,
+                                                              final LocalDate end) {
+        return occurrencesDansIntervalle(start, end).stream().map(this::transforme).toList();
     }
 
     public OperationAffichage transforme(final LocalDate date) {

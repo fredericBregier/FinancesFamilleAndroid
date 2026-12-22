@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.famille.finances.configuration.ConfigurationFinancesService
@@ -63,7 +64,6 @@ private fun filtrerNaturesPourSaisie(natures: List<Nature>): List<Nature> {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChampDateLigne(
     label: String, date: LocalDate, onDateChange: (LocalDate) -> Unit,
@@ -99,6 +99,76 @@ private fun ChampDateLigne(
                 Text("Annuler")
             }
         }) {
+            DatePicker(state = pickerState)
+        }
+    }
+}
+
+@Composable
+private fun ChampDateOptionnelLigne(
+    label: String,
+    date: LocalDate?,
+    dateInitialePicker: LocalDate,
+    onDateChange: (LocalDate?) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    var afficherPicker by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        OutlinedButton(
+            onClick = { afficherPicker = true },
+            enabled = enabled,
+            modifier = Modifier.weight(1f)
+        ) {
+            val texteDate = date?.format(DATE_ISO_FORMATTER) ?: "Aucune"
+            Text("$label : $texteDate")
+        }
+        if (date != null) {
+            OutlinedButton(
+                onClick = { onDateChange(null) },
+                enabled = enabled
+            ) {
+                Text("Effacer")
+            }
+        }
+    }
+
+    if (afficherPicker && enabled) {
+        val baseMillis = (date ?: dateInitialePicker)
+            .atStartOfDay(ZoneOffset.UTC)
+            .toInstant()
+            .toEpochMilli()
+        val pickerState = rememberDatePickerState(initialSelectedDateMillis = baseMillis)
+
+        DatePickerDialog(
+            onDismissRequest = { afficherPicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val millis = pickerState.selectedDateMillis
+                        if (millis != null) {
+                            val choisie = Instant.ofEpochMilli(millis)
+                                .atZone(ZoneOffset.UTC)
+                                .toLocalDate()
+                            onDateChange(choisie)
+                        }
+                        afficherPicker = false
+                    }
+                ) {
+                    Text("OK")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { afficherPicker = false }) {
+                    Text("Annuler")
+                }
+            }
+        ) {
             DatePicker(state = pickerState)
         }
     }
@@ -172,15 +242,20 @@ private fun OperationSheetContent(
     var draft by remember(initial, naturesFiltrees) {
         val natureDefaut = initial?.idNature()?.takeIf { it !in IDS_NATURES_TECHNIQUES && it > 0L }
             ?: (naturesFiltrees.firstOrNull()?.id() ?: 0L)
+        val dateInitiale = initial?.date() ?: dateDefaut
         mutableStateOf(
             SaisieOperationDraft(
-                id = initial?.id() ?: 0L, idCompte = initial?.idCompte() ?: compteCourantId,
-                idNature = natureDefaut, label = initial?.label() ?: "",
+                id = initial?.id() ?: 0L,
+                idCompte = initial?.idCompte() ?: compteCourantId,
+                idNature = natureDefaut,
+                label = initial?.label() ?: "",
                 montantTexte = initial?.montant()?.toPlainString() ?: "",
                 typeTransaction = initial?.typeTransaction() ?: TypeTransaction.DEPENSE,
                 typeFrequence = initial?.typeFrequence() ?: TypeFrequence.UNIQUE,
                 frequenceTexte = (initial?.frequence() ?: 1).toString(),
-                date = initial?.date() ?: dateDefaut
+                date = dateInitiale,
+                dateDebut = initial?.debut() ?: dateInitiale,
+                dateFin = initial?.fin()
             )
         )
     }
@@ -199,8 +274,46 @@ private fun OperationSheetContent(
         }, style = MaterialTheme.typography.titleMedium
     )
 
-    ChampDateLigne(
-        label = "Date", date = draft.date, onDateChange = { draft = draft.copy(date = it) })
+    if (draft.typeFrequence == TypeFrequence.UNIQUE) {
+        ChampDateLigne(
+            label = "Date",
+            date = draft.date,
+            onDateChange = { nouvelleDate ->
+                draft = draft.copy(date = nouvelleDate, dateDebut = nouvelleDate)
+            }
+        )
+    } else {
+        ChampDateLigne(
+            label = "Date de début",
+            date = draft.dateDebut,
+            onDateChange = { nouvelleDate ->
+                draft = draft.copy(dateDebut = nouvelleDate)
+            }
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                ChampDateOptionnelLigne(
+                    label = "Date de fin",
+                    date = draft.dateFin,
+                    dateInitialePicker = draft.dateDebut,
+                    onDateChange = { nouvelleFin ->
+                        draft = draft.copy(dateFin = nouvelleFin)
+                    }
+                )
+            }
+            if (draft.dateFin != null) {
+                OutlinedButton(
+                    onClick = { draft = draft.copy(dateFin = null) }
+                ) {
+                    Text("Aucune")
+                }
+            }
+        }
+    }
 
     OutlinedTextField(
         value = draft.label, onValueChange = { draft = draft.copy(label = it) },
@@ -267,7 +380,12 @@ private fun OperationSheetContent(
                     expanded = freqMenuExpanded, onDismissRequest = { freqMenuExpanded = false }) {
                     TypeFrequence.entries.forEach { freqType ->
                         DropdownMenuItem(text = { Text(freqType.name) }, onClick = {
-                            draft = draft.copy(typeFrequence = freqType)
+                            val nextDebut = if (freqType != TypeFrequence.UNIQUE && draft.dateDebut == draft.date) {
+                                initial?.debut() ?: draft.date
+                            } else {
+                                draft.dateDebut
+                            }
+                            draft = draft.copy(typeFrequence = freqType, dateDebut = nextDebut)
                             freqMenuExpanded = false
                         })
                     }
@@ -292,17 +410,31 @@ private fun OperationSheetContent(
             onClick = {
                 val montant =
                     draft.montantTexte.replace(',', '.').toBigDecimalOrNull() ?: BigDecimal.ZERO
-                val freq = draft.frequenceTexte.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                val freq = if (draft.typeFrequence == TypeFrequence.UNIQUE) {
+                    1
+                } else {
+                    draft.frequenceTexte.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                }
                 val debut = if (draft.typeFrequence == TypeFrequence.UNIQUE) {
                     draft.date
                 } else {
-                    initial?.debut() ?: draft.date
+                    draft.dateDebut
+                }
+                val fin = if (draft.typeFrequence == TypeFrequence.UNIQUE) {
+                    null
+                } else {
+                    draft.dateFin?.let { f -> if (f.isBefore(debut)) debut else f }
+                }
+                val dateAffichage = if (draft.typeFrequence == TypeFrequence.UNIQUE) {
+                    debut
+                } else {
+                    draft.date
                 }
                 onSave(
                     OperationAffichage(
                         draft.id, draft.idCompte, draft.idNature, draft.label.trim(), montant,
-                        draft.typeTransaction, draft.typeFrequence, draft.date, freq, debut,
-                        initial?.fin(), initial?.virement()
+                        draft.typeTransaction, draft.typeFrequence, dateAffichage, freq, debut,
+                        fin, initial?.virement()
                     )
                 )
             }, modifier = Modifier.weight(1f)

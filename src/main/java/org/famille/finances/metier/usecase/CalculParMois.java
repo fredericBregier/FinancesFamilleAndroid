@@ -257,7 +257,7 @@ public class CalculParMois {
         }
 
         return metierInterface.listerOperationsPourNature(idNature, start, end).stream()
-                .map(op -> op.transforme(LocalDate.now(Clock.systemDefaultZone()))).toList();
+                .flatMap(op -> op.transformerPourIntervalle(start, end).stream()).toList();
     }
 
     public List<OperationAffichage> genererListeOperationsPourNature(final long idNature) {
