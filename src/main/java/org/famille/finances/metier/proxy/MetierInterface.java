@@ -16,7 +16,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -61,7 +63,7 @@ public class MetierInterface {
     }
 
     public TauxInteret creerTaux(final long idCompte, final LocalDate dateTaux,
-                                  final java.math.BigDecimal taux) {
+                                 final java.math.BigDecimal taux) {
         return compteRepository.creerTaux(idCompte, dateTaux, taux);
     }
 
@@ -230,6 +232,35 @@ public class MetierInterface {
 
     public void supprimerNature(final long id) {
         natureRepository.supprimerNature(id);
+    }
+
+    public void supprimerNatureEtDependances(final long idNature) {
+        final Map<Long, LocalDate> datesMinParCompte = new HashMap<>();
+        for (final Operation op : operationRepository.listerOperationsPourNature(idNature)) {
+            if (op == null || op.debut() == null) {
+                continue;
+            }
+            datesMinParCompte.merge(op.idCompte(), op.debut(),
+                    (a, b) -> a.isBefore(b) ? a : b);
+        }
+        operationRepository.removeOperationsByNature(idNature);
+        natureRepository.supprimerNature(idNature);
+        for (final Map.Entry<Long, LocalDate> entry : datesMinParCompte.entrySet()) {
+            supprimerInteretsEtPerequationsDuLendemain(entry.getKey(),
+                    entry.getValue().minusDays(1));
+        }
+    }
+
+    public void forcerNettoyagePerequationsAutomatiques() {
+        for (final Compte compte : listerComptes()) {
+            if (compte == null) {
+                continue;
+            }
+            final LocalDate dateRef = compte.dateDebut() != null
+                    ? compte.dateDebut().minusDays(1)
+                    : LocalDate.MIN;
+            supprimerInteretsEtPerequationsDuLendemain(compte.id(), dateRef);
+        }
     }
 
     public Compte creerCompte(final Compte compte) {

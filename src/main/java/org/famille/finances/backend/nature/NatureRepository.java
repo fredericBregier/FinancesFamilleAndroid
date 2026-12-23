@@ -17,6 +17,15 @@ public final class NatureRepository {
         this.db = db;
     }
 
+    private static void verifierNatureModifiable(final long id) {
+        if (id == ConfigurationFinancesService.ID_SOLDE_OPERATION
+                || id == ConfigurationFinancesService.ID_PEREQUATION_OPERATION
+                || id == ConfigurationFinancesService.ID_INTERETS_OPERATION
+                || id == ConfigurationFinancesService.ID_VIREMENT_OPERATION) {
+            throw new IllegalStateException("Nature technique protégée");
+        }
+    }
+
     public List<Nature> listNatures() {
         return listAllNatures().stream()
                 .filter(n -> n.id() != ConfigurationFinancesService.ID_SOLDE_OPERATION &&
@@ -75,14 +84,5 @@ public final class NatureRepository {
     public void supprimerNature(final long id) {
         verifierNatureModifiable(id);
         db.delete("NatureEntity", "id = ?", new String[]{String.valueOf(id)});
-    }
-
-    private static void verifierNatureModifiable(final long id) {
-        if (id == ConfigurationFinancesService.ID_SOLDE_OPERATION
-                || id == ConfigurationFinancesService.ID_PEREQUATION_OPERATION
-                || id == ConfigurationFinancesService.ID_INTERETS_OPERATION
-                || id == ConfigurationFinancesService.ID_VIREMENT_OPERATION) {
-            throw new IllegalStateException("Nature technique protégée");
-        }
     }
 }

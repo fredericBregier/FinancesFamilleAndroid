@@ -11,13 +11,13 @@ import org.famille.finances.metier.proxy.MetierInterface;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Month;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class CalculDeltaAjustement {
-    private final Map<Long, ResumeAnnuelCompte> resultatDeltaAnnuelMap = new HashMap<>();
+    private final Map<Long, ResumeAnnuelCompte> resultatDeltaAnnuelMap = new ConcurrentHashMap<>();
     private final MetierInterface metierInterface;
     private final Interet interet;
     private final StatistiquesDepensesNatureService statistiquesDepensesNatureService;

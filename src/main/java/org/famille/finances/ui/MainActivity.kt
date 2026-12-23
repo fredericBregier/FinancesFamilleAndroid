@@ -121,7 +121,8 @@ class MainActivity : ComponentActivity() {
         val importJsonStream: suspend (InputStream) -> ImportJson.ImportReport = { input ->
             // 1. Snapshot de sécurité avant remplacement complet
             // 1. Snapshot de sécurité avant remplacement complet
-            val currentJson = runCatching { ExportJsonAndroid.exportToJson(applicationContext) }.getOrNull()
+            val currentJson =
+                runCatching { ExportJsonAndroid.exportToJson(applicationContext) }.getOrNull()
             if (!currentJson.isNullOrBlank()) {
                 runCatching {
                     val keepLast = container?.configurationService()?.maxBackups
@@ -143,10 +144,7 @@ class MainActivity : ComponentActivity() {
                 inputStream = input,
                 replaceExisting = true
             )
-            container?.let { c ->
-                c.calculDeltaAjustement().invaliderTousDeltas()
-                c.statistiquesDepensesNatureService().viderCache()
-            }
+            container?.calculDeltaAjustement()?.invaliderTousDeltas()
             Log.i(
                 "JsonSync",
                 "Import JSON terminé : natures=${report.naturesImported}, " +
@@ -249,7 +247,8 @@ private fun FinancesMainScaffold(
             navController = navController, metierProvider = { container.metierInterface() },
             dbExecutor = dbExecutor, factory = comptesFactory,
             exportJsonProvider = exportJsonProvider, importJsonStream = importJsonStream,
-            onSyncCompleted = onSyncCompleted, editionComptesNaturesActif = editionComptesNaturesActif,
+            onSyncCompleted = onSyncCompleted,
+            editionComptesNaturesActif = editionComptesNaturesActif,
             modifier = Modifier.padding(innerPadding)
         )
     }
@@ -272,7 +271,13 @@ private fun FinancesMainScaffold(
                 maxBackups = nouveauMaxBackups
                 afficherConfig = false
             },
-            onDismiss = { afficherConfig = false }
+            onDismiss = { afficherConfig = false },
+            onForcerNettoyage = {
+                dbExecutor.execute {
+                    container.metierInterface().forcerNettoyagePerequationsAutomatiques()
+                    container.calculDeltaAjustement().invaliderTousDeltas()
+                }
+            }
         )
     }
 }

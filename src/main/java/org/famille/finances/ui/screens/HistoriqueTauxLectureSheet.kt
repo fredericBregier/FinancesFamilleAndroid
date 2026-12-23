@@ -233,7 +233,8 @@ private fun TauxFormDialog(
                 TextButton(onClick = {
                     val millis = pickerState.selectedDateMillis
                     if (millis != null) {
-                        dateEffet = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+                        dateEffet =
+                            Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
                     }
                     afficherDatePicker = false
                 }) { Text("OK") }

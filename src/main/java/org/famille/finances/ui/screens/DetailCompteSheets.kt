@@ -265,14 +265,21 @@ private fun OperationSheetContent(
     val estAjustementOuInteret =
         draft.typeTransaction == TypeTransaction.PEREQUATION || draft.typeTransaction == TypeTransaction.INTERET
 
-    Text(
-        text = when {
-            initial == null -> "Nouvelle opération"
-            draft.typeTransaction == TypeTransaction.PEREQUATION -> "Modifier la péréquation"
-            draft.typeTransaction == TypeTransaction.INTERET -> "Modifier les intérêts"
-            else -> "Modifier l'opération"
-        }, style = MaterialTheme.typography.titleMedium
-    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = when {
+                initial == null -> "Nouvelle opération"
+                draft.typeTransaction == TypeTransaction.PEREQUATION -> "Modifier la péréquation"
+                draft.typeTransaction == TypeTransaction.INTERET -> "Modifier les intérêts"
+                else -> "Modifier l'opération"
+            },
+            style = MaterialTheme.typography.titleMedium
+        )
+    }
 
     if (draft.typeFrequence == TypeFrequence.UNIQUE) {
         ChampDateLigne(
@@ -380,11 +387,12 @@ private fun OperationSheetContent(
                     expanded = freqMenuExpanded, onDismissRequest = { freqMenuExpanded = false }) {
                     TypeFrequence.entries.forEach { freqType ->
                         DropdownMenuItem(text = { Text(freqType.name) }, onClick = {
-                            val nextDebut = if (freqType != TypeFrequence.UNIQUE && draft.dateDebut == draft.date) {
-                                initial?.debut() ?: draft.date
-                            } else {
-                                draft.dateDebut
-                            }
+                            val nextDebut =
+                                if (freqType != TypeFrequence.UNIQUE && draft.dateDebut == draft.date) {
+                                    initial?.debut() ?: draft.date
+                                } else {
+                                    draft.dateDebut
+                                }
                             draft = draft.copy(typeFrequence = freqType, dateDebut = nextDebut)
                             freqMenuExpanded = false
                         })
@@ -401,7 +409,12 @@ private fun OperationSheetContent(
         }
     }
 
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 2.dp, bottom = 8.dp)
+    ) {
         if (onDelete != null) {
             OutlinedButton(onClick = onDelete) { Text("Supprimer") }
         }

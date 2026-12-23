@@ -1,5 +1,6 @@
 package org.famille.finances.ui.screens
 
+import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +48,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -118,13 +121,59 @@ fun ProjectionsScreen(
         }
     }
 
+    val configuration = LocalConfiguration.current
+    val estPaysage = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    var graphePleinEcranPaysage by remember { mutableStateOf(false) }
+
+    if (state.afficherGraphe && graphePleinEcranPaysage && !state.chargement && state.lignes.isNotEmpty()) {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Graphe projections", style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                OutlinedButton(onClick = { graphePleinEcranPaysage = false }) {
+                    Text("Afficher filtres", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+            GrapheProjectionsSection(
+                lignes = state.lignes,
+                comptes = comptesPourAffichage
+            )
+        }
+        return
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Text("Projections mensuelles", style = MaterialTheme.typography.headlineSmall)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "Projections mensuelles", style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            if (state.afficherGraphe) {
+                TextButton(onClick = { graphePleinEcranPaysage = true }) {
+                    Text("Plein écran")
+                }
+            }
+        }
 
         // Modes de période (alignés sur ModePeriode Quarkus/JFX)
         Row(
@@ -564,7 +613,12 @@ private fun GrapheProjectionsSection(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(start = 10.dp)
-                        .offset(y = (yZeroDp - 2.dp).coerceIn(0.dp, maxHeight - 24.dp))
+                        .offset(
+                            y = (yZeroDp - 2.dp).coerceIn(
+                                0.dp,
+                                (maxHeight - 24.dp).coerceAtLeast(0.dp)
+                            )
+                        )
                 ) {
                     Text(
                         text = "0 €",
@@ -620,68 +674,154 @@ fun RepartitionScreen(
 ) {
     val total = totauxParNature.values.fold(BigDecimal.ZERO) { acc, v -> acc.add(v.abs()) }
     val primary = MaterialTheme.colorScheme.primary
+    var modeCamembert by remember { mutableStateOf(false) }
+    val triees = remember(totauxParNature) {
+        totauxParNature.entries.sortedByDescending { it.value.abs() }
+    }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text("Répartition dépenses", style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "Répartition dépenses",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(
+                    selected = !modeCamembert,
+                    onClick = { modeCamembert = false },
+                    label = { Text("Barres", style = MaterialTheme.typography.labelMedium) }
+                )
+                FilterChip(
+                    selected = modeCamembert,
+                    onClick = { modeCamembert = true },
+                    label = { Text("Camembert", style = MaterialTheme.typography.labelMedium) }
+                )
+            }
+        }
 
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             anneesDisponibles.forEach { y ->
                 FilterChip(
                     selected = y == annee,
                     onClick = { onSelectAnnee(y) },
-                    label = { Text(y.toString()) }
+                    label = { Text(y.toString(), style = MaterialTheme.typography.labelMedium) }
                 )
             }
         }
 
-        Spacer(Modifier.height(12.dp))
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(
-                totauxParNature.entries.sortedByDescending { it.value.abs() }
-            ) { (libelle, montant) ->
-                val ratio = if (total.compareTo(BigDecimal.ZERO) > 0) {
-                    montant.abs().divide(total, 4, RoundingMode.HALF_UP).toFloat()
-                } else 0f
-
-                Column(
+        if (modeCamembert && total.compareTo(BigDecimal.ZERO) > 0) {
+            val angles = triees.mapIndexed { idx, entry ->
+                val ratio = entry.value.abs().divide(total, 4, RoundingMode.HALF_UP).toFloat()
+                Triple(entry, ratio * 360f, PALETTE_COMPTES[idx % PALETTE_COMPTES.size])
+            }
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onSelectNature(libelle) }
-                        .padding(vertical = 4.dp)
+                        .height(210.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(libelle)
-                        Text("$montant €", fontWeight = FontWeight.SemiBold)
+                    Canvas(modifier = Modifier.size(190.dp)) {
+                        var startAngle = -90f
+                        angles.forEach { [_, sweep, couleur] ->
+                            drawArc(
+                                color = couleur,
+                                startAngle = startAngle,
+                                sweepAngle = sweep,
+                                useCenter = true
+                            )
+                            startAngle += sweep
+                        }
                     }
-                    Canvas(
+                }
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    items(angles, key = { it.first.key }) { [entry, sweep, couleur] ->
+                        val pct = (sweep / 360f * 100f)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSelectNature(entry.key) }
+                                .padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(12.dp)
+                                        .background(couleur, RoundedCornerShape(2.dp))
+                                )
+                                Text(entry.key, style = MaterialTheme.typography.bodyMedium)
+                            }
+                            Text(
+                                "${entry.value} € (${String.format(Locale.FRENCH, "%.1f", pct)} %)",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        HorizontalDivider()
+                    }
+                }
+            }
+        } else {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(triees) { (libelle, montant) ->
+                    val ratio = if (total.compareTo(BigDecimal.ZERO) > 0) {
+                        montant.abs().divide(total, 4, RoundingMode.HALF_UP).toFloat()
+                    } else 0f
+
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(10.dp)
-                            .padding(top = 4.dp)
+                            .clickable { onSelectNature(libelle) }
+                            .padding(vertical = 3.dp)
                     ) {
-                        drawLine(
-                            color = primary.copy(alpha = 0.2f),
-                            start = Offset(0f, size.height / 2f),
-                            end = Offset(size.width, size.height / 2f),
-                            strokeWidth = size.height
-                        )
-                        drawLine(
-                            color = primary,
-                            start = Offset(0f, size.height / 2f),
-                            end = Offset(size.width * ratio, size.height / 2f),
-                            strokeWidth = size.height
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(libelle)
+                            Text("$montant €", fontWeight = FontWeight.SemiBold)
+                        }
+                        Canvas(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(10.dp)
+                                .padding(top = 4.dp)
+                        ) {
+                            drawLine(
+                                color = primary.copy(alpha = 0.2f),
+                                start = Offset(0f, size.height / 2f),
+                                end = Offset(size.width, size.height / 2f),
+                                strokeWidth = size.height
+                            )
+                            drawLine(
+                                color = primary,
+                                start = Offset(0f, size.height / 2f),
+                                end = Offset(size.width * ratio, size.height / 2f),
+                                strokeWidth = size.height
+                            )
+                        }
                     }
                 }
             }

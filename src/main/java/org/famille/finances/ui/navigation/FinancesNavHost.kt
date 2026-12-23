@@ -3,6 +3,7 @@ package org.famille.finances.ui.navigation
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,10 +14,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,8 +36,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import org.famille.finances.backend.FinancesContainer
 import org.famille.finances.backend.ImportJson
 import org.famille.finances.configuration.ConfigurationFinancesService
@@ -52,7 +53,9 @@ import org.famille.finances.ui.DetailNatureUiState
 import org.famille.finances.ui.ModeAffichageNature
 import org.famille.finances.ui.ModePeriode
 import org.famille.finances.ui.ProjectionsUiState
+import org.famille.finances.ui.components.CompteFormDialog
 import org.famille.finances.ui.components.JsonSyncCard
+import org.famille.finances.ui.components.NatureFormDialog
 import org.famille.finances.ui.model.CompteResumeUi
 import org.famille.finances.ui.model.FeuilleCompte
 import org.famille.finances.ui.screens.ComptesRootScreen
@@ -70,9 +73,6 @@ import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 import java.util.Optional
 import java.util.concurrent.ExecutorService
-import androidx.compose.material3.OutlinedButton
-import org.famille.finances.ui.components.CompteFormDialog
-import org.famille.finances.ui.components.NatureFormDialog
 
 object FinancesRoutes {
     const val COMPTES = "comptes"
@@ -244,30 +244,32 @@ fun FinancesNavHost(
             var erreurEditionCompte by remember { mutableStateOf<String?>(null) }
 
             Column(modifier = Modifier.fillMaxSize()) {
-                JsonSyncCard(
-                    exportJsonProvider = exportJsonProvider,
-                    importJsonStream = importJsonStream,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    onSyncCompleted = {
-                        reloadTrigger++
-                        onSyncCompleted()
-                    }
-                )
+                if (detailState == null) {
+                    JsonSyncCard(
+                        exportJsonProvider = exportJsonProvider,
+                        importJsonStream = importJsonStream,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        onSyncCompleted = {
+                            reloadTrigger++
+                            onSyncCompleted()
+                        }
+                    )
 
-                if (editionComptesNaturesActif) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        OutlinedButton(
-                            onClick = {
-                                erreurEditionCompte = null
-                                afficherCreationCompte = true
-                            }
+                    if (editionComptesNaturesActif) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp),
+                            horizontalArrangement = Arrangement.End
                         ) {
-                            Text("Nouveau compte")
+                            OutlinedButton(
+                                onClick = {
+                                    erreurEditionCompte = null
+                                    afficherCreationCompte = true
+                                }
+                            ) {
+                                Text("Nouveau compte")
+                            }
                         }
                     }
                 }
@@ -345,10 +347,11 @@ fun FinancesNavHost(
                                 metierProvider().creerTaux(compte.id(), date, valeur)
                                 val c = FinancesContainer.getInstance()
                                 runCatching {
-                                    metierProvider().supprimerPerequationsOuInterets(compte.id(), date)
+                                    metierProvider().supprimerPerequationsOuInterets(
+                                        compte.id(), date
+                                    )
                                 }
                                 c.calculDeltaAjustement().invaliderTousDeltas()
-                                c.statistiquesDepensesNatureService().viderCache()
                             }
                             mainHandler.post {
                                 res.fold(
@@ -370,10 +373,11 @@ fun FinancesNavHost(
                                 metierProvider().mettreAJourTaux(idTaux, date, valeur)
                                 val c = FinancesContainer.getInstance()
                                 runCatching {
-                                    metierProvider().supprimerPerequationsOuInterets(compte.id(), date)
+                                    metierProvider().supprimerPerequationsOuInterets(
+                                        compte.id(), date
+                                    )
                                 }
                                 c.calculDeltaAjustement().invaliderTousDeltas()
-                                c.statistiquesDepensesNatureService().viderCache()
                             }
                             mainHandler.post {
                                 res.fold(
@@ -395,10 +399,11 @@ fun FinancesNavHost(
                                 metierProvider().supprimerTaux(idTaux)
                                 val c = FinancesContainer.getInstance()
                                 runCatching {
-                                    metierProvider().supprimerPerequationsOuInterets(compte.id(), compte.dateDebut())
+                                    metierProvider().supprimerPerequationsOuInterets(
+                                        compte.id(), compte.dateDebut()
+                                    )
                                 }
                                 c.calculDeltaAjustement().invaliderTousDeltas()
-                                c.statistiquesDepensesNatureService().viderCache()
                             }
                             mainHandler.post {
                                 res.fold(
@@ -436,11 +441,12 @@ fun FinancesNavHost(
                                 val c = FinancesContainer.getInstance()
                                 runCatching {
                                     if (initial != null) {
-                                        metier.supprimerPerequationsOuInterets(initial.id(), compteSaisi.dateDebut())
+                                        metier.supprimerPerequationsOuInterets(
+                                            initial.id(), compteSaisi.dateDebut()
+                                        )
                                     }
                                 }
                                 c.calculDeltaAjustement().invaliderTousDeltas()
-                                c.statistiquesDepensesNatureService().viderCache()
                             }
                             mainHandler.post {
                                 res.fold(
@@ -476,7 +482,8 @@ fun FinancesNavHost(
                                             reloadTrigger++
                                         },
                                         onFailure = { err ->
-                                            erreurEditionCompte = err.message ?: "Erreur suppression compte"
+                                            erreurEditionCompte =
+                                                err.message ?: "Erreur suppression compte"
                                         }
                                     )
                                 }
@@ -782,10 +789,10 @@ fun FinancesNavHost(
                         {
                             dbExecutor.execute {
                                 val res = runCatching {
-                                    metierProvider().supprimerNature(initial.id())
+                                    metierProvider().supprimerNatureEtDependances(initial.id())
                                     FinancesContainer.getInstance()
-                                        .statistiquesDepensesNatureService()
-                                        .viderCache()
+                                        .calculDeltaAjustement()
+                                        .invaliderTousDeltas()
                                 }
                                 mainHandler.post {
                                     res.fold(
@@ -1030,8 +1037,10 @@ fun FinancesNavHost(
                 }
             }
 
-            Column(modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.Top) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Top
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1072,7 +1081,9 @@ fun FinancesNavHost(
                     anneesDisponibles = anneesDisponibles,
                     totauxParNature = totauxParNature,
                     onSelectAnnee = { y -> anneeSelectionnee = y },
-                    modifier = Modifier.fillMaxWidth().weight(1f)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
                 ) { libelle -> ouvrirDrillDown(libelle) }
             }
 

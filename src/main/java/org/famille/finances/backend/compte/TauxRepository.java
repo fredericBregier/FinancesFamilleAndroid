@@ -84,7 +84,8 @@ public final class TauxRepository {
         }
     }
 
-    public TauxInteret creerTaux(final long idCompte, final LocalDate dateTaux, final BigDecimal taux) {
+    public TauxInteret creerTaux(final long idCompte, final LocalDate dateTaux,
+                                 final BigDecimal taux) {
         Objects.requireNonNull(dateTaux, "La date du taux est obligatoire");
         Objects.requireNonNull(taux, "Le taux est obligatoire");
         final ContentValues values = new ContentValues();
@@ -101,7 +102,8 @@ public final class TauxRepository {
         final ContentValues values = new ContentValues();
         values.put("dateTaux", dateTaux.toString());
         values.put("taux", taux.toPlainString());
-        final int updated = db.update("TauxEntity", values, "id = ?", new String[]{String.valueOf(id)});
+        final int updated =
+                db.update("TauxEntity", values, "id = ?", new String[]{String.valueOf(id)});
         if (updated == 0) {
             throw new IllegalArgumentException("Taux introuvable : " + id);
         }

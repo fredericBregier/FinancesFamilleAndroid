@@ -235,66 +235,81 @@ private fun DetailCompteScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour aux comptes")
-            }
-            Column {
-                Text(state.compte.nom(), style = MaterialTheme.typography.titleLarge)
-                state.dernierePerequation?.let { p ->
-                    Text(
-                        "Dernière péréquation : ${p.montantReel()} € (${p.date()})",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Retour aux comptes"
                     )
                 }
+                Column {
+                    Text(
+                        state.compte.nom(), style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    state.dernierePerequation?.let { p ->
+                        Text(
+                            "Péréqu. : ${p.montantReel()} € (${p.date()})",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            TextButton(onClick = { afficherCalculatrice = !afficherCalculatrice }) {
+                Text(if (afficherCalculatrice) "Masquer solde" else "Solde")
             }
         }
 
-        // Sélecteur de mois (uniquement dans le détail d'un compte)
+        // Sélecteur de mois compact (uniquement dans le détail d'un compte)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp),
+                .padding(vertical = 0.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { onChangeMois(state.moisCourant.minusMonths(1)) }) {
+            IconButton(
+                onClick = { onChangeMois(state.moisCourant.minusMonths(1)) },
+                modifier = Modifier.height(36.dp)
+            ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Mois précédent")
             }
             Text(
                 state.moisCourant.format(MOIS_FORMATTER)
                     .replaceFirstChar { it.titlecase(Locale.FRENCH) },
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium
             )
-            IconButton(onClick = { onChangeMois(state.moisCourant.plusMonths(1)) }) {
+            IconButton(
+                onClick = { onChangeMois(state.moisCourant.plusMonths(1)) },
+                modifier = Modifier.height(36.dp)
+            ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Mois suivant")
             }
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             OutlinedButton(onClick = onNouvelleOperation, modifier = Modifier.weight(1f)) {
-                Text("Opération")
+                Text("Opération", style = MaterialTheme.typography.labelMedium)
             }
             OutlinedButton(onClick = onNouveauVirement, modifier = Modifier.weight(1f)) {
-                Text("Virement")
+                Text("Virement", style = MaterialTheme.typography.labelMedium)
             }
             OutlinedButton(onClick = onNouvellePerequation, modifier = Modifier.weight(1f)) {
-                Text("Ajuster")
+                Text("Ajuster", style = MaterialTheme.typography.labelMedium)
             }
-        }
-
-        OutlinedButton(
-            onClick = { afficherCalculatrice = !afficherCalculatrice },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 6.dp)
-        ) {
-            Text(if (afficherCalculatrice) "Masquer calculatrice solde" else "Calculatrice solde")
         }
 
         if (afficherCalculatrice) {
@@ -313,7 +328,7 @@ private fun DetailCompteScreen(
             }
         }
 
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        HorizontalDivider(Modifier.padding(vertical = 4.dp))
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             itemsIndexed(
@@ -339,7 +354,7 @@ private fun DetailCompteScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onOperationClick(op) }
-                        .padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween,
+                        .padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(op.label() ?: "", fontWeight = FontWeight.Medium)

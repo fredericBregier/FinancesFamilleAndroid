@@ -82,8 +82,10 @@ public class ConfigurationFinancesService {
     private void enregistrerDansStore() {
         final FinancesConfig config = new FinancesConfig(
                 new FinancesConfig.StockageConfig(
-                        cheminBdd.isBlank() ? java.util.Optional.empty() : java.util.Optional.of(cheminBdd),
-                        cheminSauvegarde.isBlank() ? java.util.Optional.empty() : java.util.Optional.of(cheminSauvegarde),
+                        cheminBdd.isBlank() ? java.util.Optional.empty() :
+                                java.util.Optional.of(cheminBdd),
+                        cheminSauvegarde.isBlank() ? java.util.Optional.empty() :
+                                java.util.Optional.of(cheminSauvegarde),
                         getMaxBackups()
                 ),
                 new FinancesConfig.BaseConfig(
@@ -180,6 +182,11 @@ public class ConfigurationFinancesService {
         return Math.max(MIN_SAUVEGARDES_AUTO, maxBackups);
     }
 
+    public void setMaxBackups(final int valeur) {
+        this.maxBackups = Math.max(MIN_SAUVEGARDES_AUTO, Math.min(MAX_SAUVEGARDES_AUTO, valeur));
+        enregistrerDansStore();
+    }
+
     public int getAnneesFutures() {
         return Math.max(MIN_ANNEES_FUTURES, anneesFutures);
     }
@@ -214,11 +221,6 @@ public class ConfigurationFinancesService {
 
     public void setEditionComptesNaturesActif(final boolean actif) {
         this.editionComptesNaturesActif = actif;
-        enregistrerDansStore();
-    }
-
-    public void setMaxBackups(final int valeur) {
-        this.maxBackups = Math.max(MIN_SAUVEGARDES_AUTO, Math.min(MAX_SAUVEGARDES_AUTO, valeur));
         enregistrerDansStore();
     }
 }

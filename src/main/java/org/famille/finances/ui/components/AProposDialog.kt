@@ -25,8 +25,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import org.famille.finances.android.R
 import androidx.core.graphics.createBitmap
+import org.famille.finances.android.R
 
 data class AppInfo(
     val versionName: String,

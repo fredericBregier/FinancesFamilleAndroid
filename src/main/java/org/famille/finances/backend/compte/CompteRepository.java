@@ -24,19 +24,6 @@ public final class CompteRepository {
         this.tauxRepository = new TauxRepository(db);
     }
 
-    public TauxInteret creerTaux(final long idCompte, final LocalDate dateTaux,
-                                  final BigDecimal taux) {
-        return tauxRepository.creerTaux(idCompte, dateTaux, taux);
-    }
-
-    public void mettreAJourTaux(final long id, final LocalDate dateTaux, final BigDecimal taux) {
-        tauxRepository.mettreAJourTaux(id, dateTaux, taux);
-    }
-
-    public void supprimerTaux(final long id) {
-        tauxRepository.supprimerTaux(id);
-    }
-
     private static TypeCompte parseTypeCompte(final Cursor c, final int colIndex) {
         if (c.isNull(colIndex)) {
             return null;
@@ -52,6 +39,19 @@ public final class CompteRepository {
             // Nom d'enum textuel
         }
         return TypeCompte.valueOf(raw);
+    }
+
+    public TauxInteret creerTaux(final long idCompte, final LocalDate dateTaux,
+                                 final BigDecimal taux) {
+        return tauxRepository.creerTaux(idCompte, dateTaux, taux);
+    }
+
+    public void mettreAJourTaux(final long id, final LocalDate dateTaux, final BigDecimal taux) {
+        tauxRepository.mettreAJourTaux(id, dateTaux, taux);
+    }
+
+    public void supprimerTaux(final long id) {
+        tauxRepository.supprimerTaux(id);
     }
 
     public Optional<Compte> recupererCompte(final long id) {
@@ -105,7 +105,8 @@ public final class CompteRepository {
         }
         final android.content.ContentValues values = new android.content.ContentValues();
         values.put("nom", nom);
-        values.put("balanceInitial", compte.balanceInitial() != null ? compte.balanceInitial().toPlainString() : "0");
+        values.put("balanceInitial",
+                compte.balanceInitial() != null ? compte.balanceInitial().toPlainString() : "0");
         values.put("dateDebut", compte.dateDebut() != null ? compte.dateDebut().toString() : null);
         values.put("type", compte.type() != null ? compte.type().ordinal() : 0);
         final long id = db.insertOrThrow("CompteEntity", null, values);
@@ -119,7 +120,8 @@ public final class CompteRepository {
         }
         final android.content.ContentValues values = new android.content.ContentValues();
         values.put("nom", nom);
-        values.put("balanceInitial", compte.balanceInitial() != null ? compte.balanceInitial().toPlainString() : "0");
+        values.put("balanceInitial",
+                compte.balanceInitial() != null ? compte.balanceInitial().toPlainString() : "0");
         values.put("dateDebut", compte.dateDebut() != null ? compte.dateDebut().toString() : null);
         values.put("type", compte.type() != null ? compte.type().ordinal() : 0);
         db.update("CompteEntity", values, "id = ?", new String[]{String.valueOf(compte.id())});

@@ -344,7 +344,8 @@ private fun DetailNatureScreen(
                     val editable = estOperationEditableDansNature(op)
                     LigneOperationNatureLecture(
                         operation = op,
-                        nomCompte = state.nomsComptesParId[op.idCompte()] ?: "Compte #${op.idCompte()}",
+                        nomCompte = state.nomsComptesParId[op.idCompte()]
+                            ?: "Compte #${op.idCompte()}",
                         afficherFrequence = state.mode == ModeAffichageNature.GLOBAL_SANS_REPETITION,
                         onClick = if (editable) {
                             { onOperationClick(op) }

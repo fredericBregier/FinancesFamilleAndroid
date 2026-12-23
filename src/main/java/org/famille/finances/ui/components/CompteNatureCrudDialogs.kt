@@ -130,9 +130,15 @@ fun CompteFormDialog(
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Type") },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = menuOuvert) },
+                        trailingIcon = {
+                            ExposedDropdownMenuDefaults.TrailingIcon(
+                                expanded = menuOuvert
+                            )
+                        },
                         modifier = Modifier
-                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true)
+                            .menuAnchor(
+                                ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled = true
+                            )
                             .fillMaxWidth()
                     )
                     ExposedDropdownMenu(
@@ -164,7 +170,10 @@ fun CompteFormDialog(
                     Text("Date début : ${dateDebut.format(DateTimeFormatter.ISO_LOCAL_DATE)}")
                 }
                 if (!erreur.isNullOrBlank()) {
-                    Text(erreur, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        erreur, color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
         },
@@ -205,7 +214,8 @@ fun CompteFormDialog(
                 TextButton(onClick = {
                     val millis = pickerState.selectedDateMillis
                     if (millis != null) {
-                        dateDebut = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+                        dateDebut =
+                            Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
                     }
                     afficherDatePicker = false
                 }) { Text("OK") }

@@ -5,7 +5,6 @@ import static org.famille.finances.configuration.ConfigurationFinancesService.DE
 import static org.famille.finances.configuration.ConfigurationFinancesService.DEFAUT_ANNEES_FUTURES;
 import static org.famille.finances.configuration.ConfigurationFinancesService.DEFAUT_SAUVEGARDES_AUTO;
 import static org.famille.finances.configuration.ConfigurationFinancesService.MAXIMUM_ANNEE_PROJECTION;
-import static org.famille.finances.configuration.ConfigurationFinancesService.MAX_SAUVEGARDES_AUTO;
 import static org.famille.finances.configuration.ConfigurationFinancesService.MINIMUM_ANNEE_PROJECTION;
 
 import java.util.List;

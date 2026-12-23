@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -27,11 +29,18 @@ fun ConfigurationDialog(
     initialEditionActif: Boolean,
     initialMaxBackups: Int,
     onSave: (editionActif: Boolean, maxBackups: Int) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onForcerNettoyage: (() -> Unit)? = null
 ) {
     var editionActif by remember(initialEditionActif) { mutableStateOf(initialEditionActif) }
-    var maxBackupsText by remember(initialMaxBackups) { mutableStateOf(initialMaxBackups.toString()) }
+    var maxBackupsText by remember(initialMaxBackups) {
+        mutableStateOf(
+            initialMaxBackups.toString()
+        )
+    }
     var erreurMaxBackups by remember { mutableStateOf(false) }
+    var confirmationNettoyage by remember { mutableStateOf(false) }
+    var nettoyageEffectue by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -44,7 +53,9 @@ fun ConfigurationDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Édition Comptes & Natures", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            "Édition Comptes & Natures", style = MaterialTheme.typography.bodyMedium
+                        )
                         Text(
                             "Désactivée par défaut",
                             style = MaterialTheme.typography.bodySmall
@@ -72,6 +83,51 @@ fun ConfigurationDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
+                if (onForcerNettoyage != null) {
+                    HorizontalDivider()
+                    Text(
+                        "Dernier recours",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (!confirmationNettoyage) {
+                        OutlinedButton(
+                            onClick = { confirmationNettoyage = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Forcer le nettoyage (caches & péréquations)")
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = {
+                                    onForcerNettoyage()
+                                    confirmationNettoyage = false
+                                    nettoyageEffectue = true
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Confirmer")
+                            }
+                            TextButton(
+                                onClick = { confirmationNettoyage = false },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Annuler")
+                            }
+                        }
+                    }
+                    if (nettoyageEffectue) {
+                        Text(
+                            "Caches invalidés et péréquations automatiques purgées.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             }
         },
         confirmButton = {
