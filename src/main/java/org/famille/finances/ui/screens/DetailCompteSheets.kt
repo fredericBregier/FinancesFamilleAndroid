@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -47,7 +48,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 
-private val DATE_ISO_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE
+private val DATE_ISO_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.FRANCE)
 
 private val IDS_NATURES_TECHNIQUES = setOf(
     ConfigurationFinancesService.ID_SOLDE_OPERATION,
@@ -223,7 +224,8 @@ fun FeuilleCompteHost(
 
                 is FeuilleCompte.VirementForm -> VirementSheetContent(
                     initial = feuille.initial, compteSourceId = compteCourantId,
-                    dateDefaut = dateDefaut, comptes = comptes, onCancel = onDismiss,
+                    dateDefaut = dateDefaut, comptes = comptes, natures = natures,
+                    onCancel = onDismiss,
                     onSave = onSaveVirement, onDelete = feuille.initial?.operationAffichage()
                         ?.let { op -> { onDeleteOperation(op) } })
             }
@@ -544,7 +546,8 @@ private fun AjustementSheetContent(
 @Composable
 private fun VirementSheetContent(
     initial: VirementAffichage?, compteSourceId: Long, dateDefaut: LocalDate, comptes: List<Compte>,
-    onCancel: () -> Unit, onSave: (VirementAffichage) -> Unit, onDelete: (() -> Unit)?
+    natures: List<Nature>, onCancel: () -> Unit, onSave: (VirementAffichage) -> Unit,
+    onDelete: (() -> Unit)?
 ) {
     val baseOp = initial?.operationAffichage()
     val sourceInitiale = baseOp?.idCompte() ?: compteSourceId
@@ -555,9 +558,14 @@ private fun VirementSheetContent(
         mutableStateOf(
             SaisieVirementDraft(
                 idCompteSource = sourceInitiale, idCompteCible = cibleInitiale,
+                idNature = initial?.operationAffichage()?.idNature()?.takeIf { it > 0L }
+                    ?: ConfigurationFinancesService.ID_VIREMENT_OPERATION,
                 label = baseOp?.label() ?: "Virement",
                 montantTexte = baseOp?.montant()?.toPlainString() ?: "",
-                date = baseOp?.date() ?: dateDefaut
+                date = baseOp?.date() ?: dateDefaut,
+                typeFrequence = baseOp?.typeFrequence() ?: TypeFrequence.UNIQUE,
+                frequenceTexte = (baseOp?.frequence()?.takeIf { it > 0 } ?: 1).toString(),
+                dateFin = baseOp?.fin()
             )
         )
     }
@@ -635,6 +643,96 @@ private fun VirementSheetContent(
         modifier = Modifier.fillMaxWidth()
     )
 
+    var freqMenuExpanded by remember { mutableStateOf(false) }
+    var finActive by remember(draft.dateFin) { mutableStateOf(draft.dateFin != null) }
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = { freqMenuExpanded = true }, modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Fréquence : ${draft.typeFrequence.name}")
+        }
+        DropdownMenu(
+            expanded = freqMenuExpanded, onDismissRequest = { freqMenuExpanded = false }) {
+            TypeFrequence.entries.forEach { freq ->
+                DropdownMenuItem(text = { Text(freq.name) }, onClick = {
+                    draft = draft.copy(
+                        typeFrequence = freq,
+                        dateFin = if (freq == TypeFrequence.UNIQUE) null else draft.dateFin
+                    )
+                    if (freq == TypeFrequence.UNIQUE) finActive = false
+                    freqMenuExpanded = false
+                })
+            }
+        }
+    }
+
+    if (draft.typeFrequence != TypeFrequence.UNIQUE) {
+        OutlinedTextField(
+            value = draft.frequenceTexte,
+            onValueChange = { draft = draft.copy(frequenceTexte = it) },
+            label = { Text("Intervalle (ex. 1)") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Checkbox(
+                checked = finActive,
+                onCheckedChange = { checked ->
+                    finActive = checked
+                    draft = draft.copy(
+                        dateFin = if (checked) (draft.dateFin ?: draft.date.plusYears(1)) else null
+                    )
+                }
+            )
+            Text("Date de fin")
+        }
+        if (finActive) {
+            ChampDateLigne(
+                label = "Fin",
+                date = draft.dateFin ?: draft.date,
+                onDateChange = { draft = draft.copy(dateFin = it) }
+            )
+        }
+
+        val naturesVirement = remember(natures) {
+            val virementNature =
+                natures.firstOrNull { it.id() == ConfigurationFinancesService.ID_VIREMENT_OPERATION }
+            val autres = filtrerNaturesPourSaisie(natures)
+            listOfNotNull(
+                virementNature
+            ) + autres.filter { it.id() != ConfigurationFinancesService.ID_VIREMENT_OPERATION }
+        }
+        var natureMenuExpanded by remember { mutableStateOf(false) }
+        val natureLabel = naturesVirement.firstOrNull { it.id() == draft.idNature }?.libelle()
+            ?: natures.firstOrNull { it.id() == draft.idNature }?.libelle()
+            ?: "VIREMENT"
+        Box {
+            OutlinedButton(
+                onClick = { natureMenuExpanded = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Nature : $natureLabel")
+            }
+            DropdownMenu(
+                expanded = natureMenuExpanded,
+                onDismissRequest = { natureMenuExpanded = false }
+            ) {
+                naturesVirement.forEach { n ->
+                    DropdownMenuItem(
+                        text = { Text(n.libelle()) },
+                        onClick = {
+                            draft = draft.copy(idNature = n.id())
+                            natureMenuExpanded = false
+                        }
+                    )
+                }
+            }
+        }
+    }
+
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         if (onDelete != null) {
             OutlinedButton(onClick = onDelete) { Text("Supprimer") }
@@ -643,12 +741,15 @@ private fun VirementSheetContent(
         Button(
             onClick = {
                 val montant = draft.toMontant() ?: return@Button
-                val idNatureVirement = baseOp?.idNature()?.takeIf { it > 0L }
+                val idNatureVirement = draft.idNature.takeIf { it > 0L }
                     ?: ConfigurationFinancesService.ID_VIREMENT_OPERATION
+                val freqInterval = draft.frequenceTexte.toIntOrNull()?.takeIf { it > 0 } ?: 1
+                val finEffective =
+                    if (draft.typeFrequence == TypeFrequence.UNIQUE) null else draft.dateFin
                 val op = OperationAffichage(
                     baseOp?.id() ?: 0L, draft.idCompteSource, idNatureVirement,
                     draft.label.trim().ifEmpty { "Virement" }, montant, TypeTransaction.DEPENSE,
-                    TypeFrequence.UNIQUE, draft.date, 1, draft.date, baseOp?.fin(),
+                    draft.typeFrequence, draft.date, freqInterval, draft.date, finEffective,
                     baseOp?.virement() ?: UUID.randomUUID()
                 )
                 onSave(VirementAffichage(op, draft.idCompteCible))

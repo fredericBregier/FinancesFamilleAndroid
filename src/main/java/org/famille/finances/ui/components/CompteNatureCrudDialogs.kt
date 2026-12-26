@@ -33,6 +33,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.TreeMap
 
 @Composable
@@ -167,7 +168,13 @@ fun CompteFormDialog(
                     onClick = { afficherDatePicker = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Date début : ${dateDebut.format(DateTimeFormatter.ISO_LOCAL_DATE)}")
+                    Text(
+                        "Date début : ${
+                            dateDebut.format(
+                                DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.FRANCE)
+                            )
+                        }"
+                    )
                 }
                 if (!erreur.isNullOrBlank()) {
                     Text(

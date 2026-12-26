@@ -7,6 +7,7 @@ import org.famille.finances.metier.dto.Compte;
 import org.famille.finances.metier.dto.Operation;
 import org.famille.finances.metier.dto.OperationAffichage;
 import org.famille.finances.metier.dto.Perequation;
+import org.famille.finances.metier.dto.TypeCompte;
 import org.famille.finances.metier.dto.TypeTransaction;
 import org.famille.finances.metier.outils.GestionEuros;
 import org.famille.finances.metier.proxy.MetierInterface;
@@ -137,7 +138,7 @@ public class CalculParMois {
             balance =
                     appliquerLesOperations(curseur, operationAffichages, sortedOperations, balance);
         }
-        if (!compte.tauxInterets().isEmpty()) {
+        if (!compte.tauxInterets().isEmpty() && !curseur.isBefore(compte.dateDebut())) {
             // Calcul des intérêts
             balance = calculDesInterets(compte, curseur, operationAffichages, balance);
         }
@@ -182,7 +183,7 @@ public class CalculParMois {
             final Optional<Perequation> interetExistantOpt =
                     metierInterface.interetADate(compte.id(), curseur);
             final BigDecimal interets = appliquerInterets(compte, balanceCourante, curseur);
-            final boolean isValideInteret = interets.compareTo(BigDecimal.ZERO) > 0;
+            final boolean isValideInteret = interets.compareTo(BigDecimal.ZERO) != 0;
             final Perequation interetNouveau =
                     gereNouveauOuUpdateInterets(compte, curseur, interetExistantOpt.orElse(null),
                             interets, isValideInteret);
@@ -198,6 +199,10 @@ public class CalculParMois {
 
     BigDecimal appliquerInterets(final Compte compte, final BigDecimal balanceCourante,
                                  final LocalDate curseur) {
+        if (compte.type() == TypeCompte.EMPRUNT && balanceCourante != null &&
+                balanceCourante.compareTo(BigDecimal.ZERO) >= 0) {
+            return BigDecimal.ZERO.setScale(GestionEuros.SCALE_EUROS, GestionEuros.ROUNDING);
+        }
         return interet.calculInteretQuinzaine(compte, balanceCourante, curseur);
     }
 

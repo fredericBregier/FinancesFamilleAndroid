@@ -22,8 +22,8 @@ enum class ModePeriode(val libelle: String) {
 data class DetailCompteUiState(
     val compte: Compte, val moisCourant: YearMonth, val dernierePerequation: Perequation?,
     val operations: List<OperationAffichage> = emptyList(),
-    val nomsNaturesParId: Map<Long, String> = emptyMap(),
-    val chargement: Boolean = false,
+    val nomsNaturesParId: Map<Long, String> = emptyMap(), val recettesAnnuelles: BigDecimal? = null,
+    val depensesAnnuelles: BigDecimal? = null, val chargement: Boolean = false,
     val erreur: String? = null
 )
 

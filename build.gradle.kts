@@ -15,8 +15,8 @@ android {
         applicationId = "org.famille.finances.android"
         minSdk = 31
         targetSdk = 36
-        versionCode = 3       // entier à incrémenter à chaque mise à jour
-        versionName = "1.0.2"   // version lisible affichée à l'utilisateur
+        versionCode = 4       // entier à incrémenter à chaque mise à jour
+        versionName = "1.0.3"   // version lisible affichée à l'utilisateur
     }
 
     compileOptions {
@@ -37,6 +37,8 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.material3)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 

@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -36,6 +37,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.famille.finances.backend.FinancesContainer
 import org.famille.finances.backend.ImportJson
 import org.famille.finances.configuration.ConfigurationFinancesService
@@ -45,6 +49,7 @@ import org.famille.finances.metier.dto.Operation
 import org.famille.finances.metier.dto.OperationAffichage
 import org.famille.finances.metier.dto.Perequation
 import org.famille.finances.metier.dto.TauxInteret
+import org.famille.finances.metier.dto.TypeCompte
 import org.famille.finances.metier.dto.TypeTransaction
 import org.famille.finances.metier.proxy.MetierInterface
 import org.famille.finances.metier.usecase.ServiceProjection
@@ -54,7 +59,6 @@ import org.famille.finances.ui.ModeAffichageNature
 import org.famille.finances.ui.ModePeriode
 import org.famille.finances.ui.ProjectionsUiState
 import org.famille.finances.ui.components.CompteFormDialog
-import org.famille.finances.ui.components.JsonSyncCard
 import org.famille.finances.ui.components.NatureFormDialog
 import org.famille.finances.ui.model.CompteResumeUi
 import org.famille.finances.ui.model.FeuilleCompte
@@ -62,6 +66,7 @@ import org.famille.finances.ui.screens.ComptesRootScreen
 import org.famille.finances.ui.screens.FeuilleCompteHost
 import org.famille.finances.ui.screens.HistoriqueTauxLectureSheet
 import org.famille.finances.ui.screens.NaturesRootScreen
+import org.famille.finances.ui.screens.PretSimulatorScreen
 import org.famille.finances.ui.screens.ProjectionsScreen
 import org.famille.finances.ui.screens.RepartitionScreen
 import org.famille.finances.ui.viewmodel.ComptesViewModel
@@ -70,7 +75,9 @@ import java.io.InputStream
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import java.util.Optional
 import java.util.concurrent.ExecutorService
 
@@ -173,12 +180,43 @@ fun FinancesNavHost(
             val detailState: DetailCompteUiState? =
                 if (detailOuvertId != null && compteSelectionne != null) {
                     val mois = readyData?.moisSelectionne ?: YearMonth.now()
+                    val resumeAnnuel = remember(detailOuvertId, mois.year, reloadTrigger) {
+                        val idCompte = detailOuvertId
+                        if (idCompte == null) null
+                        else runCatching {
+                            val calc = FinancesContainer.getInstance()?.calculDeltaAjustement()
+                            val dateRef = LocalDate.of(mois.year, 12, 31)
+                            calc?.calculerResumeAnnuelCompte(idCompte, dateRef)
+                        }.getOrNull()
+                    }
+                    val totauxGlobauxAnnuels =
+                        remember(readyData?.comptes, mois.year, reloadTrigger) {
+                            val liste = readyData?.comptes.orEmpty()
+                            if (liste.isEmpty()) null
+                            else runCatching {
+                                val calc = FinancesContainer.getInstance()?.calculDeltaAjustement()
+                                val dateRef = LocalDate.of(mois.year, 12, 31)
+                                var rec = BigDecimal.ZERO
+                                var dep = BigDecimal.ZERO
+                                liste.forEach { item ->
+                                    val res =
+                                        calc?.calculerResumeAnnuelCompte(item.compte.id(), dateRef)
+                                    if (res != null) {
+                                        rec = rec.add(res.recettes() ?: BigDecimal.ZERO)
+                                        dep = dep.add(res.depenses() ?: BigDecimal.ZERO)
+                                    }
+                                }
+                                Pair(rec, dep)
+                            }.getOrNull()
+                        }
                     DetailCompteUiState(
                         compte = compteSelectionne,
                         moisCourant = mois,
                         dernierePerequation = dernierePerequation,
                         operations = readyData?.operationsMois ?: emptyList(),
                         nomsNaturesParId = natures.associate { it.id() to it.libelle() },
+                        recettesAnnuelles = resumeAnnuel?.recettes(),
+                        depensesAnnuelles = resumeAnnuel?.depenses(),
                         chargement = readyData?.isLoadingDetail ?: true,
                         erreur = (vmState as? UiState.Error)?.message
                     )
@@ -207,14 +245,22 @@ fun FinancesNavHost(
                         when {
                             op.virement() != null -> {
                                 dbExecutor.execute {
+                                    val service = FinancesContainer.getInstance().virementService()
                                     val virement = runCatching {
-                                        FinancesContainer.getInstance().virementService()
-                                            .recupererVirement(op)
-                                    }.getOrNull()
+                                        service.recupererVirement(op)
+                                    }.getOrElse {
+                                        runCatching { service.supprimerVirementIsole(op) }
+                                        null
+                                    }
                                     mainHandler.post {
-                                        comptesVm.ouvrirFeuille(
-                                            FeuilleCompte.VirementForm(initial = virement)
-                                        )
+                                        if (virement != null) {
+                                            comptesVm.ouvrirFeuille(
+                                                FeuilleCompte.VirementForm(initial = virement)
+                                            )
+                                        } else {
+                                            comptesVm.rafraichir(detailOuvertId)
+                                            reloadTrigger++
+                                        }
                                     }
                                 }
                             }
@@ -245,15 +291,6 @@ fun FinancesNavHost(
 
             Column(modifier = Modifier.fillMaxSize()) {
                 if (detailState == null) {
-                    JsonSyncCard(
-                        exportJsonProvider = exportJsonProvider,
-                        importJsonStream = importJsonStream,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        onSyncCompleted = {
-                            reloadTrigger++
-                            onSyncCompleted()
-                        }
-                    )
 
                     if (editionComptesNaturesActif) {
                         Row(
@@ -932,6 +969,44 @@ fun FinancesNavHost(
             )
         }
 
+        composable(FinanceTab.PRET.route) {
+            val scope = rememberCoroutineScope()
+            var comptesExistants by remember { mutableStateOf<List<Compte>>(emptyList()) }
+            LaunchedEffect(reloadTrigger) {
+                comptesExistants = withContext(Dispatchers.IO) {
+                    runCatching { metierProvider().listerComptes() }.getOrDefault(emptyList())
+                }
+            }
+            PretSimulatorScreen(
+                comptesExistant = comptesExistants,
+                onCreerCompteEmprunt = { nom, resultat, _ ->
+                    scope.launch {
+                        withContext(Dispatchers.IO) {
+                            val nouveauCompte = Compte(
+                                0L,
+                                nom,
+                                resultat.capitalEmprunte().negate(),
+                                resultat.datePret(),
+                                TypeCompte.EMPRUNT,
+                                java.util.TreeMap()
+                            )
+                            val created = metierProvider().creerCompte(nouveauCompte)
+                            if (resultat.tauxAnnuelPct().compareTo(BigDecimal.ZERO) > 0) {
+                                runCatching {
+                                    metierProvider().creerTaux(
+                                        created.id(),
+                                        resultat.datePret(),
+                                        resultat.tauxAnnuelPct()
+                                    )
+                                }
+                            }
+                        }
+                        reloadTrigger++
+                    }
+                }
+            )
+        }
+
         composable(FinancesRoutes.REPARTITION) {
             val mainHandler = remember { Handler(Looper.getMainLooper()) }
             val anneeCourante = LocalDate.now().year
@@ -1060,11 +1135,6 @@ fun FinancesNavHost(
                             label = { Text(c.nom()) }
                         )
                     }
-                    FilterChip(
-                        selected = exclureVirements,
-                        onClick = { exclureVirements = !exclureVirements },
-                        label = { Text("Sans virements") }
-                    )
                 }
 
                 if (erreur != null) {
@@ -1083,7 +1153,9 @@ fun FinancesNavHost(
                     onSelectAnnee = { y -> anneeSelectionnee = y },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f)
+                        .weight(1f),
+                    exclureVirements = exclureVirements,
+                    onToggleExclureVirements = { exclureVirements = !exclureVirements }
                 ) { libelle -> ouvrirDrillDown(libelle) }
             }
 
@@ -1119,7 +1191,11 @@ fun FinancesNavHost(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(op.label().ifBlank { "Opération" })
                                             Text(
-                                                text = op.debut().toString(),
+                                                text = op.debut().format(
+                                                    DateTimeFormatter.ofPattern(
+                                                        "dd-MM-yyyy", Locale.FRANCE
+                                                    )
+                                                ),
                                                 style = MaterialTheme.typography.bodySmall
                                             )
                                         }

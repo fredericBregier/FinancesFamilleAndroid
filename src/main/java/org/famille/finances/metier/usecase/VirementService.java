@@ -127,6 +127,28 @@ public class VirementService {
         });
     }
 
+    public void supprimerVirementIsole(final OperationAffichage supprimer) {
+        transactionRunner.runInTransaction(() -> {
+            final List<Operation> operationsOriginaux =
+                    metierInterface.recupereVirement(supprimer.virement());
+            if (operationsOriginaux.isEmpty()) {
+                if (supprimer.id() != 0L) {
+                    metierInterface.supprimerOperation(supprimer.id());
+                }
+            } else {
+                for (final Operation op : operationsOriginaux) {
+                    metierInterface.supprimerOperation(op.id());
+                    metierInterface.supprimerPerequationsOuInterets(op.idCompte(),
+                            op.debut().plusDays(1));
+                    calculDeltaAjustement.invalideDeltaCompte(op.idCompte(), op.debut());
+                }
+            }
+            metierInterface.supprimerPerequationsOuInterets(supprimer.idCompte(),
+                    supprimer.debut().plusDays(1));
+            calculDeltaAjustement.invalideDeltaCompte(supprimer.idCompte(), supprimer.debut());
+        });
+    }
+
     private Operation premier(final List<Operation> operations) {
         return operations.isEmpty() ? null : operations.get(0);
     }

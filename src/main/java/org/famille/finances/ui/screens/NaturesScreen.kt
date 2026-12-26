@@ -24,7 +24,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -55,6 +58,7 @@ private val IDS_NATURES_TECHNIQUES_PROTEGEES = setOf(
 )
 
 private val MOIS_FORMATTER = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH)
+private val DATE_AFFICHAGE_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.FRANCE)
 
 fun filtrerNaturesLecture(natures: List<Nature>): List<Nature> {
     val vues = mutableSetOf<String>()
@@ -277,11 +281,25 @@ private fun DetailNatureScreen(
                         contentDescription = "Mois précédent"
                     )
                 }
+                var afficherSelecteurMois by remember { mutableStateOf(false) }
                 Text(
                     text = state.moisCourant.format(MOIS_FORMATTER)
                         .replaceFirstChar { it.titlecase(Locale.FRENCH) },
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier
+                        .clickable { afficherSelecteurMois = true }
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                 )
+                if (afficherSelecteurMois) {
+                    SelecteurMoisAnneeDialog(
+                        moisCourant = state.moisCourant,
+                        onDismiss = { afficherSelecteurMois = false },
+                        onConfirm = { cible ->
+                            afficherSelecteurMois = false
+                            onChangeMois(cible)
+                        }
+                    )
+                }
                 IconButton(onClick = { onChangeMois(state.moisCourant.plusMonths(1)) }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -373,7 +391,8 @@ private fun LigneOperationNatureLecture(
         else -> ""
     }
     val dateRef =
-        if (afficherFrequence) (operation.debut() ?: operation.date()) else operation.date()
+        (if (afficherFrequence) (operation.debut() ?: operation.date()) else operation.date())
+            .format(DATE_AFFICHAGE_FORMATTER)
     val freqSuffix = if (afficherFrequence && operation.typeFrequence() != TypeFrequence.UNIQUE) {
         " • ${operation.typeFrequence().name} (${operation.frequence()})"
     } else {

@@ -42,15 +42,13 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoriqueTauxLectureSheet(
-    nomCompte: String,
-    taux: List<TauxInteret>,
-    onDismiss: () -> Unit,
-    editionActif: Boolean = false,
-    erreurAction: String? = null,
+    nomCompte: String, taux: List<TauxInteret>, onDismiss: () -> Unit,
+    editionActif: Boolean = false, erreurAction: String? = null,
     onCreerTaux: (LocalDate, BigDecimal) -> Unit = { _, _ -> },
     onModifierTaux: (Long, LocalDate, BigDecimal) -> Unit = { _, _, _ -> },
     onSupprimerTaux: (Long) -> Unit = {}
@@ -72,8 +70,7 @@ fun HistoriqueTauxLectureSheet(
             ) {
                 Text(
                     text = "Taux d’intérêts — $nomCompte",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f)
+                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f)
                 )
                 if (editionActif) {
                     Button(onClick = { afficherCreation = true }) {
@@ -86,8 +83,7 @@ fun HistoriqueTauxLectureSheet(
             if (!erreurAction.isNullOrBlank()) {
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = erreurAction,
-                    color = MaterialTheme.colorScheme.error,
+                    text = erreurAction, color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -96,8 +92,7 @@ fun HistoriqueTauxLectureSheet(
 
             if (taux.isEmpty()) {
                 Text(
-                    text = "Aucun taux enregistré.",
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = "Aucun taux enregistré.", style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(bottom = 24.dp)
                 )
             } else {
@@ -114,8 +109,7 @@ fun HistoriqueTauxLectureSheet(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(item.dateTaux().format(formatter))
                                 Text(
-                                    text = "${item.taux()} %",
-                                    fontWeight = FontWeight.SemiBold
+                                    text = "${item.taux()} %", fontWeight = FontWeight.SemiBold
                                 )
                             }
                             if (editionActif) {
@@ -142,31 +136,25 @@ fun HistoriqueTauxLectureSheet(
 
     if (afficherCreation || tauxEnEdition != null) {
         val initial = tauxEnEdition
-        TauxFormDialog(
-            initial = initial,
-            onDismiss = {
-                afficherCreation = false
-                tauxEnEdition = null
-            },
-            onConfirm = { date, valeur ->
-                if (initial == null) {
-                    onCreerTaux(date, valeur)
-                } else {
-                    onModifierTaux(initial.id(), date, valeur)
-                }
-                afficherCreation = false
-                tauxEnEdition = null
+        TauxFormDialog(initial = initial, onDismiss = {
+            afficherCreation = false
+            tauxEnEdition = null
+        }, onConfirm = { date, valeur ->
+            if (initial == null) {
+                onCreerTaux(date, valeur)
+            } else {
+                onModifierTaux(initial.id(), date, valeur)
             }
-        )
+            afficherCreation = false
+            tauxEnEdition = null
+        })
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TauxFormDialog(
-    initial: TauxInteret?,
-    onDismiss: () -> Unit,
-    onConfirm: (LocalDate, BigDecimal) -> Unit
+    initial: TauxInteret?, onDismiss: () -> Unit, onConfirm: (LocalDate, BigDecimal) -> Unit
 ) {
     var dateEffet by remember(initial) {
         mutableStateOf(initial?.dateTaux() ?: LocalDate.now())
@@ -179,35 +167,34 @@ private fun TauxFormDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "Nouveau taux" else "Modifier le taux") },
-        text = {
+        title = { Text(if (initial == null) "Nouveau taux" else "Modifier le taux") }, text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
-                    onClick = { afficherDatePicker = true },
-                    modifier = Modifier.fillMaxWidth()
+                    onClick = { afficherDatePicker = true }, modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Date d’effet : ${dateEffet.format(DateTimeFormatter.ISO_LOCAL_DATE)}")
+                    Text(
+                        "Date d’effet : ${
+                            dateEffet.format(
+                                DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.FRANCE)
+                            )
+                        }"
+                    )
                 }
                 OutlinedTextField(
-                    value = tauxText,
-                    onValueChange = {
+                    value = tauxText, onValueChange = {
                         tauxText = it
                         erreurLocale = null
-                    },
-                    label = { Text("Taux annuel (%)") },
-                    singleLine = true,
+                    }, label = { Text("Taux annuel (%)") }, singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (erreurLocale != null) {
                     Text(
-                        text = erreurLocale!!,
-                        color = MaterialTheme.colorScheme.error,
+                        text = erreurLocale!!, color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
             }
-        },
-        confirmButton = {
+        }, confirmButton = {
             TextButton(onClick = {
                 val valeur = tauxText.trim().replace(',', '.').toBigDecimalOrNull()
                 if (valeur == null) {
@@ -218,31 +205,24 @@ private fun TauxFormDialog(
             }) {
                 Text("Enregistrer")
             }
-        },
-        dismissButton = {
+        }, dismissButton = {
             TextButton(onClick = onDismiss) { Text("Annuler") }
-        }
-    )
+        })
 
     if (afficherDatePicker) {
         val initialMillis = dateEffet.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
-        DatePickerDialog(
-            onDismissRequest = { afficherDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    val millis = pickerState.selectedDateMillis
-                    if (millis != null) {
-                        dateEffet =
-                            Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-                    }
-                    afficherDatePicker = false
-                }) { Text("OK") }
-            },
-            dismissButton = {
-                TextButton(onClick = { afficherDatePicker = false }) { Text("Annuler") }
-            }
-        ) {
+        DatePickerDialog(onDismissRequest = { afficherDatePicker = false }, confirmButton = {
+            TextButton(onClick = {
+                val millis = pickerState.selectedDateMillis
+                if (millis != null) {
+                    dateEffet = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+                }
+                afficherDatePicker = false
+            }) { Text("OK") }
+        }, dismissButton = {
+            TextButton(onClick = { afficherDatePicker = false }) { Text("Annuler") }
+        }) {
             DatePicker(state = pickerState)
         }
     }

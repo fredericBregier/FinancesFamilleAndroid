@@ -24,19 +24,21 @@ public class Interet {
         if (soldeQuinzaine == null || tauxAnnuelPourcent == null) {
             return BigDecimal.ZERO.setScale(GestionEuros.SCALE_EUROS, GestionEuros.ROUNDING);
         }
-        if (soldeQuinzaine.compareTo(BigDecimal.ZERO) <= 0 ||
+        if (soldeQuinzaine.compareTo(BigDecimal.ZERO) == 0 ||
                 tauxAnnuelPourcent.compareTo(BigDecimal.ZERO) <= 0) {
             return BigDecimal.ZERO.setScale(GestionEuros.SCALE_EUROS, GestionEuros.ROUNDING);
         }
 
+        final BigDecimal base = soldeQuinzaine.abs();
         // solde * (tauxAnnuel / 100) / 24
         // MathContext.DECIMAL128 évite les erreurs de division non exacte en cours de calcul
-        final BigDecimal interetsBruts =
-                soldeQuinzaine.multiply(tauxAnnuelPourcent, MathContext.DECIMAL128)
-                        .divide(QUINZAINES_PAR_AN, MathContext.DECIMAL128)
-                        .divide(CENT, MathContext.DECIMAL128);
+        final BigDecimal interetsBruts = base.multiply(tauxAnnuelPourcent, MathContext.DECIMAL128)
+                .divide(QUINZAINES_PAR_AN, MathContext.DECIMAL128)
+                .divide(CENT, MathContext.DECIMAL128);
 
-        return interetsBruts.setScale(GestionEuros.SCALE_EUROS, GestionEuros.ROUNDING);
+        final BigDecimal arrondi =
+                interetsBruts.setScale(GestionEuros.SCALE_EUROS, GestionEuros.ROUNDING);
+        return soldeQuinzaine.signum() < 0 ? arrondi.negate() : arrondi;
     }
 
 }

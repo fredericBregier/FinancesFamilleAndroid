@@ -99,25 +99,6 @@ public class ImportJson {
         return (value >= 0 && value <= 3) ? value : fallback;
     }
 
-    public void assurerNaturesTechniques(final SQLiteDatabase db) {
-        final Object[][] natures =
-                {{ConfigurationFinancesService.ID_SOLDE_OPERATION, "SOLDE DE DEBUT DE MOIS"},
-                        {ConfigurationFinancesService.ID_PEREQUATION_OPERATION, "PEREQUATION"},
-                        {ConfigurationFinancesService.ID_INTERETS_OPERATION, "INTERETS"},
-                        {ConfigurationFinancesService.ID_VIREMENT_OPERATION, "VIREMENT"}};
-
-        db.beginTransaction();
-        try {
-            for (final Object[] row : natures) {
-                db.execSQL("INSERT OR IGNORE INTO NatureEntity (id, libelle) VALUES (?, ?)",
-                        new Object[]{row[0], row[1]});
-            }
-            db.setTransactionSuccessful();
-        } finally {
-            db.endTransaction();
-        }
-    }
-
     public ImportReport importerDepuisStream(final SQLiteDatabase db, final InputStream inputStream,
                                              final boolean remplacerExistant) throws IOException {
         Objects.requireNonNull(db, "db ne doit pas etre null");
@@ -184,22 +165,40 @@ public class ImportJson {
                     ConfigurationFinancesService.ID_VIREMENT_OPERATION);
 
             if (naturesArray != null) {
+                final java.util.Map<String, Long> libelleToId = new HashMap<>();
+                try (final android.database.Cursor cur = db.rawQuery(
+                        "SELECT id, libelle FROM NatureEntity", null)) {
+                    while (cur.moveToNext()) {
+                        final long existingId = cur.getLong(0);
+                        final String existingLib = cur.getString(1);
+                        if (existingLib != null) {
+                            libelleToId.putIfAbsent(
+                                    existingLib.trim().toLowerCase(java.util.Locale.ROOT),
+                                    existingId);
+                        }
+                    }
+                }
                 for (int i = 0; i < naturesArray.length(); i++) {
                     final JSONObject obj = naturesArray.getJSONObject(i);
                     final long oldId = obj.getLong("id");
-                    final String libelle = obj.optString("libelle", "");
+                    final String libelle = obj.optString("libelle", "").trim();
+                    final String key = libelle.toLowerCase(java.util.Locale.ROOT);
+
+                    if (oldId >= 1L && oldId <= 4L) {
+                        natureIdMap.put(oldId, oldId);
+                        continue;
+                    }
+                    final Long existingId = libelleToId.get(key);
+                    if (existingId != null) {
+                        natureIdMap.put(oldId, existingId);
+                        continue;
+                    }
 
                     final ContentValues cv = new ContentValues();
                     cv.put("libelle", libelle);
-                    if (oldId >= 1L && oldId <= 4L) {
-                        cv.put("id", oldId);
-                        db.insertWithOnConflict("NatureEntity", null, cv,
-                                SQLiteDatabase.CONFLICT_REPLACE);
-                        natureIdMap.put(oldId, oldId);
-                    } else {
-                        final long newId = db.insertOrThrow("NatureEntity", null, cv);
-                        natureIdMap.put(oldId, newId);
-                    }
+                    final long newId = db.insertOrThrow("NatureEntity", null, cv);
+                    libelleToId.put(key, newId);
+                    natureIdMap.put(oldId, newId);
                     naturesCount++;
                 }
             }

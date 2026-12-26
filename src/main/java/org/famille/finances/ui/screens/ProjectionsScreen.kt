@@ -670,6 +670,8 @@ fun RepartitionScreen(
     totauxParNature: Map<String, BigDecimal>,
     onSelectAnnee: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    exclureVirements: Boolean = true,
+    onToggleExclureVirements: () -> Unit = {},
     onSelectNature: (String) -> Unit = {}
 ) {
     val total = totauxParNature.values.fold(BigDecimal.ZERO) { acc, v -> acc.add(v.abs()) }
@@ -695,16 +697,24 @@ fun RepartitionScreen(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                FilterChip(
+                    selected = exclureVirements,
+                    onClick = onToggleExclureVirements,
+                    label = { Text("Sans vir.", style = MaterialTheme.typography.labelSmall) }
+                )
                 FilterChip(
                     selected = !modeCamembert,
                     onClick = { modeCamembert = false },
-                    label = { Text("Barres", style = MaterialTheme.typography.labelMedium) }
+                    label = { Text("Barres", style = MaterialTheme.typography.labelSmall) }
                 )
                 FilterChip(
                     selected = modeCamembert,
                     onClick = { modeCamembert = true },
-                    label = { Text("Camembert", style = MaterialTheme.typography.labelMedium) }
+                    label = { Text("Camembert", style = MaterialTheme.typography.labelSmall) }
                 )
             }
         }

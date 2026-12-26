@@ -1,5 +1,6 @@
 package org.famille.finances.metier.usecase;
 
+import org.famille.finances.configuration.ConfigurationFinancesService;
 import org.famille.finances.metier.dto.Compte;
 import org.famille.finances.metier.dto.Nature;
 import org.famille.finances.metier.dto.OperationAffichage;
@@ -103,7 +104,9 @@ public class StatistiquesDepensesNatureService {
         if (!op.typeTransaction().equals(TypeTransaction.DEPENSE)) {
             return false;
         }
-        if (exclureVirements && op.virement() != null) {
+        final boolean estVirementTechnique = op.virement() != null &&
+                op.idNature() == ConfigurationFinancesService.ID_VIREMENT_OPERATION;
+        if (exclureVirements && estVirementTechnique) {
             return false;
         }
         return op.montant() != null && op.montant().compareTo(BigDecimal.ZERO) != 0;

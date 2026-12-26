@@ -27,7 +27,11 @@ data class SaisieAjustementDraft(
 
 data class SaisieVirementDraft(
     val idCompteSource: Long, val idCompteCible: Long, val label: String = "Virement",
-    val montantTexte: String = "", val date: LocalDate = LocalDate.now()
+    val montantTexte: String = "", val date: LocalDate = LocalDate.now(),
+    val idNature: Long = org.famille.finances.configuration.ConfigurationFinancesService.ID_VIREMENT_OPERATION,
+    val typeFrequence: TypeFrequence = TypeFrequence.UNIQUE,
+    val frequenceTexte: String = "1",
+    val dateFin: LocalDate? = null
 ) {
     fun toMontant(): BigDecimal? = montantTexte.replace(',', '.').toBigDecimalOrNull()
 }

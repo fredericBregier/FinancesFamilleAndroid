@@ -7,11 +7,14 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -38,6 +41,7 @@ import org.famille.finances.metier.dto.ResultatDeltaAnnuel
 import org.famille.finances.metier.dto.TypeTransaction
 import org.famille.finances.ui.components.AProposDialog
 import org.famille.finances.ui.components.ConfigurationDialog
+import org.famille.finances.ui.components.JsonSyncCard
 import org.famille.finances.ui.components.lireAppInfo
 import org.famille.finances.ui.navigation.FinanceTab
 import org.famille.finances.ui.navigation.FinancesNavHost
@@ -128,9 +132,7 @@ class MainActivity : ComponentActivity() {
                     val keepLast = container?.configurationService()?.maxBackups
                         ?: ConfigurationFinancesService.DEFAUT_SAUVEGARDES_AUTO
                     val backupFile = AndroidJsonBackupManager.createAutoBackup(
-                        context = applicationContext,
-                        jsonPayload = currentJson,
-                        keepLast = keepLast
+                        context = applicationContext, jsonPayload = currentJson, keepLast = keepLast
                     )
                     Log.i("JsonSync", "Backup auto créé : ${backupFile.name} (keepLast=$keepLast)")
                 }.onFailure {
@@ -140,18 +142,12 @@ class MainActivity : ComponentActivity() {
 
             // 2. Import JSON existant
             val report = AndroidJsonSync.importFromStream(
-                context = applicationContext,
-                inputStream = input,
-                replaceExisting = true
+                context = applicationContext, inputStream = input, replaceExisting = true
             )
             container?.calculDeltaAjustement()?.invaliderTousDeltas()
             Log.i(
                 "JsonSync",
-                "Import JSON terminé : natures=${report.naturesImported}, " +
-                        "comptes=${report.comptesImported}, " +
-                        "taux=${report.tauxImported}, " +
-                        "operations=${report.operationsImported}, " +
-                        "perequations=${report.perequationsImported}"
+                "Import JSON terminé : natures=${report.naturesImported}, " + "comptes=${report.comptesImported}, " + "taux=${report.tauxImported}, " + "operations=${report.operationsImported}, " + "perequations=${report.perequationsImported}"
             )
             report
         }
@@ -179,6 +175,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FinancesMainScaffold(
     container: FinancesContainer, dbExecutor: ExecutorService,
@@ -201,83 +198,90 @@ private fun FinancesMainScaffold(
         mutableStateOf(configService.maxBackups)
     }
     var afficherConfig by remember { mutableStateOf(false) }
+    var afficherSyncJson by remember { mutableStateOf(false) }
+    var syncReloadTrigger by remember { mutableStateOf(0) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Finances Famille") },
-                actions = {
-                    IconButton(onClick = { afficherConfig = true }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = "Configuration"
-                        )
-                    }
-                    IconButton(onClick = { afficherAPropos = true }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = "À propos"
-                        )
-                    }
-                }
-            )
-        },
-        bottomBar = {
-            NavigationBar {
-                FinanceTab.entries.forEach { tab ->
-                    val selected = currentRoute == tab.route
-                    NavigationBarItem(selected = selected, onClick = {
-                        navController.navigate(tab.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }, icon = {
-                        Icon(
-                            imageVector = Icons.Default.AccountBalanceWallet,
-                            contentDescription = tab.label
-                        )
-                    }, label = { Text(tab.label) })
-                }
+    Scaffold(topBar = {
+        TopAppBar(title = { Text("Finances Famille") }, actions = {
+            IconButton(onClick = { afficherSyncJson = true }) {
+                Icon(
+                    imageVector = Icons.Default.Sync, contentDescription = "Synchronisation JSON"
+                )
             }
-        }) { innerPadding ->
+            IconButton(onClick = { afficherConfig = true }) {
+                Icon(
+                    imageVector = Icons.Outlined.Settings, contentDescription = "Configuration"
+                )
+            }
+            IconButton(onClick = { afficherAPropos = true }) {
+                Icon(
+                    imageVector = Icons.Outlined.Info, contentDescription = "À propos"
+                )
+            }
+        })
+    }, bottomBar = {
+        NavigationBar {
+            FinanceTab.entries.forEach { tab ->
+                val selected = currentRoute == tab.route
+                NavigationBarItem(selected = selected, onClick = {
+                    navController.navigate(tab.route) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }, icon = {
+                    Icon(
+                        imageVector = Icons.Default.AccountBalanceWallet,
+                        contentDescription = tab.label
+                    )
+                }, label = { Text(tab.label) })
+            }
+        }
+    }) { innerPadding ->
         FinancesNavHost(
             navController = navController, metierProvider = { container.metierInterface() },
             dbExecutor = dbExecutor, factory = comptesFactory,
             exportJsonProvider = exportJsonProvider, importJsonStream = importJsonStream,
-            onSyncCompleted = onSyncCompleted,
-            editionComptesNaturesActif = editionComptesNaturesActif,
+            onSyncCompleted = {
+                syncReloadTrigger++
+                onSyncCompleted()
+            }, editionComptesNaturesActif = editionComptesNaturesActif,
             modifier = Modifier.padding(innerPadding)
         )
     }
 
     if (afficherAPropos) {
         AProposDialog(
-            appInfo = appInfo,
-            onDismiss = { afficherAPropos = false }
-        )
+            appInfo = appInfo, onDismiss = { afficherAPropos = false })
+    }
+    if (afficherSyncJson) {
+        ModalBottomSheet(onDismissRequest = { afficherSyncJson = false }) {
+            JsonSyncCard(
+                exportJsonProvider = exportJsonProvider, importJsonStream = importJsonStream,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                onSyncCompleted = {
+                    syncReloadTrigger++
+                    onSyncCompleted()
+                })
+        }
     }
     if (afficherConfig) {
         ConfigurationDialog(
             initialEditionActif = editionComptesNaturesActif,
-            initialMaxBackups = maxBackups,
-            onSave = { nouveauEditionActif, nouveauMaxBackups ->
+            initialMaxBackups = maxBackups, onSave = { nouveauEditionActif, nouveauMaxBackups ->
                 configService.setEditionComptesNaturesActif(nouveauEditionActif)
                 configService.setMaxBackups(nouveauMaxBackups)
                 AndroidJsonBackupManager.pruneBackups(context, nouveauMaxBackups)
                 editionComptesNaturesActif = nouveauEditionActif
                 maxBackups = nouveauMaxBackups
                 afficherConfig = false
-            },
-            onDismiss = { afficherConfig = false },
-            onForcerNettoyage = {
+            }, onDismiss = { afficherConfig = false }, onForcerNettoyage = {
                 dbExecutor.execute {
                     container.metierInterface().forcerNettoyagePerequationsAutomatiques()
                     container.calculDeltaAjustement().invaliderTousDeltas()
                 }
-            }
-        )
+            })
     }
 }

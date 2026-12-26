@@ -3,12 +3,15 @@ package org.famille.finances.ui.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -16,6 +19,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -26,11 +31,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.famille.finances.metier.dto.Compte
@@ -41,11 +48,13 @@ import org.famille.finances.ui.DetailCompteUiState
 import org.famille.finances.ui.model.CompteResumeUi
 import org.famille.finances.ui.model.OperationLigneUi
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val MOIS_FORMATTER = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH)
+private val DATE_AFFICHAGE_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.FRANCE)
 
 private fun formaterFrequence(op: OperationAffichage): String? {
     if (op.typeTransaction() == TypeTransaction.PEREQUATION || op.typeTransaction() == TypeTransaction.INTERET) {
@@ -83,38 +92,26 @@ private fun calculerLignesAvecSolde(state: DetailCompteUiState): List<OperationL
 
 @Composable
 fun ComptesRootScreen(
-    comptes: List<CompteResumeUi>,
-    detailState: DetailCompteUiState?,
-    onSelectCompte: (Long) -> Unit,
-    onCloseDetail: () -> Unit,
-    onChangeMois: (YearMonth) -> Unit,
-    onOperationClick: (OperationAffichage) -> Unit,
-    onNouvelleOperation: () -> Unit,
-    onNouveauVirement: () -> Unit,
-    onNouvellePerequation: () -> Unit,
-    modifier: Modifier = Modifier,
-    onVoirTaux: (Compte) -> Unit = {},
-    editionActif: Boolean = false,
-    onEditerCompte: (Compte) -> Unit = {}
+    comptes: List<CompteResumeUi>, detailState: DetailCompteUiState?,
+    onSelectCompte: (Long) -> Unit, onCloseDetail: () -> Unit, onChangeMois: (YearMonth) -> Unit,
+    onOperationClick: (OperationAffichage) -> Unit, onNouvelleOperation: () -> Unit,
+    onNouveauVirement: () -> Unit, onNouvellePerequation: () -> Unit, modifier: Modifier = Modifier,
+    onVoirTaux: (Compte) -> Unit = {}, editionActif: Boolean = false,
+    onEditerCompte: (Compte) -> Unit = {}, recettesAnnuelles: BigDecimal? = null,
+    depensesAnnuelles: BigDecimal? = null, anneeReference: Int = LocalDate.now().year
 ) {
     if (detailState == null) {
         ListeComptesScreen(
-            comptes = comptes,
-            onSelectCompte = onSelectCompte,
-            onVoirTaux = onVoirTaux,
-            modifier = modifier,
-            editionActif = editionActif,
-            onEditerCompte = onEditerCompte
+            comptes = comptes, onSelectCompte = onSelectCompte, onVoirTaux = onVoirTaux,
+            modifier = modifier, editionActif = editionActif, onEditerCompte = onEditerCompte,
+            recettesAnnuelles = recettesAnnuelles, depensesAnnuelles = depensesAnnuelles,
+            anneeReference = anneeReference
         )
     } else {
         DetailCompteScreen(
-            state = detailState,
-            onBack = onCloseDetail,
-            onChangeMois = onChangeMois,
-            onOperationClick = onOperationClick,
-            onNouvelleOperation = onNouvelleOperation,
-            onNouveauVirement = onNouveauVirement,
-            onNouvellePerequation = onNouvellePerequation,
+            state = detailState, onBack = onCloseDetail, onChangeMois = onChangeMois,
+            onOperationClick = onOperationClick, onNouvelleOperation = onNouvelleOperation,
+            onNouveauVirement = onNouveauVirement, onNouvellePerequation = onNouvellePerequation,
             modifier = modifier
         )
     }
@@ -122,54 +119,66 @@ fun ComptesRootScreen(
 
 @Composable
 private fun ListeComptesScreen(
-    comptes: List<CompteResumeUi>,
-    onSelectCompte: (Long) -> Unit,
-    onVoirTaux: (Compte) -> Unit,
-    modifier: Modifier = Modifier,
-    editionActif: Boolean = false,
-    onEditerCompte: (Compte) -> Unit = {}
+    comptes: List<CompteResumeUi>, onSelectCompte: (Long) -> Unit, onVoirTaux: (Compte) -> Unit,
+    modifier: Modifier = Modifier, editionActif: Boolean = false,
+    onEditerCompte: (Compte) -> Unit = {}, recettesAnnuelles: BigDecimal? = null,
+    depensesAnnuelles: BigDecimal? = null, anneeReference: Int = LocalDate.now().year
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
-        Text("Comptes", style = MaterialTheme.typography.headlineSmall)
-        Spacer(Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Comptes", style = MaterialTheme.typography.titleLarge)
+            if (recettesAnnuelles != null || depensesAnnuelles != null) {
+                val rec = recettesAnnuelles ?: BigDecimal.ZERO
+                val dep = depensesAnnuelles ?: BigDecimal.ZERO
+                Text(
+                    "$anneeReference : +$rec € / -$dep €",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        Spacer(Modifier.height(4.dp))
 
         if (comptes.isEmpty()) {
             Text(
-                "Aucun compte en base.",
-                style = MaterialTheme.typography.bodyMedium,
+                "Aucun compte en base.", style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             return
         }
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             items(comptes, key = { it.compte.id() }) { item ->
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onSelectCompte(item.compte.id()) }
-                ) {
-                    Column(Modifier.padding(14.dp)) {
+                        .clickable { onSelectCompte(item.compte.id()) }) {
+                    Column(Modifier.padding(horizontal = 10.dp, vertical = 4.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                item.compte.nom(),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(1f)
+                                item.compte.nom(), style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f)
                             )
                             if (editionActif) {
-                                IconButton(onClick = { onEditerCompte(item.compte) }) {
+                                IconButton(
+                                    onClick = { onEditerCompte(item.compte) },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Edit,
-                                        contentDescription = "Modifier le compte"
+                                        contentDescription = "Modifier le compte",
+                                        modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }
@@ -179,40 +188,69 @@ private fun ListeComptesScreen(
                                 fontWeight = FontWeight.Bold
                             )
                         }
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(0.dp))
                         Text(
-                            "Type : ${item.compte.type().name} • Init : ${item.compte.balanceInitial()} €",
+                            "Type : ${item.compte.type().name} (Solde initial : ${item.compte.balanceInitial()} €)",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Spacer(Modifier.height(6.dp))
-                        val deltaVal = item.deltaAnnuel?.delta() ?: BigDecimal.ZERO
+                        val hasTaux = !item.compte.tauxInterets().isNullOrEmpty()
+                        val delta = item.deltaAnnuel
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column {
+                            if (delta != null) {
+                                val deltaVal = delta.delta()
+                                val signe = if (deltaVal > BigDecimal.ZERO) "+" else ""
+                                val dateRefFmt =
+                                    delta.dateDerniereCorrection()?.format(DATE_AFFICHAGE_FORMATTER)
+                                        ?: ""
+                                val suffixeDate =
+                                    if (dateRefFmt.isNotBlank()) " ($dateRefFmt)" else ""
                                 Text(
-                                    "Delta annuel : $deltaVal €",
-                                    style = MaterialTheme.typography.bodySmall
+                                    "Delta annuel : $signe$deltaVal €$suffixeDate",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (deltaVal >= BigDecimal.ZERO) Color(
+                                        0xFF2E7D32
+                                    ) else MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.weight(1f)
                                 )
-                                item.deltaAnnuel?.dateDerniereCorrection()?.let { ref ->
+                            } else {
+                                Spacer(Modifier.weight(1f))
+                            }
+                            if (hasTaux || editionActif) {
+                                TextButton(
+                                    onClick = { onVoirTaux(item.compte) },
+                                    modifier = Modifier.heightIn(min = 24.dp),
+                                    contentPadding = PaddingValues(
+                                        horizontal = 6.dp, vertical = 0.dp
+                                    )
+                                ) {
                                     Text(
-                                        "Réf : $ref",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        if (hasTaux) "Taux" else "+ Taux",
+                                        style = MaterialTheme.typography.labelSmall
                                     )
                                 }
                             }
-                            val hasTaux = !item.compte.tauxInterets().isNullOrEmpty()
-                            if (hasTaux || editionActif) {
-                                TextButton(
-                                    onClick = { onVoirTaux(item.compte) }
-                                ) {
-                                    Text(if (hasTaux) "Taux" else "+ Taux")
-                                }
-                            }
+                        }
+                        val resumeCompte = remember(item.compte.id(), anneeReference) {
+                            runCatching {
+                                org.famille.finances.backend.FinancesContainer.getInstance()
+                                    ?.calculDeltaAjustement()?.calculerResumeAnnuelCompte(
+                                        item.compte.id(), LocalDate.of(anneeReference, 12, 31)
+                                    )
+                            }.getOrNull()
+                        }
+                        if (resumeCompte != null) {
+                            val recCompte = resumeCompte.recettes() ?: BigDecimal.ZERO
+                            val depCompte = resumeCompte.depenses() ?: BigDecimal.ZERO
+                            Text(
+                                "Recettes $anneeReference : +$recCompte €  ·  Dépenses : -$depCompte €",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
@@ -220,6 +258,7 @@ private fun ListeComptesScreen(
         }
     }
 }
+
 
 @Composable
 private fun DetailCompteScreen(
@@ -238,13 +277,11 @@ private fun DetailCompteScreen(
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
+                verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)
             ) {
                 IconButton(onClick = onBack) {
                     Icon(
@@ -259,8 +296,9 @@ private fun DetailCompteScreen(
                     )
                     state.dernierePerequation?.let { p ->
                         Text(
-                            "Péréqu. : ${p.montantReel()} € (${p.date()})",
-                            style = MaterialTheme.typography.bodySmall,
+                            "Péréqu. : ${p.montantReel()} € (${
+                                p.date().format(DATE_AFFICHAGE_FORMATTER)
+                            })", style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -271,7 +309,8 @@ private fun DetailCompteScreen(
             }
         }
 
-        // Sélecteur de mois compact (uniquement dans le détail d'un compte)
+        // Sélecteur de mois compact avec saut rapide Mois/Année
+        var afficherSelecteurMois by remember { mutableStateOf(false) }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -288,14 +327,24 @@ private fun DetailCompteScreen(
             Text(
                 state.moisCourant.format(MOIS_FORMATTER)
                     .replaceFirstChar { it.titlecase(Locale.FRENCH) },
-                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium
-            )
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium,
+                modifier = Modifier
+                    .clickable { afficherSelecteurMois = true }
+                    .padding(horizontal = 12.dp, vertical = 6.dp))
             IconButton(
                 onClick = { onChangeMois(state.moisCourant.plusMonths(1)) },
                 modifier = Modifier.height(36.dp)
             ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Mois suivant")
             }
+        }
+        if (afficherSelecteurMois) {
+            SelecteurMoisAnneeDialog(
+                moisCourant = state.moisCourant, onDismiss = { afficherSelecteurMois = false },
+                onConfirm = { cible ->
+                    afficherSelecteurMois = false
+                    onChangeMois(cible)
+                })
         }
 
         Row(
@@ -328,6 +377,7 @@ private fun DetailCompteScreen(
             }
         }
 
+
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -341,7 +391,11 @@ private fun DetailCompteScreen(
                 val virementTag = if (op.virement() != null) " • Virement" else ""
                 val nomNature = state.nomsNaturesParId[op.idNature()]
                 val meta = buildString {
-                    append("${op.date()} • ${op.typeTransaction().name}")
+                    append(
+                        "${
+                            op.date().format(DATE_AFFICHAGE_FORMATTER)
+                        } • ${op.typeTransaction().name}"
+                    )
                     if (!nomNature.isNullOrBlank()) {
                         append(" • $nomNature")
                     }
@@ -350,11 +404,10 @@ private fun DetailCompteScreen(
                         append(" • $freqLabel")
                     }
                 }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onOperationClick(op) }
-                        .padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween,
+                Row(modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOperationClick(op) }
+                    .padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(op.label() ?: "", fontWeight = FontWeight.Medium)
@@ -376,4 +429,59 @@ private fun DetailCompteScreen(
             }
         }
     }
+}
+
+@Composable
+internal fun SelecteurMoisAnneeDialog(
+    moisCourant: YearMonth, onDismiss: () -> Unit, onConfirm: (YearMonth) -> Unit
+) {
+    var annee by remember(moisCourant) { mutableIntStateOf(moisCourant.year) }
+    var mois by remember(moisCourant) { mutableIntStateOf(moisCourant.monthValue) }
+    val nomsMois = listOf(
+        "Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"
+    )
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Aller à un mois") }, text = {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(onClick = { annee -= 5 }) { Text("-5") }
+                TextButton(onClick = { annee -= 1 }) { Text("-1") }
+                Text(annee.toString(), style = MaterialTheme.typography.titleMedium)
+                TextButton(onClick = { annee += 1 }) { Text("+1") }
+                TextButton(onClick = { annee += 5 }) { Text("+5") }
+            }
+            for (ligne in 0..2) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    for (col in 0..3) {
+                        val m = ligne * 4 + col + 1
+                        val actif = m == mois
+                        OutlinedButton(
+                            onClick = { mois = m }, modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(
+                                horizontal = 2.dp, vertical = 4.dp
+                            )
+                        ) {
+                            Text(
+                                text = if (actif) "[${nomsMois[m - 1]}]" else nomsMois[m - 1],
+                                style = MaterialTheme.typography.labelSmall, maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }, confirmButton = {
+        Button(onClick = { onConfirm(YearMonth.of(annee, mois)) }) { Text("Valider") }
+    }, dismissButton = {
+        Row {
+            TextButton(onClick = { onConfirm(YearMonth.now()) }) { Text("Aujourd'hui") }
+            TextButton(onClick = onDismiss) { Text("Annuler") }
+        }
+    })
 }

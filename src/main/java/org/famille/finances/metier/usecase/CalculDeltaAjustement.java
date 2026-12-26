@@ -1,5 +1,6 @@
 package org.famille.finances.metier.usecase;
 
+import org.famille.finances.configuration.ConfigurationFinancesService;
 import org.famille.finances.metier.dto.Compte;
 import org.famille.finances.metier.dto.Operation;
 import org.famille.finances.metier.dto.Perequation;
@@ -74,15 +75,15 @@ public class CalculDeltaAjustement {
                         continue;
                     }
                     final BigDecimal montant = operation.montant();
-                    final boolean estVirement = operation.virement() != null;
+                    final boolean ignorerBudget = estVirementNatureVirement(operation);
 
                     if (TypeTransaction.RECETTE.equals(operation.typeTransaction())) {
-                        if (!estVirement) {
+                        if (!ignorerBudget) {
                             recettes = recettes.add(montant);
                         }
                         mouvementSoldeJour = mouvementSoldeJour.add(montant);
                     } else if (TypeTransaction.DEPENSE.equals(operation.typeTransaction())) {
-                        if (!estVirement) {
+                        if (!ignorerBudget) {
                             depenses = depenses.add(montant);
                         }
                         mouvementSoldeJour = mouvementSoldeJour.subtract(montant);
@@ -129,6 +130,11 @@ public class CalculDeltaAjustement {
                         depensesArrondies);
         resultatDeltaAnnuelMap.put(compteId, resumeAnnuelCompte);
         return resumeAnnuelCompte;
+    }
+
+    private boolean estVirementNatureVirement(final Operation operation) {
+        return operation.virement() != null &&
+                operation.idNature() == ConfigurationFinancesService.ID_VIREMENT_OPERATION;
     }
 
     private BigDecimal determinerSoldeDepartDebutAnnee(final Compte compte,
