@@ -57,7 +57,7 @@ fun ConfigurationDialog(
                             "Édition Comptes & Natures", style = MaterialTheme.typography.bodyMedium
                         )
                         Text(
-                            "Désactivée par défaut",
+                            "Mode autonome par défaut",
                             style = MaterialTheme.typography.bodySmall
                         )
                     }

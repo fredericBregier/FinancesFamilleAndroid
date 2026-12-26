@@ -19,7 +19,7 @@ public record FinancesConfig(StockageConfig stockage, BaseConfig base,
 
     public record EditionConfig(boolean comptesNaturesActif) {
         public static EditionConfig defaults() {
-            return new EditionConfig(false);
+            return new EditionConfig(true);
         }
     }
 

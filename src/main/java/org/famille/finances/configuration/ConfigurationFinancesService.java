@@ -126,7 +126,7 @@ public class ConfigurationFinancesService {
         this.maxAnneeProjection = config.graphiques().maxAnneeProjection();
 
         this.editionComptesNaturesActif =
-                config.edition() != null && config.edition().comptesNaturesActif();
+                config.edition() == null || config.edition().comptesNaturesActif();
 
         assurerDossiersStockageExistants();
         log.info("Config Android chargée: base={} bdd={} sauv={}", nomBaseCourant, dossierBdd(),
