@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.famille.finances.configuration.ConfigurationFinancesService
@@ -324,9 +325,17 @@ private fun DetailNatureScreen(
                         "Total sans répétition (${operationsAffichees.size})"
                     }, style = MaterialTheme.typography.bodyMedium
                 )
+                val signeTotal = if (totalSigne > BigDecimal.ZERO) "+" else ""
+                val couleurTotal = when {
+                    totalSigne > BigDecimal.ZERO -> Color(0xFF2E7D32)
+                    totalSigne < BigDecimal.ZERO -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.onSurface
+                }
                 Text(
-                    text = "${totalSigne.toPlainString()} €",
-                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold
+                    text = "$signeTotal${totalSigne.toPlainString()} €",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = couleurTotal
                 )
             }
         }
@@ -421,10 +430,17 @@ private fun LigneOperationNatureLecture(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        val couleurMontant = when (operation.typeTransaction()) {
+            TypeTransaction.DEPENSE -> MaterialTheme.colorScheme.error
+            TypeTransaction.RECETTE, TypeTransaction.INTERET -> Color(0xFF2E7D32)
+            TypeTransaction.PEREQUATION -> Color(0xFF1565C0)
+            null -> MaterialTheme.colorScheme.onSurface
+        }
         Text(
             text = "$signe${operation.montant()?.toPlainString() ?: "0"} €",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Medium
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = couleurMontant
         )
     }
 }

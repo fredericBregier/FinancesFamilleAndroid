@@ -417,7 +417,17 @@ private fun DetailCompteScreen(
                         )
                     }
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("${op.montant()} €", fontWeight = FontWeight.SemiBold)
+                        val couleurMontant = when (op.typeTransaction()) {
+                            TypeTransaction.DEPENSE -> MaterialTheme.colorScheme.error
+                            TypeTransaction.RECETTE, TypeTransaction.INTERET -> Color(0xFF2E7D32)
+                            TypeTransaction.PEREQUATION -> Color(0xFF1565C0)
+                            null -> MaterialTheme.colorScheme.onSurface
+                        }
+                        Text(
+                            "${op.montant()} €",
+                            fontWeight = FontWeight.SemiBold,
+                            color = couleurMontant
+                        )
                         Text(
                             "Solde : ${ligne.soldeApres} €",
                             style = MaterialTheme.typography.bodySmall,

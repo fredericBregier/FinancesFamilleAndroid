@@ -10,8 +10,6 @@ jackson = "2.23.1"
 desugar = "2.1.5"
 junit = "4.13.2"
 assertj = "3.27.7"
-material3 = "1.5.0"
-uiGraphics = "1.13.1"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -33,5 +31,4 @@ desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref 
 junit = { module = "junit:junit", version.ref = "junit" }
 assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
-androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
-androidx-compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics", version.ref = "uiGraphics" }
+androidx-compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics"}
