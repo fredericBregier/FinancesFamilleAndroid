@@ -23,8 +23,8 @@ data class DetailCompteUiState(
     val compte: Compte, val moisCourant: YearMonth, val dernierePerequation: Perequation?,
     val operations: List<OperationAffichage> = emptyList(),
     val nomsNaturesParId: Map<Long, String> = emptyMap(), val recettesAnnuelles: BigDecimal? = null,
-    val depensesAnnuelles: BigDecimal? = null, val chargement: Boolean = false,
-    val erreur: String? = null
+    val depensesAnnuelles: BigDecimal? = null, val vueAnnuelle: Boolean = false,
+    val chargement: Boolean = false, val erreur: String? = null
 )
 
 data class DetailNatureUiState(

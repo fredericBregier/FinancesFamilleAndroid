@@ -1,7 +1,10 @@
 package org.famille.finances.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -94,7 +97,8 @@ fun ComptesRootScreen(
     comptes: List<CompteResumeUi>, detailState: DetailCompteUiState?,
     onSelectCompte: (Long) -> Unit, onCloseDetail: () -> Unit, onChangeMois: (YearMonth) -> Unit,
     onOperationClick: (OperationAffichage) -> Unit, onNouvelleOperation: () -> Unit,
-    onNouveauVirement: () -> Unit, onNouvellePerequation: () -> Unit, modifier: Modifier = Modifier,
+    onNouveauVirement: () -> Unit, onNouvellePerequation: () -> Unit,
+    onToggleVueAnnuelle: () -> Unit = {}, modifier: Modifier = Modifier,
     onVoirTaux: (Compte) -> Unit = {}, editionActif: Boolean = false,
     onEditerCompte: (Compte) -> Unit = {}, recettesAnnuelles: BigDecimal? = null,
     depensesAnnuelles: BigDecimal? = null, anneeReference: Int = LocalDate.now().year
@@ -111,7 +115,7 @@ fun ComptesRootScreen(
             state = detailState, onBack = onCloseDetail, onChangeMois = onChangeMois,
             onOperationClick = onOperationClick, onNouvelleOperation = onNouvelleOperation,
             onNouveauVirement = onNouveauVirement, onNouvellePerequation = onNouvellePerequation,
-            modifier = modifier
+            onToggleVueAnnuelle = onToggleVueAnnuelle, modifier = modifier
         )
     }
 }
@@ -280,7 +284,8 @@ private fun ListeComptesScreen(
 private fun DetailCompteScreen(
     state: DetailCompteUiState, onBack: () -> Unit, onChangeMois: (YearMonth) -> Unit,
     onOperationClick: (OperationAffichage) -> Unit, onNouvelleOperation: () -> Unit,
-    onNouveauVirement: () -> Unit, onNouvellePerequation: () -> Unit, modifier: Modifier = Modifier
+    onNouveauVirement: () -> Unit, onNouvellePerequation: () -> Unit,
+    onToggleVueAnnuelle: () -> Unit = {}, modifier: Modifier = Modifier
 ) {
     var afficherCalculatrice by remember { mutableStateOf(false) }
     val lignes = remember(state.operations, state.dernierePerequation, state.compte) {
@@ -320,8 +325,13 @@ private fun DetailCompteScreen(
                     }
                 }
             }
-            TextButton(onClick = { afficherCalculatrice = !afficherCalculatrice }) {
-                Text(if (afficherCalculatrice) "Masquer solde" else "Solde")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onToggleVueAnnuelle) {
+                    Text(if (state.vueAnnuelle) "Mensuel" else "Annuel")
+                }
+                TextButton(onClick = { afficherCalculatrice = !afficherCalculatrice }) {
+                    Text(if (afficherCalculatrice) "Masquer solde" else "Solde")
+                }
             }
         }
 
@@ -335,23 +345,43 @@ private fun DetailCompteScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(
-                onClick = { onChangeMois(state.moisCourant.minusMonths(1)) },
+                onClick = {
+                    onChangeMois(
+                        if (state.vueAnnuelle) state.moisCourant.minusYears(1)
+                        else state.moisCourant.minusMonths(1)
+                    )
+                },
                 modifier = Modifier.height(36.dp)
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Mois précédent")
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = if (state.vueAnnuelle) "Année précédente" else "Mois précédent"
+                )
             }
             Text(
-                state.moisCourant.let { GestionDates.formaterMoisAnnee(it) }
-                    .replaceFirstChar { it.titlecase(Locale.FRENCH) },
+                if (state.vueAnnuelle) {
+                    "Année ${state.moisCourant.year}"
+                } else {
+                    state.moisCourant.let { GestionDates.formaterMoisAnnee(it) }
+                        .replaceFirstChar { it.titlecase(Locale.FRENCH) }
+                },
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .clickable { afficherSelecteurMois = true }
                     .padding(horizontal = 12.dp, vertical = 6.dp))
             IconButton(
-                onClick = { onChangeMois(state.moisCourant.plusMonths(1)) },
+                onClick = {
+                    onChangeMois(
+                        if (state.vueAnnuelle) state.moisCourant.plusYears(1)
+                        else state.moisCourant.plusMonths(1)
+                    )
+                },
                 modifier = Modifier.height(36.dp)
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Mois suivant")
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = if (state.vueAnnuelle) "Année suivante" else "Mois suivant"
+                )
             }
         }
         if (afficherSelecteurMois) {
@@ -387,7 +417,7 @@ private fun DetailCompteScreen(
                     .padding(vertical = 8.dp)
             ) {
                 Text(
-                    "Solde calculé en fin de mois : ${
+                    "${if (state.vueAnnuelle) "Solde calculé en fin d'année" else "Solde calculé en fin de mois"} : ${
                         GestionEuros.formaterMontant(
                             soldeFinMois
                         )
@@ -449,11 +479,30 @@ private fun DetailCompteScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = couleurMontant
                         )
-                        Text(
-                            "Solde : ${GestionEuros.formaterMontant(ligne.soldeApres)} €",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        val soldeNegatif = ligne.soldeApres.compareTo(BigDecimal.ZERO) < 0
+                        Box(
+                            modifier = if (soldeNegatif) {
+                                Modifier
+                                    .background(
+                                        color = MaterialTheme.colorScheme.errorContainer,
+                                        shape = RoundedCornerShape(4.dp)
+                                    )
+                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                            } else {
+                                Modifier
+                            }
+                        ) {
+                            Text(
+                                "Solde : ${GestionEuros.formaterMontant(ligne.soldeApres)} €",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = if (soldeNegatif) FontWeight.Bold else FontWeight.Normal,
+                                color = if (soldeNegatif) {
+                                    MaterialTheme.colorScheme.onErrorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                            )
+                        }
                     }
                 }
                 HorizontalDivider()

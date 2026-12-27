@@ -3,8 +3,8 @@
 # min_api: 31
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.2"}
-# pg_map_id: 788aee9cbde4935aa490d1049d085b2efacdb581c5d7f722ec364e0035be487e
-# pg_map_hash: SHA-256 64573eacac9e47ab3fe23f3b83b08fb737015e051ad7fce02cf372096d3389bf
+# pg_map_id: ac4a0d1f9797101c49e5eed4a18d611f6705914b1a908303fff0fa99ec22f735
+# pg_map_hash: SHA-256 36d5e774dbd2cb5334f1f9ba1cd11c2520f5be2f3216db8d7eef01e8ccd11ade
 _COROUTINE.ArtificialStackFrames -> R8$$REMOVED$$CLASS$$0:
 # {"id":"sourceFile","fileName":"CoroutineDebugging.kt"}
 _COROUTINE.ArtificialStackFramesUnsafe -> vd:
@@ -65361,11 +65361,11 @@ androidx.compose.foundation.text.input.internal.AndroidLegacyPlatformTextInputSe
     584:586:java.lang.Object AndroidLegacyPlatformTextInputServiceAdapter$startInput$2.invokeSuspend(java.lang.Object):0 -> t
     587:590:java.lang.Object org.famille.finances.ui.components.JsonSyncCardKt$JsonSyncCard$2$1$7$2$1$1$1.invokeSuspend(java.lang.Object):220:220 -> t
     587:590:java.lang.Object AndroidLegacyPlatformTextInputServiceAdapter$startInput$2.invokeSuspend(java.lang.Object):0 -> t
-    591:592:int org.famille.finances.backend.ImportJson$ImportReport.comptesImported():303:303 -> t
+    591:592:int org.famille.finances.backend.ImportJson$ImportReport.comptesImported():304:304 -> t
     591:592:java.lang.Object org.famille.finances.ui.components.JsonSyncCardKt$JsonSyncCard$2$1$7$2$1$1$1.invokeSuspend(java.lang.Object):220 -> t
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
     591:592:java.lang.Object AndroidLegacyPlatformTextInputServiceAdapter$startInput$2.invokeSuspend(java.lang.Object):0 -> t
-    593:594:int org.famille.finances.backend.ImportJson$ImportReport.operationsImported():303:303 -> t
+    593:594:int org.famille.finances.backend.ImportJson$ImportReport.operationsImported():304:304 -> t
     593:594:java.lang.Object org.famille.finances.ui.components.JsonSyncCardKt$JsonSyncCard$2$1$7$2$1$1$1.invokeSuspend(java.lang.Object):220 -> t
     593:594:java.lang.Object AndroidLegacyPlatformTextInputServiceAdapter$startInput$2.invokeSuspend(java.lang.Object):0 -> t
     595:630:java.lang.Object org.famille.finances.ui.components.JsonSyncCardKt$JsonSyncCard$2$1$7$2$1$1$1.invokeSuspend(java.lang.Object):220:220 -> t
@@ -65575,20 +65575,20 @@ androidx.compose.foundation.text.input.internal.AndroidLegacyPlatformTextInputSe
     126:137:java.lang.Object AndroidLegacyPlatformTextInputServiceAdapter$startInput$2$1.invokeSuspend(java.lang.Object):0 -> t
     138:140:java.lang.Object org.famille.finances.ui.components.JsonSyncCardKt$JsonSyncCard$importLauncher$1$1$1.invokeSuspend(java.lang.Object):98:98 -> t
     138:140:java.lang.Object AndroidLegacyPlatformTextInputServiceAdapter$startInput$2$1.invokeSuspend(java.lang.Object):0 -> t
-    141:142:int org.famille.finances.backend.ImportJson$ImportReport.naturesImported():303:303 -> t
+    141:142:int org.famille.finances.backend.ImportJson$ImportReport.naturesImported():304:304 -> t
     141:142:java.lang.Object org.famille.finances.ui.components.JsonSyncCardKt$JsonSyncCard$importLauncher$1$1$1.invokeSuspend(java.lang.Object):99 -> t
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
     141:142:java.lang.Object AndroidLegacyPlatformTextInputServiceAdapter$startInput$2$1.invokeSuspend(java.lang.Object):0 -> t
-    143:144:int org.famille.finances.backend.ImportJson$ImportReport.comptesImported():303:303 -> t
+    143:144:int org.famille.finances.backend.ImportJson$ImportReport.comptesImported():304:304 -> t
     143:144:java.lang.Object org.famille.finances.ui.components.JsonSyncCardKt$JsonSyncCard$importLauncher$1$1$1.invokeSuspend(java.lang.Object):99 -> t
     143:144:java.lang.Object AndroidLegacyPlatformTextInputServiceAdapter$startInput$2$1.invokeSuspend(java.lang.Object):0 -> t
-    145:146:int org.famille.finances.backend.ImportJson$ImportReport.tauxImported():303:303 -> t
+    145:146:int org.famille.finances.backend.ImportJson$ImportReport.tauxImported():304:304 -> t
     145:146:java.lang.Object org.famille.finances.ui.components.JsonSyncCardKt$JsonSyncCard$importLauncher$1$1$1.invokeSuspend(java.lang.Object):99 -> t
     145:146:java.lang.Object AndroidLegacyPlatformTextInputServiceAdapter$startInput$2$1.invokeSuspend(java.lang.Object):0 -> t
-    147:148:int org.famille.finances.backend.ImportJson$ImportReport.operationsImported():303:303 -> t
+    147:148:int org.famille.finances.backend.ImportJson$ImportReport.operationsImported():304:304 -> t
     147:148:java.lang.Object org.famille.finances.ui.components.JsonSyncCardKt$JsonSyncCard$importLauncher$1$1$1.invokeSuspend(java.lang.Object):99 -> t
     147:148:java.lang.Object AndroidLegacyPlatformTextInputServiceAdapter$startInput$2$1.invokeSuspend(java.lang.Object):0 -> t
-    149:150:int org.famille.finances.backend.ImportJson$ImportReport.perequationsImported():303:303 -> t
+    149:150:int org.famille.finances.backend.ImportJson$ImportReport.perequationsImported():304:304 -> t
     149:150:java.lang.Object org.famille.finances.ui.components.JsonSyncCardKt$JsonSyncCard$importLauncher$1$1$1.invokeSuspend(java.lang.Object):99 -> t
     149:150:java.lang.Object AndroidLegacyPlatformTextInputServiceAdapter$startInput$2$1.invokeSuspend(java.lang.Object):0 -> t
     151:154:java.lang.Object org.famille.finances.ui.components.JsonSyncCardKt$JsonSyncCard$importLauncher$1$1$1.invokeSuspend(java.lang.Object):99:99 -> t
@@ -220472,236 +220472,242 @@ androidx.emoji2.text.FlatTrieSortHelper -> dc0:
     8:11:java.lang.String androidx.compose.material3.internal.Strings_androidKt.getString-2EP1pXo(int,androidx.compose.runtime.Composer,int):294:294 -> A
     12:13:java.lang.String androidx.compose.material3.internal.Strings_androidKt.getString-2EP1pXo(int,androidx.compose.runtime.Composer,int):32:32 -> A
     14:18:java.lang.String androidx.compose.material3.internal.Strings_androidKt.getString-2EP1pXo(int,androidx.compose.runtime.Composer,int):33:33 -> A
-    5:30:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):104:104 -> B
+    5:30:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):104:104 -> B
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/database/sqlite/SQLiteDatabase;Ljava/io/InputStream;)Lvk0;"}
-    31:35:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):105:105 -> B
-    36:44:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):107:107 -> B
-    45:60:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):108:108 -> B
-    61:66:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):111:111 -> B
-    67:75:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):112:112 -> B
-    76:78:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):114:114 -> B
-    79:82:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115:115 -> B
-    83:88:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):120:120 -> B
-    83:88:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    89:92:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):162:162 -> B
-    89:92:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    93:114:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):120:120 -> B
-    93:114:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    115:122:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):164:164 -> B
-    115:122:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    123:130:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):160:160 -> B
-    123:130:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    131:136:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):158:158 -> B
-    131:136:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    137:141:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):125:125 -> B
-    137:141:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    142:149:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):130:130 -> B
-    142:149:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    150:157:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):131:131 -> B
-    150:157:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    158:167:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):132:132 -> B
-    158:167:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    168:175:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):133:133 -> B
-    168:175:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    176:181:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):134:134 -> B
-    176:181:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    182:188:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):142:142 -> B
-    182:188:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    189:195:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):143:143 -> B
-    189:195:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    196:200:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):145:145 -> B
-    196:200:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    201:204:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):146:146 -> B
-    201:204:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    205:207:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):149:149 -> B
-    205:207:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    208:210:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):150:150 -> B
-    208:210:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    211:213:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):151:151 -> B
-    211:213:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    214:216:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):152:152 -> B
-    214:216:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    217:219:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):153:153 -> B
-    217:219:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    220:222:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):157:157 -> B
-    220:222:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    223:225:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):158:158 -> B
-    223:225:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    226:228:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):160:160 -> B
-    226:228:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    229:231:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):162:162 -> B
-    229:231:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    232:234:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):164:164 -> B
-    232:234:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    235:242:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):167:167 -> B
-    235:242:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    243:249:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):168:168 -> B
-    243:249:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    250:258:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):169:169 -> B
-    250:258:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    259:265:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):171:171 -> B
-    259:265:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    266:270:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):172:172 -> B
-    266:270:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    271:276:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):173:173 -> B
-    271:276:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    277:288:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):176:176 -> B
-    277:288:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    289:292:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):177:177 -> B
-    289:292:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    293:307:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):175:175 -> B
-    293:307:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    308:313:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):180:180 -> B
-    308:313:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    314:319:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):181:181 -> B
-    314:319:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    320:323:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):182:182 -> B
-    320:323:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    324:327:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):183:183 -> B
-    324:327:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    328:337:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):184:184 -> B
-    328:337:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    338:351:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):185:185 -> B
-    338:351:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    352:365:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):188:188 -> B
-    352:365:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    366:377:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):191:191 -> B
-    366:377:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    378:385:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):193:193 -> B
-    378:385:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    386:390:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):197:197 -> B
-    386:390:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    391:394:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):198:198 -> B
-    391:394:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    395:398:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):199:199 -> B
-    395:398:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    399:405:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):200:200 -> B
-    399:405:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    406:433:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):201:201 -> B
-    406:433:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    434:447:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):169:169 -> B
-    434:447:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    448:457:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):207:207 -> B
-    448:457:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    458:463:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):208:208 -> B
-    458:463:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    464:467:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):209:209 -> B
-    464:467:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    468:473:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):210:210 -> B
-    468:473:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    474:480:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):211:211 -> B
-    474:480:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    481:491:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):212:212 -> B
-    481:491:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    492:505:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):213:213 -> B
-    492:505:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    506:512:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):214:214 -> B
-    506:512:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    513:523:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):215:215 -> B
-    513:523:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    524:527:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):216:216 -> B
-    524:527:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    528:557:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):217:217 -> B
-    528:557:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    558:565:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):223:223 -> B
-    558:565:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    566:573:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):224:224 -> B
-    566:573:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    574:577:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):225:225 -> B
-    574:577:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    578:583:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):226:226 -> B
-    578:583:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    584:606:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):227:227 -> B
-    584:606:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    607:611:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):231:231 -> B
-    607:611:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    612:621:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):232:232 -> B
-    612:621:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    622:630:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):233:233 -> B
-    622:630:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    631:637:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):234:234 -> B
-    631:637:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    638:663:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):235:235 -> B
-    638:663:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    664:671:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):242:242 -> B
-    664:671:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    672:675:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):243:243 -> B
-    672:675:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    676:679:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):244:244 -> B
-    676:679:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    680:713:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):245:245 -> B
-    680:713:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    714:719:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):249:249 -> B
-    714:719:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    720:734:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):250:250 -> B
-    720:734:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    735:739:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):253:253 -> B
-    735:739:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    740:742:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):254:254 -> B
-    740:742:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    743:749:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):255:255 -> B
-    743:749:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    750:760:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):256:256 -> B
-    750:760:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    761:767:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):257:257 -> B
-    761:767:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    768:784:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):258:258 -> B
-    768:784:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    785:804:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):260:260 -> B
-    785:804:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    805:822:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):261:261 -> B
-    805:822:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    823:833:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):262:262 -> B
-    823:833:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    834:842:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):263:263 -> B
-    834:842:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    843:851:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):264:264 -> B
-    843:851:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    852:881:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):265:265 -> B
-    852:881:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    882:889:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):272:272 -> B
-    882:889:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    890:893:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):273:273 -> B
-    890:893:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    894:897:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):274:274 -> B
-    894:897:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    898:922:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):275:275 -> B
-    898:922:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    923:927:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):279:279 -> B
-    923:927:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    928:935:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):280:280 -> B
-    928:935:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    936:944:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):281:281 -> B
-    936:944:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    945:951:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):282:282 -> B
-    945:951:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    952:958:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):283:283 -> B
-    952:958:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    959:960:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):284:284 -> B
-    959:960:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    961:968:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):285:285 -> B
-    961:968:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    969:976:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):284:284 -> B
-    969:976:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    977:990:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):286:286 -> B
-    977:990:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    991:1014:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):287:287 -> B
-    991:1014:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    1015:1017:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):292:292 -> B
-    1015:1017:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    1018:1020:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):296:296 -> B
-    1018:1020:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    1021:1033:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):299:299 -> B
-    1021:1033:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    1034:1042:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):294:294 -> B
-    1034:1042:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    1043:1045:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):296:296 -> B
-    1043:1045:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    1046:1047:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):297:297 -> B
-    1046:1047:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    1048:1057:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String,boolean):127:127 -> B
-    1048:1057:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):115 -> B
-    1058:1066:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream,boolean):108:108 -> B
+    31:35:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):105:105 -> B
+    36:44:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):107:107 -> B
+    45:60:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):108:108 -> B
+    61:66:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):111:111 -> B
+    67:75:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):112:112 -> B
+    76:78:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):114:114 -> B
+    79:82:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115:115 -> B
+    83:86:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):119:119 -> B
+    83:86:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    87:90:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):159:159 -> B
+    87:90:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    91:110:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):119:119 -> B
+    91:110:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    111:118:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):161:161 -> B
+    111:118:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    119:126:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):157:157 -> B
+    119:126:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    127:132:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):155:155 -> B
+    127:132:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    133:136:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):119:119 -> B
+    133:136:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    137:141:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):124:124 -> B
+    137:141:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    142:149:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):129:129 -> B
+    142:149:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    150:157:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):130:130 -> B
+    150:157:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    158:167:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):131:131 -> B
+    158:167:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    168:175:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):132:132 -> B
+    168:175:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    176:181:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):133:133 -> B
+    176:181:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    182:188:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):141:141 -> B
+    182:188:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    189:195:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):142:142 -> B
+    189:195:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    196:200:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):144:144 -> B
+    196:200:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    201:204:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):145:145 -> B
+    201:204:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    205:207:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):147:147 -> B
+    205:207:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    208:210:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):148:148 -> B
+    208:210:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    211:213:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):149:149 -> B
+    211:213:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    214:216:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):150:150 -> B
+    214:216:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    217:219:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):151:151 -> B
+    217:219:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    220:222:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):154:154 -> B
+    220:222:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    223:225:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):155:155 -> B
+    223:225:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    226:228:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):157:157 -> B
+    226:228:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    229:231:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):159:159 -> B
+    229:231:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    232:234:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):161:161 -> B
+    232:234:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    235:242:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):164:164 -> B
+    235:242:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    243:249:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):165:165 -> B
+    243:249:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    250:258:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):166:166 -> B
+    250:258:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    259:265:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):168:168 -> B
+    259:265:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    266:270:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):169:169 -> B
+    266:270:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    271:276:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):170:170 -> B
+    271:276:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    277:288:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):173:173 -> B
+    277:288:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    289:292:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):174:174 -> B
+    289:292:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    293:307:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):172:172 -> B
+    293:307:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    308:313:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):177:177 -> B
+    308:313:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    314:319:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):178:178 -> B
+    314:319:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    320:323:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):179:179 -> B
+    320:323:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    324:327:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):180:180 -> B
+    324:327:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    328:337:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):181:181 -> B
+    328:337:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    338:351:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):182:182 -> B
+    338:351:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    352:365:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):185:185 -> B
+    352:365:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    366:377:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):188:188 -> B
+    366:377:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    378:385:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):190:190 -> B
+    378:385:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    386:390:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):194:194 -> B
+    386:390:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    391:394:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):195:195 -> B
+    391:394:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    395:398:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):196:196 -> B
+    395:398:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    399:405:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):197:197 -> B
+    399:405:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    406:433:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):198:198 -> B
+    406:433:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    434:447:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):166:166 -> B
+    434:447:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    448:457:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):204:204 -> B
+    448:457:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    458:463:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):205:205 -> B
+    458:463:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    464:467:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):206:206 -> B
+    464:467:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    468:473:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):207:207 -> B
+    468:473:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    474:480:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):208:208 -> B
+    474:480:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    481:491:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):209:209 -> B
+    481:491:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    492:505:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):210:210 -> B
+    492:505:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    506:512:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):211:211 -> B
+    506:512:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    513:523:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):212:212 -> B
+    513:523:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    524:527:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):213:213 -> B
+    524:527:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    528:558:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):214:214 -> B
+    528:558:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    559:566:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):220:220 -> B
+    559:566:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    567:574:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):221:221 -> B
+    567:574:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    575:578:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):222:222 -> B
+    575:578:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    579:584:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):223:223 -> B
+    579:584:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    585:607:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):224:224 -> B
+    585:607:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    608:612:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):228:228 -> B
+    608:612:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    613:622:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):229:229 -> B
+    613:622:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    623:631:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):230:230 -> B
+    623:631:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    632:638:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):231:231 -> B
+    632:638:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    639:664:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):232:232 -> B
+    639:664:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    665:672:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):239:239 -> B
+    665:672:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    673:676:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):240:240 -> B
+    673:676:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    677:680:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):241:241 -> B
+    677:680:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    681:710:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):242:242 -> B
+    681:710:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    711:716:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):246:246 -> B
+    711:716:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    717:731:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):247:247 -> B
+    717:731:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    732:736:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):250:250 -> B
+    732:736:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    737:739:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):251:251 -> B
+    737:739:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    740:746:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):252:252 -> B
+    740:746:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    747:757:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):253:253 -> B
+    747:757:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    758:764:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):254:254 -> B
+    758:764:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    765:781:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):255:255 -> B
+    765:781:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    782:801:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):257:257 -> B
+    782:801:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    802:819:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):258:258 -> B
+    802:819:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    820:830:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):259:259 -> B
+    820:830:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    831:839:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):260:260 -> B
+    831:839:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    840:848:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):261:261 -> B
+    840:848:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    849:874:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):262:262 -> B
+    849:874:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    875:882:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):269:269 -> B
+    875:882:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    883:889:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):270:270 -> B
+    883:889:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    890:895:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):271:271 -> B
+    890:895:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    896:899:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):274:274 -> B
+    896:899:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    900:922:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):275:275 -> B
+    900:922:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    923:927:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):279:279 -> B
+    923:927:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    928:937:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):280:280 -> B
+    928:937:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    938:946:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):281:281 -> B
+    938:946:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    947:953:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):282:282 -> B
+    947:953:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    954:960:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):283:283 -> B
+    954:960:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    961:962:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):284:284 -> B
+    961:962:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    963:970:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):285:285 -> B
+    963:970:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    971:974:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):284:284 -> B
+    971:974:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    975:988:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):286:286 -> B
+    975:988:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    989:1016:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):287:287 -> B
+    989:1016:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    1017:1027:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):292:292 -> B
+    1017:1027:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    1028:1030:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):293:293 -> B
+    1028:1030:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    1031:1033:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):297:297 -> B
+    1031:1033:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    1034:1046:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):300:300 -> B
+    1034:1046:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    1047:1055:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):295:295 -> B
+    1047:1055:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    1056:1058:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):297:297 -> B
+    1056:1058:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    1059:1060:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):298:298 -> B
+    1059:1060:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    1061:1070:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisJson(android.database.sqlite.SQLiteDatabase,java.lang.String):126:126 -> B
+    1061:1070:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):115 -> B
+    1071:1079:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.ImportJson.importerDepuisStream(android.database.sqlite.SQLiteDatabase,java.io.InputStream):108:108 -> B
     1:4:int androidx.compose.runtime.external.kotlinx.collections.immutable.implementations.immutableMap.TrieNodeKt.indexSegment(int,int):28:28 -> C
     1:7:java.lang.Object[] androidx.compose.runtime.external.kotlinx.collections.immutable.implementations.immutableMap.TrieNodeKt.insertEntryAtIndex(java.lang.Object[],int,java.lang.Object,java.lang.Object):31:31 -> D
     8:12:java.lang.Object[] androidx.compose.runtime.external.kotlinx.collections.immutable.implementations.immutableMap.TrieNodeKt.insertEntryAtIndex(java.lang.Object[],int,java.lang.Object,java.lang.Object):32:32 -> D
@@ -227765,28 +227771,28 @@ androidx.navigation.compose.DialogHostKt$DialogHost$2$1 -> k20:
     239:243:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
     244:250:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):145:145 -> t
     244:250:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    251:253:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream,boolean):0:0 -> t
+    251:253:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream):0:0 -> t
     251:253:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):144 -> t
     251:253:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    254:257:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream,boolean):11:11 -> t
+    254:257:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream):11:11 -> t
     254:257:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):144 -> t
     254:257:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    258:261:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream,boolean):12:12 -> t
+    258:261:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream):12:12 -> t
     258:261:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):144 -> t
     258:261:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    262:265:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream,boolean):13:13 -> t
+    262:265:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream):13:13 -> t
     262:265:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):144 -> t
     262:265:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    266:269:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream,boolean):15:15 -> t
+    266:269:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream):15:15 -> t
     266:269:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):144 -> t
     266:269:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    270:275:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream,boolean):17:17 -> t
+    270:275:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream):17:17 -> t
     270:275:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):144 -> t
     270:275:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    276:279:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream,boolean):18:18 -> t
+    276:279:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream):18:18 -> t
     276:279:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):144 -> t
     276:279:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    280:284:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream,boolean):20:20 -> t
+    280:284:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream):20:20 -> t
     280:284:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):144 -> t
     280:284:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
     285:286:org.famille.finances.metier.usecase.CalculDeltaAjustement org.famille.finances.backend.FinancesContainer.calculDeltaAjustement():97:97 -> t
@@ -227794,20 +227800,20 @@ androidx.navigation.compose.DialogHostKt$DialogHost$2$1 -> k20:
     285:286:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
     287:289:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):147:147 -> t
     287:289:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    290:291:int org.famille.finances.backend.ImportJson$ImportReport.naturesImported():303:303 -> t
+    290:291:int org.famille.finances.backend.ImportJson$ImportReport.naturesImported():304:304 -> t
     290:291:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):150 -> t
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
     290:291:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    292:293:int org.famille.finances.backend.ImportJson$ImportReport.comptesImported():303:303 -> t
+    292:293:int org.famille.finances.backend.ImportJson$ImportReport.comptesImported():304:304 -> t
     292:293:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):150 -> t
     292:293:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    294:295:int org.famille.finances.backend.ImportJson$ImportReport.tauxImported():303:303 -> t
+    294:295:int org.famille.finances.backend.ImportJson$ImportReport.tauxImported():304:304 -> t
     294:295:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):150 -> t
     294:295:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    296:297:int org.famille.finances.backend.ImportJson$ImportReport.operationsImported():303:303 -> t
+    296:297:int org.famille.finances.backend.ImportJson$ImportReport.operationsImported():304:304 -> t
     296:297:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):150 -> t
     296:297:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    298:299:int org.famille.finances.backend.ImportJson$ImportReport.perequationsImported():303:303 -> t
+    298:299:int org.famille.finances.backend.ImportJson$ImportReport.perequationsImported():304:304 -> t
     298:299:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):150 -> t
     298:299:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
     300:303:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):150:150 -> t
@@ -227819,7 +227825,7 @@ androidx.navigation.compose.DialogHostKt$DialogHost$2$1 -> k20:
     310:332:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
     333:337:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):148:148 -> t
     333:337:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
-    338:341:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream,boolean):20:20 -> t
+    338:341:org.famille.finances.backend.ImportJson$ImportReport org.famille.finances.backend.AndroidJsonSync.importFromStream(android.content.Context,java.io.InputStream):20:20 -> t
     338:341:java.lang.Object org.famille.finances.ui.MainActivity$onCreate$importJsonStream$1.invokeSuspend(java.lang.Object):144 -> t
     338:341:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0 -> t
     342:345:java.lang.Object DialogHostKt$DialogHost$2$1.invokeSuspend(java.lang.Object):0:0 -> t
@@ -319930,10 +319936,10 @@ org.famille.finances.backend.ImportJson$ImportReport -> vk0:
     int tauxImported -> c
     int operationsImported -> d
     int perequationsImported -> e
-    1:14:void <init>(int,int,int,int,int):303:303 -> <init>
-    1:40:boolean equals(java.lang.Object):303:303 -> equals
-    1:23:int hashCode():303:303 -> hashCode
-    1:121:java.lang.String toString():303:303 -> toString
+    1:14:void <init>(int,int,int,int,int):304:304 -> <init>
+    1:40:boolean equals(java.lang.Object):304:304 -> equals
+    1:23:int hashCode():304:304 -> hashCode
+    1:121:java.lang.String toString():304:304 -> toString
 org.famille.finances.backend.SqliteSchemaInitializer$$ExternalSyntheticLambda0 -> r22:
 # {"id":"sourceFile","fileName":"R8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}

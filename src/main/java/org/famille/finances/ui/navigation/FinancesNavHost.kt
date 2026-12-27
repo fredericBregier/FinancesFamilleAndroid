@@ -156,16 +156,55 @@ fun FinancesNavHost(
                 comptesAffiches.firstOrNull { it.compte.id() == id }?.compte
             }
 
-            LaunchedEffect(detailOuvertId, readyData?.moisSelectionne, reloadTrigger) {
+            var vueAnnuelleDetailCompte by remember { mutableStateOf(false) }
+            var operationsAnnuelleDetailCompte by remember { mutableStateOf<List<OperationAffichage>>(emptyList()) }
+            var perequationJanvierDetailCompte by remember { mutableStateOf<Perequation?>(null) }
+
+            LaunchedEffect(detailOuvertId, readyData?.moisSelectionne, reloadTrigger, vueAnnuelleDetailCompte) {
                 val id = detailOuvertId ?: return@LaunchedEffect
                 val mois = readyData?.moisSelectionne ?: YearMonth.now()
                 dbExecutor.execute {
+                    val calcParMois = FinancesContainer.getInstance().calculParMois()
                     val pereq = runCatching {
-                        FinancesContainer.getInstance().calculParMois()
-                            .dernierPerequation(mois.atEndOfMonth(), id)
+                        calcParMois.dernierPerequation(mois.atEndOfMonth(), id)
                     }.getOrNull()
+                    val annuelResult = if (vueAnnuelleDetailCompte) {
+                        runCatching {
+                            val annee = mois.year
+                            val ops = mutableListOf<OperationAffichage>()
+                            var pereqJan: Perequation? = null
+                            for (m in 1..12) {
+                                val ym = YearMonth.of(annee, m)
+                                val start = ym.atDay(1)
+                                val end = ym.atEndOfMonth()
+                                val pMois = calcParMois.dernierPerequation(start, id)
+                                if (m == 1) {
+                                    pereqJan = pMois
+                                }
+                                val listeMois = calcParMois.genererListeOperationsMois(id, end, pMois)
+                                for (op in listeMois) {
+                                    val isSoldeDebutFictif =
+                                        op.id().toInt() == org.famille.finances.metier.usecase.CalculParMois.PEREQUATION_SOLDE_AVANT_DATE
+                                    if (m > 1 && isSoldeDebutFictif) {
+                                        continue
+                                    }
+                                    ops.add(op)
+                                }
+                            }
+                            Pair(pereqJan, ops.toList())
+                        }.getOrNull()
+                    } else {
+                        null
+                    }
                     mainHandler.post {
                         dernierePerequation = pereq
+                        if (annuelResult != null) {
+                            perequationJanvierDetailCompte = annuelResult.first
+                            operationsAnnuelleDetailCompte = annuelResult.second
+                        } else {
+                            perequationJanvierDetailCompte = null
+                            operationsAnnuelleDetailCompte = emptyList()
+                        }
                     }
                 }
             }
@@ -185,11 +224,20 @@ fun FinancesNavHost(
                     DetailCompteUiState(
                         compte = compteSelectionne,
                         moisCourant = mois,
-                        dernierePerequation = dernierePerequation,
-                        operations = readyData?.operationsMois ?: emptyList(),
+                        dernierePerequation = if (vueAnnuelleDetailCompte) {
+                            perequationJanvierDetailCompte ?: dernierePerequation
+                        } else {
+                            dernierePerequation
+                        },
+                        operations = if (vueAnnuelleDetailCompte) {
+                            operationsAnnuelleDetailCompte
+                        } else {
+                            readyData?.operationsMois ?: emptyList()
+                        },
                         nomsNaturesParId = natures.associate { it.id() to it.libelle() },
                         recettesAnnuelles = resumeAnnuel?.recettes(),
                         depensesAnnuelles = resumeAnnuel?.depenses(),
+                        vueAnnuelle = vueAnnuelleDetailCompte,
                         chargement = readyData?.isLoadingDetail ?: true,
                         erreur = (vmState as? UiState.Error)?.message
                     )
@@ -317,6 +365,9 @@ fun FinancesNavHost(
                         },
                         onNouvellePerequation = {
                             comptesVm.ouvrirFeuille(FeuilleCompte.AjustementForm())
+                        },
+                        onToggleVueAnnuelle = {
+                            vueAnnuelleDetailCompte = !vueAnnuelleDetailCompte
                         },
                         onVoirTaux = ouvrirHistoriqueTaux,
                         editionActif = editionComptesNaturesActif,
