@@ -99,8 +99,8 @@ public class ImportJson {
         return (value >= 0 && value <= 3) ? value : fallback;
     }
 
-    public ImportReport importerDepuisStream(final SQLiteDatabase db, final InputStream inputStream,
-                                             final boolean remplacerExistant) throws IOException {
+    public ImportReport importerDepuisStream(final SQLiteDatabase db, final InputStream inputStream)
+            throws IOException {
         Objects.requireNonNull(db, "db ne doit pas etre null");
         Objects.requireNonNull(inputStream, "inputStream ne doit pas etre null");
 
@@ -112,11 +112,10 @@ public class ImportJson {
                 sb.append(line).append('\n');
             }
         }
-        return importerDepuisJson(db, sb.toString(), remplacerExistant);
+        return importerDepuisJson(db, sb.toString());
     }
 
-    public ImportReport importerDepuisJson(final SQLiteDatabase db, final String jsonContent,
-                                           final boolean remplacerExistant) {
+    public ImportReport importerDepuisJson(final SQLiteDatabase db, final String jsonContent) {
         Objects.requireNonNull(db, "db ne doit pas etre null");
         Objects.requireNonNull(jsonContent, "jsonContent ne doit pas etre null");
 
@@ -145,13 +144,11 @@ public class ImportJson {
         db.execSQL("PRAGMA foreign_keys = ON;");
         db.beginTransaction();
         try {
-            if (remplacerExistant) {
-                db.delete("PerequationEntity", null, null);
-                db.delete("OperationEntity", null, null);
-                db.delete("TauxEntity", null, null);
-                db.delete("CompteEntity", null, null);
-                db.delete("NatureEntity", null, null);
-            }
+            db.delete("PerequationEntity", null, null);
+            db.delete("OperationEntity", null, null);
+            db.delete("TauxEntity", null, null);
+            db.delete("CompteEntity", null, null);
+            db.delete("NatureEntity", null, null);
 
             // 1. Natures techniques garanties
             assurerNaturesTechniquesSansTx(db);
@@ -271,6 +268,9 @@ public class ImportJson {
             if (perequationsArray != null) {
                 for (int i = 0; i < perequationsArray.length(); i++) {
                     final JSONObject obj = perequationsArray.getJSONObject(i);
+                    if (obj.optBoolean("isAutomatique", false)) {
+                        continue;
+                    }
                     final long oldCompteId = obj.getLong("idCompte");
                     final Long mappedCompteId = compteIdMap.get(oldCompteId);
                     if (mappedCompteId == null) {
@@ -289,6 +289,7 @@ public class ImportJson {
                 }
             }
 
+            db.delete("PerequationEntity", "isAutomatique = ?", new String[]{"1"});
             db.setTransactionSuccessful();
         } catch (final JSONException e) {
             throw new IllegalArgumentException("Erreur de lecture des donnees JSON", e);

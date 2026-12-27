@@ -142,7 +142,7 @@ class MainActivity : ComponentActivity() {
 
             // 2. Import JSON existant
             val report = AndroidJsonSync.importFromStream(
-                context = applicationContext, inputStream = input, replaceExisting = true
+                context = applicationContext, inputStream = input
             )
             container?.calculDeltaAjustement()?.invaliderTousDeltas()
             Log.i(

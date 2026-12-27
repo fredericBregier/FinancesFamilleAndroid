@@ -107,7 +107,7 @@ object ExportJsonAndroid {
     private fun queryPerequations(db: SQLiteDatabase): JSONArray {
         val arr = JSONArray()
         db.rawQuery(
-            "SELECT id, idcompte, date, montantReel, libelle, type, isAutomatique FROM PerequationEntity ORDER BY id ASC",
+            "SELECT id, idcompte, date, montantReel, libelle, type, isAutomatique FROM PerequationEntity WHERE COALESCE(isAutomatique, 0) = 0 ORDER BY id ASC",
             null
         ).use { c ->
             while (c.moveToNext()) {

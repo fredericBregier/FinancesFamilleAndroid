@@ -6,7 +6,7 @@ import java.io.InputStream
 object AndroidJsonSync {
 
     fun importFromStream(
-        context: Context, inputStream: InputStream, replaceExisting: Boolean = true
+        context: Context, inputStream: InputStream
     ): ImportJson.ImportReport {
         val appContext = context.applicationContext
         val configService = FinancesContainer.initConfig(appContext)
@@ -15,7 +15,7 @@ object AndroidJsonSync {
         val db = appContext.openOrCreateDatabase(dbFileName, Context.MODE_PRIVATE, null)
         return try {
             SqliteSchemaInitializer.ensureInitialized(db)
-            ImportJson().importerDepuisStream(db, inputStream, replaceExisting)
+            ImportJson().importerDepuisStream(db, inputStream)
         } finally {
             db.close()
         }
