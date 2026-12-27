@@ -571,21 +571,26 @@ fun FinancesNavHost(
                     },
                     onSaveOperation = { op ->
                         comptesVm.validerOperation(op, compteRetourId = compteCourantId)
+                        reloadTrigger++
                     },
                     onDeleteOperation = { op ->
                         comptesVm.supprimerOperation(op, compteRetourId = compteCourantId)
+                        reloadTrigger++
                     },
                     onSaveAjustement = { p ->
                         comptesVm.validerAjustement(p, compteRetourId = compteCourantId)
+                        reloadTrigger++
                     },
                     onDeleteAjustement = { p ->
                         comptesVm.supprimerOperation(
                             p.transformePerequation(),
                             compteRetourId = compteCourantId
                         )
+                        reloadTrigger++
                     },
                     onSaveVirement = { v ->
                         comptesVm.validerVirement(v, compteRetourId = compteCourantId)
+                        reloadTrigger++
                     }
                 )
             }
