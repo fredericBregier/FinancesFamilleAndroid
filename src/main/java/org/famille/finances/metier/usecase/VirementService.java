@@ -1,6 +1,6 @@
 package org.famille.finances.metier.usecase;
 
-import static org.famille.finances.configuration.OutilsFinances.ID_EMPTY;
+import static org.famille.finances.configuration.ConfigurationFinancesService.ID_EMPTY;
 
 import org.famille.finances.metier.TransactionRunner;
 import org.famille.finances.metier.dto.Operation;
@@ -32,6 +32,8 @@ public class VirementService {
         }
         final Operation first = premier(operationsOriginaux);
         final Operation second = dernier(operationsOriginaux);
+        assert first != null;
+        assert second != null;
         if (first.typeTransaction().equals(TypeTransaction.DEPENSE)) {
             return new VirementAffichage(first.transforme(first.debut()), second.idCompte());
         } else {
@@ -80,6 +82,8 @@ public class VirementService {
             }
             final Operation first = premier(operationsOriginaux);
             final Operation second = dernier(operationsOriginaux);
+            assert first != null;
+            assert second != null;
             final long idAncien = first.id() == modifie.id() ? second.id() : first.id();
             final Operation source = modifie.transformeOperation();
             final Operation destination =
@@ -116,6 +120,8 @@ public class VirementService {
             }
             final Operation first = premier(operationsOriginaux);
             final Operation second = dernier(operationsOriginaux);
+            assert first != null;
+            assert second != null;
             metierInterface.supprimerOperation(first.id());
             metierInterface.supprimerOperation(second.id());
             metierInterface.supprimerPerequationsOuInterets(first.idCompte(),

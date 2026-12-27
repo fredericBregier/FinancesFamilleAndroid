@@ -230,10 +230,6 @@ public class MetierInterface {
         natureRepository.mettreAJourNature(id, libelle);
     }
 
-    public void supprimerNature(final long id) {
-        natureRepository.supprimerNature(id);
-    }
-
     public void supprimerNatureEtDependances(final long idNature) {
         final Map<Long, LocalDate> datesMinParCompte = new HashMap<>();
         for (final Operation op : operationRepository.listerOperationsPourNature(idNature)) {

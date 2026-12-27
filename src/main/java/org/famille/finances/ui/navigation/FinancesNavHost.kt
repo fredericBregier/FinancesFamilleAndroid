@@ -41,7 +41,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.famille.finances.backend.FinancesContainer
-import org.famille.finances.backend.ImportJson
 import org.famille.finances.configuration.ConfigurationFinancesService
 import org.famille.finances.metier.dto.Compte
 import org.famille.finances.metier.dto.Nature
@@ -51,6 +50,8 @@ import org.famille.finances.metier.dto.Perequation
 import org.famille.finances.metier.dto.TauxInteret
 import org.famille.finances.metier.dto.TypeCompte
 import org.famille.finances.metier.dto.TypeTransaction
+import org.famille.finances.metier.outils.GestionDates
+import org.famille.finances.metier.outils.GestionEuros
 import org.famille.finances.metier.proxy.MetierInterface
 import org.famille.finances.metier.usecase.ServiceProjection
 import org.famille.finances.ui.DetailCompteUiState
@@ -71,13 +72,10 @@ import org.famille.finances.ui.screens.ProjectionsScreen
 import org.famille.finances.ui.screens.RepartitionScreen
 import org.famille.finances.ui.viewmodel.ComptesViewModel
 import org.famille.finances.ui.viewmodel.ComptesViewModelFactory
-import java.io.InputStream
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import java.util.Locale
 import java.util.Optional
 import java.util.concurrent.ExecutorService
 
@@ -96,12 +94,7 @@ fun FinancesNavHost(
     dbExecutor: ExecutorService,
     factory: ComptesViewModelFactory,
     modifier: Modifier = Modifier,
-    exportJsonProvider: suspend () -> String = { "{}" },
-    importJsonStream: suspend (InputStream) -> ImportJson.ImportReport = {
-        ImportJson.ImportReport(0, 0, 0, 0, 0)
-    },
-    editionComptesNaturesActif: Boolean = false,
-    onSyncCompleted: () -> Unit = {}
+    editionComptesNaturesActif: Boolean = false
 ) {
     var reloadTrigger by remember { mutableIntStateOf(0) }
 
@@ -189,26 +182,6 @@ fun FinancesNavHost(
                             calc?.calculerResumeAnnuelCompte(idCompte, dateRef)
                         }.getOrNull()
                     }
-                    val totauxGlobauxAnnuels =
-                        remember(readyData?.comptes, mois.year, reloadTrigger) {
-                            val liste = readyData?.comptes.orEmpty()
-                            if (liste.isEmpty()) null
-                            else runCatching {
-                                val calc = FinancesContainer.getInstance()?.calculDeltaAjustement()
-                                val dateRef = LocalDate.of(mois.year, 12, 31)
-                                var rec = BigDecimal.ZERO
-                                var dep = BigDecimal.ZERO
-                                liste.forEach { item ->
-                                    val res =
-                                        calc?.calculerResumeAnnuelCompte(item.compte.id(), dateRef)
-                                    if (res != null) {
-                                        rec = rec.add(res.recettes() ?: BigDecimal.ZERO)
-                                        dep = dep.add(res.depenses() ?: BigDecimal.ZERO)
-                                    }
-                                }
-                                Pair(rec, dep)
-                            }.getOrNull()
-                        }
                     DetailCompteUiState(
                         compte = compteSelectionne,
                         moisCourant = mois,
@@ -874,9 +847,14 @@ fun FinancesNavHost(
                     val current = projState
                     val metier = metierProvider()
                     val comptes = runCatching { metier.listerComptes() }.getOrDefault(emptyList())
+                    val comptesNonEmpruntIds = comptes
+                        .filter { it.type() != TypeCompte.EMPRUNT }
+                        .map { it.id() }
+                        .toSet()
+
                     val selectedIds =
                         if (current.comptesSelectionnes.isEmpty() && comptes.isNotEmpty()) {
-                            comptes.map { it.id() }.toSet()
+                            comptesNonEmpruntIds.ifEmpty { comptes.map { it.id() }.toSet() }
                         } else {
                             current.comptesSelectionnes.intersect(comptes.map { it.id() }.toSet())
                         }
@@ -1191,16 +1169,12 @@ fun FinancesNavHost(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(op.label().ifBlank { "Opération" })
                                             Text(
-                                                text = op.debut().format(
-                                                    DateTimeFormatter.ofPattern(
-                                                        "dd-MM-yyyy", Locale.FRANCE
-                                                    )
-                                                ),
+                                                text = GestionDates.formaterDate(op.debut),
                                                 style = MaterialTheme.typography.bodySmall
                                             )
                                         }
                                         Text(
-                                            text = "${op.montant()} €",
+                                            text = GestionEuros.formaterEuros(op.montant),
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     }

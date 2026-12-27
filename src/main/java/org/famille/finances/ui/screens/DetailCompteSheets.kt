@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
@@ -36,6 +35,7 @@ import org.famille.finances.metier.dto.Perequation
 import org.famille.finances.metier.dto.TypeFrequence
 import org.famille.finances.metier.dto.TypeTransaction
 import org.famille.finances.metier.dto.VirementAffichage
+import org.famille.finances.metier.outils.GestionDates
 import org.famille.finances.ui.model.FeuilleCompte
 import org.famille.finances.ui.model.SaisieAjustementDraft
 import org.famille.finances.ui.model.SaisieOperationDraft
@@ -44,11 +44,9 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
 
-private val DATE_ISO_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.FRANCE)
 
 private val IDS_NATURES_TECHNIQUES = setOf(
     ConfigurationFinancesService.ID_SOLDE_OPERATION,
@@ -75,7 +73,7 @@ private fun ChampDateLigne(
     OutlinedButton(
         onClick = { afficherPicker = true }, enabled = enabled, modifier = modifier.fillMaxWidth()
     ) {
-        Text("$label : ${date.format(DATE_ISO_FORMATTER)}")
+        Text("$label : ${date.let { GestionDates.formaterDate(it) }}")
     }
 
     if (afficherPicker && enabled) {
@@ -126,7 +124,7 @@ private fun ChampDateOptionnelLigne(
             enabled = enabled,
             modifier = Modifier.weight(1f)
         ) {
-            val texteDate = date?.format(DATE_ISO_FORMATTER) ?: "Aucune"
+            val texteDate = date?.let { GestionDates.formaterDate(it) } ?: "Aucune"
             Text("$label : $texteDate")
         }
         if (date != null) {
@@ -299,29 +297,14 @@ private fun OperationSheetContent(
                 draft = draft.copy(dateDebut = nouvelleDate)
             }
         )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Box(modifier = Modifier.weight(1f)) {
-                ChampDateOptionnelLigne(
-                    label = "Date de fin",
-                    date = draft.dateFin,
-                    dateInitialePicker = draft.dateDebut,
-                    onDateChange = { nouvelleFin ->
-                        draft = draft.copy(dateFin = nouvelleFin)
-                    }
-                )
+        ChampDateOptionnelLigne(
+            label = "Date de fin",
+            date = draft.dateFin,
+            dateInitialePicker = draft.dateDebut,
+            onDateChange = { nouvelleFin ->
+                draft = draft.copy(dateFin = nouvelleFin)
             }
-            if (draft.dateFin != null) {
-                OutlinedButton(
-                    onClick = { draft = draft.copy(dateFin = null) }
-                ) {
-                    Text("Aucune")
-                }
-            }
-        }
+        )
     }
 
     OutlinedTextField(
@@ -379,11 +362,11 @@ private fun OperationSheetContent(
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()
         ) {
-            Box(modifier = Modifier.weight(1f)) {
+            Box(modifier = Modifier.weight(1.3f)) {
                 OutlinedButton(
                     onClick = { freqMenuExpanded = true }, modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Fréquence : ${draft.typeFrequence.name}")
+                    Text(draft.typeFrequence.name, maxLines = 1, softWrap = false)
                 }
                 DropdownMenu(
                     expanded = freqMenuExpanded, onDismissRequest = { freqMenuExpanded = false }) {
@@ -629,107 +612,136 @@ private fun VirementSheetContent(
         )
     }
 
-    ChampDateLigne(
-        label = "Date", date = draft.date, onDateChange = { draft = draft.copy(date = it) })
+    var typeTransactionVirement by remember(initial) {
+        mutableStateOf(baseOp?.typeTransaction()?.takeIf {
+            it == TypeTransaction.DEPENSE || it == TypeTransaction.RECETTE
+        } ?: TypeTransaction.DEPENSE)
+    }
+    var freqMenuExpanded by remember { mutableStateOf(false) }
 
-    OutlinedTextField(
-        value = draft.label, onValueChange = { draft = draft.copy(label = it) },
-        label = { Text("Libellé") }, modifier = Modifier.fillMaxWidth()
+    // Date de début
+    ChampDateLigne(
+        label = "Date de début",
+        date = draft.date,
+        onDateChange = { draft = draft.copy(date = it) }
     )
 
+    // Date de fin (optionnel) + Effacer sur la même ligne
+    if (draft.typeFrequence != TypeFrequence.UNIQUE) {
+        ChampDateOptionnelLigne(
+            label = "Date de fin",
+            date = draft.dateFin,
+            dateInitialePicker = draft.date,
+            onDateChange = { nouvelleFin ->
+                draft = draft.copy(dateFin = nouvelleFin)
+            }
+        )
+    }
+
+    // Libellé
     OutlinedTextField(
-        value = draft.montantTexte,
-        onValueChange = { draft = draft.copy(montantTexte = it) }, label = { Text("Montant (€)") },
+        value = draft.label,
+        onValueChange = { draft = draft.copy(label = it) },
+        label = { Text("Libellé") },
         modifier = Modifier.fillMaxWidth()
     )
 
-    var freqMenuExpanded by remember { mutableStateOf(false) }
-    var finActive by remember(draft.dateFin) { mutableStateOf(draft.dateFin != null) }
+    // Montant
+    OutlinedTextField(
+        value = draft.montantTexte,
+        onValueChange = { draft = draft.copy(montantTexte = it) },
+        label = { Text("Montant (€)") },
+        modifier = Modifier.fillMaxWidth()
+    )
 
+    // Nature (par défaut VIREMENT)
+    val naturesVirement = remember(natures) {
+        val virementNature =
+            natures.firstOrNull { it.id() == ConfigurationFinancesService.ID_VIREMENT_OPERATION }
+        val autres = filtrerNaturesPourSaisie(natures)
+        listOfNotNull(virementNature) +
+                autres.filter { it.id() != ConfigurationFinancesService.ID_VIREMENT_OPERATION }
+    }
+    var natureMenuExpanded by remember { mutableStateOf(false) }
+    val natureLabel = naturesVirement.firstOrNull { it.id() == draft.idNature }?.libelle()
+        ?: natures.firstOrNull { it.id() == draft.idNature }?.libelle()
+        ?: "VIREMENT"
     Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedButton(
-            onClick = { freqMenuExpanded = true }, modifier = Modifier.fillMaxWidth()
+            onClick = { natureMenuExpanded = true },
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Fréquence : ${draft.typeFrequence.name}")
+            Text("Nature : $natureLabel")
         }
         DropdownMenu(
-            expanded = freqMenuExpanded, onDismissRequest = { freqMenuExpanded = false }) {
-            TypeFrequence.entries.forEach { freq ->
-                DropdownMenuItem(text = { Text(freq.name) }, onClick = {
-                    draft = draft.copy(
-                        typeFrequence = freq,
-                        dateFin = if (freq == TypeFrequence.UNIQUE) null else draft.dateFin
-                    )
-                    if (freq == TypeFrequence.UNIQUE) finActive = false
-                    freqMenuExpanded = false
-                })
+            expanded = natureMenuExpanded,
+            onDismissRequest = { natureMenuExpanded = false }
+        ) {
+            naturesVirement.forEach { n ->
+                DropdownMenuItem(
+                    text = { Text(n.libelle()) },
+                    onClick = {
+                        draft = draft.copy(idNature = n.id())
+                        natureMenuExpanded = false
+                    }
+                )
             }
         }
     }
 
-    if (draft.typeFrequence != TypeFrequence.UNIQUE) {
-        OutlinedTextField(
-            value = draft.frequenceTexte,
-            onValueChange = { draft = draft.copy(frequenceTexte = it) },
-            label = { Text("Intervalle (ex. 1)") },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Checkbox(
-                checked = finActive,
-                onCheckedChange = { checked ->
-                    finActive = checked
-                    draft = draft.copy(
-                        dateFin = if (checked) (draft.dateFin ?: draft.date.plusYears(1)) else null
-                    )
-                }
-            )
-            Text("Date de fin")
-        }
-        if (finActive) {
-            ChampDateLigne(
-                label = "Fin",
-                date = draft.dateFin ?: draft.date,
-                onDateChange = { draft = draft.copy(dateFin = it) }
-            )
-        }
-
-        val naturesVirement = remember(natures) {
-            val virementNature =
-                natures.firstOrNull { it.id() == ConfigurationFinancesService.ID_VIREMENT_OPERATION }
-            val autres = filtrerNaturesPourSaisie(natures)
-            listOfNotNull(
-                virementNature
-            ) + autres.filter { it.id() != ConfigurationFinancesService.ID_VIREMENT_OPERATION }
-        }
-        var natureMenuExpanded by remember { mutableStateOf(false) }
-        val natureLabel = naturesVirement.firstOrNull { it.id() == draft.idNature }?.libelle()
-            ?: natures.firstOrNull { it.id() == draft.idNature }?.libelle()
-            ?: "VIREMENT"
-        Box {
+    // Dépense ou Recette
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        listOf(TypeTransaction.DEPENSE, TypeTransaction.RECETTE).forEach { type ->
             OutlinedButton(
-                onClick = { natureMenuExpanded = true },
+                onClick = { typeTransactionVirement = type },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(if (typeTransactionVirement == type) "✓ ${type.name}" else type.name)
+            }
+        }
+    }
+
+    // Fréquence et Intervalle sur la même ligne
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Box(modifier = Modifier.weight(1.3f)) {
+            OutlinedButton(
+                onClick = { freqMenuExpanded = true },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Nature : $natureLabel")
+                Text(draft.typeFrequence.name, maxLines = 1, softWrap = false)
             }
             DropdownMenu(
-                expanded = natureMenuExpanded,
-                onDismissRequest = { natureMenuExpanded = false }
+                expanded = freqMenuExpanded,
+                onDismissRequest = { freqMenuExpanded = false }
             ) {
-                naturesVirement.forEach { n ->
+                TypeFrequence.entries.forEach { freq ->
                     DropdownMenuItem(
-                        text = { Text(n.libelle()) },
+                        text = { Text(freq.name) },
                         onClick = {
-                            draft = draft.copy(idNature = n.id())
-                            natureMenuExpanded = false
+                            draft = draft.copy(
+                                typeFrequence = freq,
+                                dateFin = if (freq == TypeFrequence.UNIQUE) null else draft.dateFin
+                            )
+                            freqMenuExpanded = false
                         }
                     )
                 }
             }
+        }
+        if (draft.typeFrequence != TypeFrequence.UNIQUE) {
+            OutlinedTextField(
+                value = draft.frequenceTexte,
+                onValueChange = { draft = draft.copy(frequenceTexte = it) },
+                label = { Text("Intervalle") },
+                modifier = Modifier.weight(0.7f)
+            )
         }
     }
 
@@ -748,7 +760,7 @@ private fun VirementSheetContent(
                     if (draft.typeFrequence == TypeFrequence.UNIQUE) null else draft.dateFin
                 val op = OperationAffichage(
                     baseOp?.id() ?: 0L, draft.idCompteSource, idNatureVirement,
-                    draft.label.trim().ifEmpty { "Virement" }, montant, TypeTransaction.DEPENSE,
+                    draft.label.trim().ifEmpty { "Virement" }, montant, typeTransactionVirement,
                     draft.typeFrequence, draft.date, freqInterval, draft.date, finEffective,
                     baseOp?.virement() ?: UUID.randomUUID()
                 )

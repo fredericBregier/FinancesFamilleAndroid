@@ -243,11 +243,7 @@ private fun FinancesMainScaffold(
         FinancesNavHost(
             navController = navController, metierProvider = { container.metierInterface() },
             dbExecutor = dbExecutor, factory = comptesFactory,
-            exportJsonProvider = exportJsonProvider, importJsonStream = importJsonStream,
-            onSyncCompleted = {
-                syncReloadTrigger++
-                onSyncCompleted()
-            }, editionComptesNaturesActif = editionComptesNaturesActif,
+            editionComptesNaturesActif = editionComptesNaturesActif,
             modifier = Modifier.padding(innerPadding)
         )
     }

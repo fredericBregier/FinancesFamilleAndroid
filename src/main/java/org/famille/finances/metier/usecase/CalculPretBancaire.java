@@ -5,8 +5,6 @@ import org.famille.finances.metier.outils.GestionEuros;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.LocalDate;
-import java.util.Map;
-import java.util.Objects;
 
 /**
  * Calculs financiers pour la simulation et le suivi dynamique d'un prêt bancaire
@@ -177,17 +175,6 @@ public final class CalculPretBancaire {
         return new ResultatSimulationPret(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0,
                 diff, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, dPret,
                 dPret.plusMonths(diff + 1L), dPret, false, message);
-    }
-
-    private static BigDecimal tauxEffectif(final java.util.NavigableMap<LocalDate, BigDecimal> map,
-                                           final LocalDate date) {
-        if (map == null || map.isEmpty()) {
-            return BigDecimal.ZERO;
-        }
-        final Map.Entry<LocalDate, BigDecimal> entry = map.floorEntry(date);
-        final BigDecimal val = entry != null ? entry.getValue() :
-                Objects.requireNonNull(map.firstEntry()).getValue();
-        return val == null ? BigDecimal.ZERO : val.max(BigDecimal.ZERO);
     }
 
     public enum ModeCalculPret {

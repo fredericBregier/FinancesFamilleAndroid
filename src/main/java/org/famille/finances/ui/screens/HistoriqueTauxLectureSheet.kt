@@ -37,12 +37,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.famille.finances.metier.dto.TauxInteret
+import org.famille.finances.metier.outils.GestionDates
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,7 +52,7 @@ fun HistoriqueTauxLectureSheet(
     onModifierTaux: (Long, LocalDate, BigDecimal) -> Unit = { _, _, _ -> },
     onSupprimerTaux: (Long) -> Unit = {}
 ) {
-    val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+    val formatter = GestionDates.FORMAT_DATE_SLASH
     var tauxEnEdition by remember { mutableStateOf<TauxInteret?>(null) }
     var afficherCreation by remember { mutableStateOf(false) }
 
@@ -175,7 +174,7 @@ private fun TauxFormDialog(
                     Text(
                         "Date d’effet : ${
                             dateEffet.format(
-                                DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.FRANCE)
+                                GestionDates.FORMAT_DATE_TIRET
                             )
                         }"
                     )

@@ -29,6 +29,7 @@ public class ConfigurationFinancesService {
     public static final int MAXIMUM_ANNEE_PROJECTION = 2100;
     public static final int ANNEE_2000 = 2000;
     public static final int MIN_ECART_PROJECTION = 100;
+    public static final long ID_EMPTY = -1L;
     private static final Logger log = LoggerFactory.getLogger(ConfigurationFinancesService.class);
     private final Context appContext;
     private final AndroidFinancesConfigStore store;
@@ -156,18 +157,6 @@ public class ConfigurationFinancesService {
         if (dir != null && !dir.exists() && !dir.mkdirs()) {
             log.warn("Impossible de créer le dossier {}", dir.getAbsolutePath());
         }
-    }
-
-    public void basculerVersBase(final String nouveauNomBase) {
-        this.nomBaseCourant = normaliserNomBase(nouveauNomBase);
-        final List<String> maj = new ArrayList<>();
-        maj.add(this.nomBaseCourant);
-        for (final String existante : historiqueCourant) {
-            if (!existante.equals(this.nomBaseCourant) && maj.size() < maxHistoriqueBases) {
-                maj.add(existante);
-            }
-        }
-        this.historiqueCourant = maj;
     }
 
     public String getNomBaseCourant() {

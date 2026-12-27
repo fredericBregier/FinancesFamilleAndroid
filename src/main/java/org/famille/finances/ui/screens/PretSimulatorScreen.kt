@@ -13,11 +13,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,15 +32,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.famille.finances.metier.dto.Compte
+import org.famille.finances.metier.outils.GestionDates
+import org.famille.finances.metier.outils.GestionEuros
 import org.famille.finances.metier.usecase.CalculPretBancaire
 import org.famille.finances.metier.usecase.CalculPretBancaire.ModeCalculPret
 import org.famille.finances.metier.usecase.CalculPretBancaire.ResultatSimulationPret
 import java.math.BigDecimal
+import java.time.Instant
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import java.time.ZoneOffset
 
-private val ISO_DATE = DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.FRANCE)
 
 @Composable
 fun PretSimulatorScreen(
@@ -50,7 +56,8 @@ fun PretSimulatorScreen(
     var tauxTxt by remember { mutableStateOf("3.5") }
     var dureeTxt by remember { mutableStateOf("240") }
     var decalageTxt by remember { mutableStateOf("0") }
-    var datePretTxt by remember { mutableStateOf(LocalDate.now().format(ISO_DATE)) }
+    var datePret by remember { mutableStateOf(LocalDate.now()) }
+    var afficherDatePicker by remember { mutableStateOf(false) }
     var messageConfirmation by remember { mutableStateOf<String?>(null) }
 
     val capital = capitalTxt.replace(',', '.').toBigDecimalOrNull() ?: BigDecimal.ZERO
@@ -58,8 +65,6 @@ fun PretSimulatorScreen(
     val taux = tauxTxt.replace(',', '.').toBigDecimalOrNull() ?: BigDecimal.ZERO
     val duree = dureeTxt.toIntOrNull() ?: 0
     val decalage = decalageTxt.toIntOrNull()?.coerceAtLeast(0) ?: 0
-    val datePret =
-        runCatching { LocalDate.parse(datePretTxt.trim(), ISO_DATE) }.getOrDefault(LocalDate.now())
 
     val resultat = remember(mode, capital, mensualite, taux, duree, decalage, datePret) {
         when (mode) {
@@ -147,13 +152,15 @@ fun PretSimulatorScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedTextField(
-                value = datePretTxt,
-                onValueChange = { datePretTxt = it },
-                label = { Text("Date du prêt (AAAA-MM-JJ)") },
-                modifier = Modifier.weight(1.3f),
-                singleLine = true
-            )
+            OutlinedButton(
+                onClick = { afficherDatePicker = true },
+                modifier = Modifier.weight(1.3f)
+            ) {
+                Text(
+                    "Date : ${datePret.let { GestionDates.formaterDate(it) }}", maxLines = 1,
+                    softWrap = false
+                )
+            }
             OutlinedTextField(
                 value = decalageTxt,
                 onValueChange = { decalageTxt = it },
@@ -181,24 +188,43 @@ fun PretSimulatorScreen(
                         fontWeight = FontWeight.SemiBold
                     )
                     HorizontalDivider(Modifier.padding(vertical = 2.dp))
-                    LignePret("Capital emprunté", "${resultat.capitalEmprunte()} €")
+                    LignePret(
+                        "Capital emprunté",
+                        "${GestionEuros.formaterMontant(resultat.capitalEmprunte())} €"
+                    )
                     if (resultat.decalageMois() > 0) {
                         LignePret(
                             "Intérêts de différé (${resultat.decalageMois()} mois)",
-                            "${resultat.interetsDiffere()} €"
+                            "${GestionEuros.formaterMontant(resultat.interetsDiffere())} €"
                         )
-                        LignePret("Capital après différé", "${resultat.capitalApresDiffere()} €")
+                        LignePret(
+                            "Capital après différé",
+                            "${GestionEuros.formaterMontant(resultat.capitalApresDiffere())} €"
+                        )
                     }
-                    LignePret("Mensualité estimée", "${resultat.mensualite()} €", bold = true)
-                    LignePret("Durée", "${resultat.dureeMois()} mois")
-                    LignePret("Intérêts cumulés (hors assur.)", "${resultat.totalInterets()} €")
-                    LignePret("Total remboursé", "${resultat.totalRembourse()} €", bold = true)
                     LignePret(
-                        "1er remboursement", resultat.datePremierRemboursement().format(ISO_DATE)
+                        "Mensualité estimée",
+                        "${GestionEuros.formaterMontant(resultat.mensualite())} €", bold = true
                     )
-                    LignePret("Fin estimée", resultat.dateFinEstimee().format(ISO_DATE))
+                    LignePret("Durée", "${resultat.dureeMois()} mois")
                     LignePret(
-                        "Remb. anticipé initial (hors frais)", "${resultat.capitalEmprunte()} €"
+                        "Intérêts cumulés (hors assur.)",
+                        "${GestionEuros.formaterMontant(resultat.totalInterets())} €"
+                    )
+                    LignePret(
+                        "Total remboursé",
+                        "${GestionEuros.formaterMontant(resultat.totalRembourse())} €", bold = true
+                    )
+                    LignePret(
+                        "1er remboursement",
+                        resultat.datePremierRemboursement().let { GestionDates.formaterDate(it) }
+                    )
+                    LignePret(
+                        "Fin estimée",
+                        resultat.dateFinEstimee().let { GestionDates.formaterDate(it) })
+                    LignePret(
+                        "Remb. anticipé initial (hors frais)",
+                        "${GestionEuros.formaterMontant(resultat.capitalEmprunte())} €"
                     )
                 }
             }
@@ -233,6 +259,28 @@ fun PretSimulatorScreen(
         }
 
         Spacer(Modifier.height(12.dp))
+        if (afficherDatePicker) {
+            val initialMillis = datePret.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+            val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+            DatePickerDialog(
+                onDismissRequest = { afficherDatePicker = false },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val millis = pickerState.selectedDateMillis
+                        if (millis != null) {
+                            datePret =
+                                Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+                        }
+                        afficherDatePicker = false
+                    }) { Text("OK") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { afficherDatePicker = false }) { Text("Annuler") }
+                }
+            ) {
+                DatePicker(state = pickerState)
+            }
+        }
     }
 }
 
@@ -249,4 +297,6 @@ private fun LignePret(label: String, valeur: String, bold: Boolean = false) {
             fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium
         )
     }
+
 }
+

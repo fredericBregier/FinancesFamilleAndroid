@@ -44,17 +44,16 @@ import org.famille.finances.metier.dto.Compte
 import org.famille.finances.metier.dto.OperationAffichage
 import org.famille.finances.metier.dto.TypeFrequence
 import org.famille.finances.metier.dto.TypeTransaction
+import org.famille.finances.metier.outils.GestionDates
+import org.famille.finances.metier.outils.GestionEuros
 import org.famille.finances.ui.DetailCompteUiState
 import org.famille.finances.ui.model.CompteResumeUi
 import org.famille.finances.ui.model.OperationLigneUi
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val MOIS_FORMATTER = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH)
-private val DATE_AFFICHAGE_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.FRANCE)
 
 private fun formaterFrequence(op: OperationAffichage): String? {
     if (op.typeTransaction() == TypeTransaction.PEREQUATION || op.typeTransaction() == TypeTransaction.INTERET) {
@@ -138,7 +137,11 @@ private fun ListeComptesScreen(
                 val rec = recettesAnnuelles ?: BigDecimal.ZERO
                 val dep = depensesAnnuelles ?: BigDecimal.ZERO
                 Text(
-                    "$anneeReference : +$rec € / -$dep €",
+                    "$anneeReference : +${
+                        GestionEuros.formaterMontant(
+                            rec
+                        )
+                    } € / -${GestionEuros.formaterMontant(dep)} €",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -183,14 +186,18 @@ private fun ListeComptesScreen(
                                 }
                             }
                             Text(
-                                "${item.soldeActuel} €",
+                                "${GestionEuros.formaterMontant(item.soldeActuel)} €",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                         Spacer(Modifier.height(0.dp))
                         Text(
-                            "Type : ${item.compte.type().name} (Solde initial : ${item.compte.balanceInitial()} €)",
+                            "Type : ${item.compte.type().name} (Solde initial : ${
+                                GestionEuros.formaterMontant(
+                                    item.compte.balanceInitial()
+                                )
+                            } €)",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -205,12 +212,17 @@ private fun ListeComptesScreen(
                                 val deltaVal = delta.delta()
                                 val signe = if (deltaVal > BigDecimal.ZERO) "+" else ""
                                 val dateRefFmt =
-                                    delta.dateDerniereCorrection()?.format(DATE_AFFICHAGE_FORMATTER)
+                                    delta.dateDerniereCorrection()
+                                        ?.let { GestionDates.formaterDate(it) }
                                         ?: ""
                                 val suffixeDate =
                                     if (dateRefFmt.isNotBlank()) " ($dateRefFmt)" else ""
                                 Text(
-                                    "Delta annuel : $signe$deltaVal €$suffixeDate",
+                                    "Delta annuel : $signe${
+                                        GestionEuros.formaterMontant(
+                                            deltaVal
+                                        )
+                                    } €$suffixeDate",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = if (deltaVal >= BigDecimal.ZERO) Color(
                                         0xFF2E7D32
@@ -247,7 +259,11 @@ private fun ListeComptesScreen(
                             val recCompte = resumeCompte.recettes() ?: BigDecimal.ZERO
                             val depCompte = resumeCompte.depenses() ?: BigDecimal.ZERO
                             Text(
-                                "Recettes $anneeReference : +$recCompte €  ·  Dépenses : -$depCompte €",
+                                "Recettes $anneeReference : +${
+                                    GestionEuros.formaterMontant(
+                                        recCompte
+                                    )
+                                } €  ·  Dépenses : -${GestionEuros.formaterMontant(depCompte)} €",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -297,7 +313,7 @@ private fun DetailCompteScreen(
                     state.dernierePerequation?.let { p ->
                         Text(
                             "Péréqu. : ${p.montantReel()} € (${
-                                p.date().format(DATE_AFFICHAGE_FORMATTER)
+                                p.date().let { GestionDates.formaterDate(it) }
                             })", style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -325,7 +341,7 @@ private fun DetailCompteScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Mois précédent")
             }
             Text(
-                state.moisCourant.format(MOIS_FORMATTER)
+                state.moisCourant.let { GestionDates.formaterMoisAnnee(it) }
                     .replaceFirstChar { it.titlecase(Locale.FRENCH) },
                 style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium,
                 modifier = Modifier
@@ -371,7 +387,11 @@ private fun DetailCompteScreen(
                     .padding(vertical = 8.dp)
             ) {
                 Text(
-                    "Solde calculé en fin de mois : $soldeFinMois €",
+                    "Solde calculé en fin de mois : ${
+                        GestionEuros.formaterMontant(
+                            soldeFinMois
+                        )
+                    } €",
                     modifier = Modifier.padding(12.dp), fontWeight = FontWeight.SemiBold
                 )
             }
@@ -393,7 +413,7 @@ private fun DetailCompteScreen(
                 val meta = buildString {
                     append(
                         "${
-                            op.date().format(DATE_AFFICHAGE_FORMATTER)
+                            op.date().let { GestionDates.formaterDate(it) }
                         } • ${op.typeTransaction().name}"
                     )
                     if (!nomNature.isNullOrBlank()) {
@@ -404,10 +424,11 @@ private fun DetailCompteScreen(
                         append(" • $freqLabel")
                     }
                 }
-                Row(modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onOperationClick(op) }
-                    .padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween,
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onOperationClick(op) }
+                        .padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(op.label() ?: "", fontWeight = FontWeight.Medium)
@@ -424,12 +445,12 @@ private fun DetailCompteScreen(
                             null -> MaterialTheme.colorScheme.onSurface
                         }
                         Text(
-                            "${op.montant()} €",
+                            "${GestionEuros.formaterMontant(op.montant())} €",
                             fontWeight = FontWeight.SemiBold,
                             color = couleurMontant
                         )
                         Text(
-                            "Solde : ${ligne.soldeApres} €",
+                            "Solde : ${GestionEuros.formaterMontant(ligne.soldeApres)} €",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -495,3 +516,4 @@ internal fun SelecteurMoisAnneeDialog(
         }
     })
 }
+

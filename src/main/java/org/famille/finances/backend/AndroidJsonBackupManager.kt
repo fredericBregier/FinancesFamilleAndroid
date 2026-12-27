@@ -27,18 +27,18 @@ object AndroidJsonBackupManager {
     }
 
     fun listBackups(context: Context): List<File> = backupDir(context).listFiles { file ->
-            file.isFile && file.name.startsWith(PREFIX) && file.name.endsWith(
-                SUFFIX
-            )
-        }?.sortedByDescending { it.lastModified() } ?: emptyList()
+        file.isFile && file.name.startsWith(PREFIX) && file.name.endsWith(
+            SUFFIX
+        )
+    }?.sortedByDescending { it.lastModified() } ?: emptyList()
 
     private fun pruneOldBackups(dir: File, keepLast: Int) {
         if (keepLast <= 0) return
         val files = dir.listFiles { file ->
-                file.isFile && file.name.startsWith(PREFIX) && file.name.endsWith(
-                    SUFFIX
-                )
-            }?.sortedByDescending { it.lastModified() } ?: return
+            file.isFile && file.name.startsWith(PREFIX) && file.name.endsWith(
+                SUFFIX
+            )
+        }?.sortedByDescending { it.lastModified() } ?: return
         files.drop(keepLast).forEach { it.delete() }
     }
 

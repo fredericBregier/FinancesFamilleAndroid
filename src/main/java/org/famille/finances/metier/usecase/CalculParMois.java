@@ -1,6 +1,6 @@
 package org.famille.finances.metier.usecase;
 
-import static org.famille.finances.configuration.OutilsFinances.ID_EMPTY;
+import static org.famille.finances.configuration.ConfigurationFinancesService.ID_EMPTY;
 
 import org.famille.finances.configuration.ConfigurationFinancesService;
 import org.famille.finances.metier.dto.Compte;
@@ -13,7 +13,6 @@ import org.famille.finances.metier.outils.GestionEuros;
 import org.famille.finances.metier.proxy.MetierInterface;
 
 import java.math.BigDecimal;
-import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -246,37 +245,6 @@ public class CalculParMois {
         final LocalDate finMois = jourDuMois.withDayOfMonth(1).plusMonths(1);
         genererListeOperationsMois(compte, curseur, finMois, balanceCompte, operationsMois);
         return operationsMois;
-    }
-
-    public List<OperationAffichage> genererListeOperationsPourNature(final long idNature,
-                                                                     final LocalDate start,
-                                                                     final LocalDate end) {
-        if (idNature <= ConfigurationFinancesService.ID_INTERETS_OPERATION) {
-            // Dans Perequation
-            final List<Perequation> liste =
-                    metierInterface.listerPerequationsPourNature(idNature, start, end);
-            if (idNature == ConfigurationFinancesService.ID_INTERETS_OPERATION) {
-                return liste.stream().map(Perequation::transformeInteret).toList();
-            }
-            return liste.stream().map(Perequation::transformePerequation).toList();
-        }
-
-        return metierInterface.listerOperationsPourNature(idNature, start, end).stream()
-                .flatMap(op -> op.transformerPourIntervalle(start, end).stream()).toList();
-    }
-
-    public List<OperationAffichage> genererListeOperationsPourNature(final long idNature) {
-        if (idNature <= ConfigurationFinancesService.ID_INTERETS_OPERATION) {
-            // Dans Perequation
-            final List<Perequation> liste = metierInterface.listerPerequationsPourNature(idNature);
-            if (idNature == ConfigurationFinancesService.ID_INTERETS_OPERATION) {
-                return liste.stream().map(Perequation::transformeInteret).toList();
-            }
-            return liste.stream().map(Perequation::transformePerequation).toList();
-        }
-
-        return metierInterface.listerOperationsPourNature(idNature).stream()
-                .map(op -> op.transforme(LocalDate.now(Clock.systemDefaultZone()))).toList();
     }
 
 }

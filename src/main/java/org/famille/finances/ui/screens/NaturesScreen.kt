@@ -38,11 +38,12 @@ import org.famille.finances.metier.dto.Nature
 import org.famille.finances.metier.dto.OperationAffichage
 import org.famille.finances.metier.dto.TypeFrequence
 import org.famille.finances.metier.dto.TypeTransaction
+import org.famille.finances.metier.outils.GestionDates
+import org.famille.finances.metier.outils.GestionEuros
 import org.famille.finances.ui.DetailNatureUiState
 import org.famille.finances.ui.ModeAffichageNature
 import java.math.BigDecimal
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val IDS_NATURES_TECHNIQUES_MASQUEES = setOf(
@@ -58,8 +59,6 @@ private val IDS_NATURES_TECHNIQUES_PROTEGEES = setOf(
     ConfigurationFinancesService.ID_VIREMENT_OPERATION
 )
 
-private val MOIS_FORMATTER = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH)
-private val DATE_AFFICHAGE_FORMATTER = DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.FRANCE)
 
 fun filtrerNaturesLecture(natures: List<Nature>): List<Nature> {
     val vues = mutableSetOf<String>()
@@ -284,7 +283,7 @@ private fun DetailNatureScreen(
                 }
                 var afficherSelecteurMois by remember { mutableStateOf(false) }
                 Text(
-                    text = state.moisCourant.format(MOIS_FORMATTER)
+                    text = state.moisCourant.let { GestionDates.formaterMoisAnnee(it) }
                         .replaceFirstChar { it.titlecase(Locale.FRENCH) },
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier
@@ -332,7 +331,7 @@ private fun DetailNatureScreen(
                     else -> MaterialTheme.colorScheme.onSurface
                 }
                 Text(
-                    text = "$signeTotal${totalSigne.toPlainString()} €",
+                    text = "$signeTotal${GestionEuros.formaterMontant(totalSigne)} €",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = couleurTotal
@@ -401,7 +400,7 @@ private fun LigneOperationNatureLecture(
     }
     val dateRef =
         (if (afficherFrequence) (operation.debut() ?: operation.date()) else operation.date())
-            .format(DATE_AFFICHAGE_FORMATTER)
+            .let { GestionDates.formaterDate(it) }
     val freqSuffix = if (afficherFrequence && operation.typeFrequence() != TypeFrequence.UNIQUE) {
         " • ${operation.typeFrequence().name} (${operation.frequence()})"
     } else {
@@ -437,7 +436,7 @@ private fun LigneOperationNatureLecture(
             null -> MaterialTheme.colorScheme.onSurface
         }
         Text(
-            text = "$signe${operation.montant()?.toPlainString() ?: "0"} €",
+            text = "$signe${GestionEuros.formaterMontant(operation.montant())} €",
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             color = couleurMontant

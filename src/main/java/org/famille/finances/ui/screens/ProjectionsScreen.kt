@@ -1,6 +1,15 @@
 package org.famille.finances.ui.screens
 
+import android.content.ContentValues
+import android.content.Context
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.DashPathEffect
+import android.graphics.Paint
+import android.net.Uri
+import android.os.Environment
+import android.provider.MediaStore
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,11 +21,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -28,6 +39,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -49,20 +62,23 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.toColorInt
 import org.famille.finances.metier.dto.Compte
 import org.famille.finances.metier.dto.LigneProjectionMensuelle
+import org.famille.finances.metier.outils.GestionDates
+import org.famille.finances.metier.outils.GestionEuros
 import org.famille.finances.ui.ModePeriode
 import org.famille.finances.ui.ProjectionsUiState
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.format.DateTimeFormatter
+import java.time.LocalDate
 import java.util.Locale
 
-private val MOIS_COURT_FORMATTER = DateTimeFormatter.ofPattern("MM/yy", Locale.FRENCH)
 
 private val PALETTE_COMPTES = listOf(
     Color(0xFF00897B),
@@ -75,10 +91,6 @@ private val PALETTE_COMPTES = listOf(
 
 private val ZERO_LINE_COLOR = Color(0xFFD32F2F)
 
-private fun formaterEuros(valeur: BigDecimal?): String {
-    val arrondi = (valeur ?: BigDecimal.ZERO).setScale(2, RoundingMode.HALF_UP)
-    return "${arrondi.toPlainString()} €"
-}
 
 @Composable
 fun ProjectionsScreen(
@@ -121,9 +133,8 @@ fun ProjectionsScreen(
         }
     }
 
-    val configuration = LocalConfiguration.current
-    val estPaysage = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     var graphePleinEcranPaysage by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     if (state.afficherGraphe && graphePleinEcranPaysage && !state.chargement && state.lignes.isNotEmpty()) {
         Column(
@@ -141,8 +152,20 @@ fun ProjectionsScreen(
                     "Graphe projections", style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
-                OutlinedButton(onClick = { graphePleinEcranPaysage = false }) {
-                    Text("Afficher filtres", style = MaterialTheme.typography.labelMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(onClick = {
+                        val uri = exporterGraphePng(context, state.lignes, comptesPourAffichage)
+                        Toast.makeText(
+                            context,
+                            if (uri != null) "Graphe exporté dans Images/Finances" else "Export impossible",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }) {
+                        Text("Export PNG", style = MaterialTheme.typography.labelMedium)
+                    }
+                    OutlinedButton(onClick = { graphePleinEcranPaysage = false }) {
+                        Text("Afficher filtres", style = MaterialTheme.typography.labelMedium)
+                    }
                 }
             }
             GrapheProjectionsSection(
@@ -169,8 +192,23 @@ fun ProjectionsScreen(
                 fontWeight = FontWeight.SemiBold
             )
             if (state.afficherGraphe) {
-                TextButton(onClick = { graphePleinEcranPaysage = true }) {
-                    Text("Plein écran")
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        enabled = !state.chargement && state.lignes.isNotEmpty(),
+                        onClick = {
+                            val uri = exporterGraphePng(context, state.lignes, comptesPourAffichage)
+                            Toast.makeText(
+                                context,
+                                if (uri != null) "Graphe exporté dans Images/Finances" else "Export impossible",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    ) {
+                        Text("Export PNG")
+                    }
+                    TextButton(onClick = { graphePleinEcranPaysage = true }) {
+                        Text("Plein écran")
+                    }
                 }
             }
         }
@@ -210,28 +248,35 @@ fun ProjectionsScreen(
             }
 
             ModePeriode.PLURIANNUEL -> {
+                var horizonMenuOuvert by remember { mutableStateOf(false) }
+                val optionsAnnees = remember { (1..50).toList() }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text("Horizon :", style = MaterialTheme.typography.bodyMedium)
-                    OutlinedButton(
-                        onClick = {
-                            onChangeNbAnnees?.invoke(
-                                (state.nbAnnees - 1).coerceAtLeast(1)
-                            )
-                        },
-                        enabled = onChangeNbAnnees != null
-                    ) { Text("-") }
-                    Text("${state.nbAnnees} ans", fontWeight = FontWeight.SemiBold)
-                    OutlinedButton(
-                        onClick = {
-                            onChangeNbAnnees?.invoke(
-                                (state.nbAnnees + 1).coerceAtMost(15)
-                            )
-                        },
-                        enabled = onChangeNbAnnees != null
-                    ) { Text("+") }
+                    Box {
+                        OutlinedButton(
+                            onClick = { horizonMenuOuvert = true },
+                            enabled = onChangeNbAnnees != null
+                        ) {
+                            Text("${state.nbAnnees} ans", fontWeight = FontWeight.SemiBold)
+                        }
+                        DropdownMenu(
+                            expanded = horizonMenuOuvert,
+                            onDismissRequest = { horizonMenuOuvert = false }
+                        ) {
+                            optionsAnnees.forEach { nb ->
+                                DropdownMenuItem(
+                                    text = { Text("$nb ans") },
+                                    onClick = {
+                                        onChangeNbAnnees?.invoke(nb)
+                                        horizonMenuOuvert = false
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -373,29 +418,32 @@ private fun TableauProjectionsSection(
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
-                .horizontalScroll(scrollHoriz)
+                .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(vertical = 8.dp, horizontal = 4.dp)
+                .padding(vertical = 8.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "Mois",
                 modifier = Modifier.width(84.dp),
                 fontWeight = FontWeight.Bold
             )
-            comptes.forEach { compte ->
+            Row(modifier = Modifier.horizontalScroll(scrollHoriz)) {
+                comptes.forEach { compte ->
+                    Text(
+                        text = compte.nom(),
+                        modifier = Modifier.width(largeurColonne),
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.End
+                    )
+                }
                 Text(
-                    text = compte.nom(),
+                    text = "Total",
                     modifier = Modifier.width(largeurColonne),
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.End
                 )
             }
-            Text(
-                text = "Total",
-                modifier = Modifier.width(largeurColonne),
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.End
-            )
         }
         HorizontalDivider()
 
@@ -403,28 +451,32 @@ private fun TableauProjectionsSection(
             items(lignes, key = { it.mois().toString() }) { ligne ->
                 Row(
                     modifier = Modifier
-                        .horizontalScroll(scrollHoriz)
+                        .fillMaxWidth()
                         .padding(vertical = 8.dp, horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = ligne.mois().format(MOIS_COURT_FORMATTER),
+                        text = ligne.mois().let { GestionDates.formaterMoisCourt(it) },
                         modifier = Modifier.width(84.dp),
                         fontWeight = FontWeight.Medium
                     )
-                    comptes.forEach { compte ->
+                    Row(modifier = Modifier.horizontalScroll(scrollHoriz)) {
+                        comptes.forEach { compte ->
+                            Text(
+                                text = GestionEuros.formaterEuros(
+                                    ligne.soldePourCompte(compte.id())
+                                ),
+                                modifier = Modifier.width(largeurColonne),
+                                textAlign = TextAlign.End
+                            )
+                        }
                         Text(
-                            text = formaterEuros(ligne.soldePourCompte(compte.id())),
+                            text = GestionEuros.formaterEuros(ligne.soldeGlobal()),
                             modifier = Modifier.width(largeurColonne),
-                            textAlign = TextAlign.End
+                            textAlign = TextAlign.End,
+                            fontWeight = FontWeight.Bold
                         )
                     }
-                    Text(
-                        text = formaterEuros(ligne.soldeGlobal()),
-                        modifier = Modifier.width(largeurColonne),
-                        textAlign = TextAlign.End,
-                        fontWeight = FontWeight.Bold
-                    )
                 }
                 HorizontalDivider()
             }
@@ -495,11 +547,13 @@ private fun GrapheProjectionsSection(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Mois ${ligneActive.mois().format(MOIS_COURT_FORMATTER)}",
+                        text = "Mois ${
+                            ligneActive.mois().let { GestionDates.formaterMoisCourt(it) }
+                        }",
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "Total : ${formaterEuros(ligneActive.soldeGlobal())}",
+                        text = "Total : ${GestionEuros.formaterEuros(ligneActive.soldeGlobal())}",
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -512,11 +566,11 @@ private fun GrapheProjectionsSection(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                "Max : ${formaterEuros(BigDecimal.valueOf(maxVal.toDouble()))}",
+                "Max : ${GestionEuros.formaterEuros(BigDecimal.valueOf(maxVal.toDouble()))}",
                 style = MaterialTheme.typography.labelSmall
             )
             Text(
-                "Min : ${formaterEuros(BigDecimal.valueOf(minVal.toDouble()))}",
+                "Min : ${GestionEuros.formaterEuros(BigDecimal.valueOf(minVal.toDouble()))}",
                 style = MaterialTheme.typography.labelSmall
             )
         }
@@ -525,7 +579,8 @@ private fun GrapheProjectionsSection(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(250.dp)
+                .weight(1f)
+                .heightIn(min = 260.dp)
                 .border(1.dp, gridColor)
         ) {
             val hauteurPx = with(density) { (maxHeight - 16.dp).toPx() }
@@ -637,11 +692,11 @@ private fun GrapheProjectionsSection(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                lignes.first().mois().format(MOIS_COURT_FORMATTER),
+                lignes.first().mois().let { GestionDates.formaterMoisCourt(it) },
                 style = MaterialTheme.typography.labelSmall
             )
             Text(
-                lignes.last().mois().format(MOIS_COURT_FORMATTER),
+                lignes.last().mois().let { GestionDates.formaterMoisCourt(it) },
                 style = MaterialTheme.typography.labelSmall
             )
         }
@@ -680,55 +735,245 @@ fun RepartitionScreen(
     val triees = remember(totauxParNature) {
         totauxParNature.entries.sortedByDescending { it.value.abs() }
     }
+    val estPaysage = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val anneeCourante = remember { LocalDate.now().year }
+    val anneeMin = anneeCourante - 5
+    val anneeMax = anneeCourante + 100
+    val listeAnnees = remember(anneesDisponibles, anneeCourante) {
+        (anneeMin..anneeMax).toList()
+    }
+    var menuAnneeOuvert by remember { mutableStateOf(false) }
+    val contextRep = LocalContext.current
+    val compactPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                "Répartition dépenses",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
+        if (estPaysage) {
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                Text(
+                    "Répart.",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false
+                )
                 FilterChip(
                     selected = exclureVirements,
                     onClick = onToggleExclureVirements,
-                    label = { Text("Sans vir.", style = MaterialTheme.typography.labelSmall) }
+                    label = {
+                        Text(
+                            "Sans vir.",
+                            maxLines = 1,
+                            softWrap = false,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
                 )
                 FilterChip(
                     selected = !modeCamembert,
                     onClick = { modeCamembert = false },
-                    label = { Text("Barres", style = MaterialTheme.typography.labelSmall) }
+                    label = {
+                        Text(
+                            "Barres",
+                            maxLines = 1,
+                            softWrap = false,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
                 )
                 FilterChip(
                     selected = modeCamembert,
                     onClick = { modeCamembert = true },
-                    label = { Text("Camembert", style = MaterialTheme.typography.labelSmall) }
+                    label = {
+                        Text(
+                            "Camemb.",
+                            maxLines = 1,
+                            softWrap = false,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                )
+                OutlinedButton(
+                    onClick = { if (annee > anneeMin) onSelectAnnee(annee - 1) },
+                    enabled = annee > anneeMin,
+                    contentPadding = compactPadding
+                ) {
+                    Text(
+                        "-", maxLines = 1, softWrap = false,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+                Box {
+                    OutlinedButton(
+                        onClick = { menuAnneeOuvert = true },
+                        contentPadding = compactPadding
+                    ) {
+                        Text(
+                            "$annee", maxLines = 1, softWrap = false,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuAnneeOuvert,
+                        onDismissRequest = { menuAnneeOuvert = false }
+                    ) {
+                        listeAnnees.forEach { y ->
+                            DropdownMenuItem(
+                                text = { Text(y.toString()) },
+                                onClick = {
+                                    onSelectAnnee(y)
+                                    menuAnneeOuvert = false
+                                }
+                            )
+                        }
+                    }
+                }
+                OutlinedButton(
+                    onClick = { if (annee < anneeMax) onSelectAnnee(annee + 1) },
+                    enabled = annee < anneeMax,
+                    contentPadding = compactPadding
+                ) {
+                    Text(
+                        "+", maxLines = 1, softWrap = false,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+                OutlinedButton(
+                    onClick = {
+                        val uri = exporterRepartitionPng(
+                            contextRep, annee, exclureVirements, modeCamembert, totauxParNature
+                        )
+                        Toast.makeText(
+                            contextRep,
+                            if (uri != null) "Répartition exportée dans Images/Finances" else "Export impossible",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    contentPadding = compactPadding
+                ) {
+                    Text(
+                        "PNG", maxLines = 1, softWrap = false,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Répart.",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                FilterChip(
+                    selected = exclureVirements,
+                    onClick = onToggleExclureVirements,
+                    label = {
+                        Text(
+                            "Sans vir.", maxLines = 1, softWrap = false,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                )
+                FilterChip(
+                    selected = !modeCamembert,
+                    onClick = { modeCamembert = false },
+                    label = {
+                        Text(
+                            "Barres", maxLines = 1, softWrap = false,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                )
+                FilterChip(
+                    selected = modeCamembert,
+                    onClick = { modeCamembert = true },
+                    label = {
+                        Text(
+                            "Camemb.", maxLines = 1, softWrap = false,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
                 )
             }
-        }
-
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            anneesDisponibles.forEach { y ->
-                FilterChip(
-                    selected = y == annee,
-                    onClick = { onSelectAnnee(y) },
-                    label = { Text(y.toString(), style = MaterialTheme.typography.labelMedium) }
-                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { if (annee > anneeMin) onSelectAnnee(annee - 1) },
+                    enabled = annee > anneeMin,
+                    contentPadding = compactPadding
+                ) {
+                    Text("-", maxLines = 1, softWrap = false)
+                }
+                Box {
+                    OutlinedButton(
+                        onClick = { menuAnneeOuvert = true },
+                        contentPadding = compactPadding
+                    ) {
+                        Text("$annee", maxLines = 1, softWrap = false)
+                    }
+                    DropdownMenu(
+                        expanded = menuAnneeOuvert,
+                        onDismissRequest = { menuAnneeOuvert = false }
+                    ) {
+                        listeAnnees.forEach { y ->
+                            DropdownMenuItem(
+                                text = { Text(y.toString()) },
+                                onClick = {
+                                    onSelectAnnee(y)
+                                    menuAnneeOuvert = false
+                                }
+                            )
+                        }
+                    }
+                }
+                OutlinedButton(
+                    onClick = { if (annee < anneeMax) onSelectAnnee(annee + 1) },
+                    enabled = annee < anneeMax,
+                    contentPadding = compactPadding
+                ) {
+                    Text("+", maxLines = 1, softWrap = false)
+                }
+                OutlinedButton(
+                    onClick = {
+                        val uri = exporterRepartitionPng(
+                            contextRep, annee, exclureVirements, modeCamembert, totauxParNature
+                        )
+                        Toast.makeText(
+                            contextRep,
+                            if (uri != null) "Répartition exportée dans Images/Finances" else "Export impossible",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    contentPadding = compactPadding
+                ) {
+                    Text(
+                        "PNG", maxLines = 1, softWrap = false,
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
             }
         }
 
@@ -784,7 +1029,11 @@ fun RepartitionScreen(
                                 Text(entry.key, style = MaterialTheme.typography.bodyMedium)
                             }
                             Text(
-                                "${entry.value} € (${String.format(Locale.FRENCH, "%.1f", pct)} %)",
+                                "${GestionEuros.formaterMontant(entry.value)} € (${
+                                    String.format(
+                                        Locale.FRENCH, "%.1f", pct
+                                    )
+                                } %)",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -811,7 +1060,10 @@ fun RepartitionScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(libelle)
-                            Text("$montant €", fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "${GestionEuros.formaterMontant(montant)} €",
+                                fontWeight = FontWeight.SemiBold
+                            )
                         }
                         Canvas(
                             modifier = Modifier
@@ -837,4 +1089,275 @@ fun RepartitionScreen(
             }
         }
     }
+}
+
+fun exporterGraphePng(
+    context: Context,
+    lignes: List<LigneProjectionMensuelle>,
+    comptes: List<Compte>,
+    titre: String = "Projections mensuelles"
+): Uri? {
+    if (lignes.isEmpty()) return null
+    val width = 1600
+    val height = 960
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bitmap)
+    canvas.drawColor(android.graphics.Color.WHITE)
+
+    val pad = 48f
+    val titleY = pad + 36f
+    val legendLineHeight = 40f
+    val legendStartY = titleY + 52f
+    val chartLeft = pad + 110f
+    val chartRight = width - pad
+
+    // Titre
+    val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = "#111827".toColorInt()
+        textSize = 36f
+        isFakeBoldText = true
+    }
+    canvas.drawText(titre, pad, titleY, titlePaint)
+
+    // Légende (Total + comptes, retour à la ligne automatique si besoin)
+    val palette = listOf(
+        0xFF00897B, 0xFFD81B60, 0xFFFB8C00, 0xFF5E35B1, 0xFF039BE5, 0xFF43A047
+    )
+    val legendPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = "#1F2937".toColorInt()
+        textSize = 24f
+    }
+    var lx = pad
+    var ly = legendStartY
+    var legendRows = 1
+    fun drawLegendItem(colorInt: Int, label: String) {
+        val itemWidth = 30f + legendPaint.measureText(label) + 48f
+        if (lx > pad && lx + itemWidth > width - pad) {
+            lx = pad
+            ly += legendLineHeight
+            legendRows++
+        }
+        val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colorInt }
+        canvas.drawRect(lx, ly - 18f, lx + 22f, ly + 4f, boxPaint)
+        canvas.drawText(label, lx + 30f, ly + 2f, legendPaint)
+        lx += itemWidth
+    }
+    drawLegendItem("#1E40AF".toColorInt(), "Total")
+    comptes.forEachIndexed { i, c ->
+        drawLegendItem(palette[i % palette.size].toInt(), c.nom())
+    }
+
+    val chartTop = legendStartY + (legendRows * legendLineHeight) + 24f
+    val chartBottom = height - pad - 48f
+
+    // Bornes Y
+    val totals = lignes.map { it.soldeGlobal().toFloat() }
+    val allVals = buildList {
+        addAll(totals)
+        lignes.forEach { l -> comptes.forEach { c -> add(l.soldePourCompte(c.id()).toFloat()) } }
+    }
+    val minVal = (allVals.minOrNull() ?: 0f).coerceAtMost(0f)
+    val maxVal = (allVals.maxOrNull() ?: 1f).let { if (it == minVal) minVal + 1f else it }
+    val span = (maxVal - minVal).coerceAtLeast(1f)
+
+    fun mapY(v: Float): Float = chartBottom - ((v - minVal) / span) * (chartBottom - chartTop)
+    val stepX = if (lignes.size > 1) (chartRight - chartLeft) / (lignes.size - 1) else 0f
+
+    // Cadre + ligne 0 €
+    val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = "#CBD5E1".toColorInt()
+        style = Paint.Style.STROKE
+        strokeWidth = 2f
+    }
+    canvas.drawRect(chartLeft, chartTop, chartRight, chartBottom, gridPaint)
+
+    if (minVal <= 0f && maxVal >= 0f) {
+        val zeroPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = "#DC2626".toColorInt()
+            strokeWidth = 3f
+            pathEffect = DashPathEffect(floatArrayOf(16f, 10f), 0f)
+        }
+        val y0 = mapY(0f)
+        canvas.drawLine(chartLeft, y0, chartRight, y0, zeroPaint)
+    }
+
+    // Courbes comptes
+    comptes.forEachIndexed { i, c ->
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = palette[i % palette.size].toInt()
+            style = Paint.Style.STROKE
+            strokeWidth = 4f
+        }
+        val path = android.graphics.Path()
+        lignes.forEachIndexed { idx, l ->
+            val x = chartLeft + idx * stepX
+            val y = mapY(l.soldePourCompte(c.id()).toFloat())
+            if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        canvas.drawPath(path, p)
+    }
+
+    // Courbe Total
+    val totalPath = android.graphics.Path()
+    totals.forEachIndexed { idx, v ->
+        val x = chartLeft + idx * stepX
+        val y = mapY(v)
+        if (idx == 0) totalPath.moveTo(x, y) else totalPath.lineTo(x, y)
+    }
+    canvas.drawPath(totalPath, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = "#1E40AF".toColorInt()
+        style = Paint.Style.STROKE
+        strokeWidth = 7f
+    })
+
+    // Sauvegarde PNG dans MediaStore/Pictures/Finances
+    val values = ContentValues().apply {
+        put(MediaStore.Images.Media.DISPLAY_NAME, "projections_${System.currentTimeMillis()}.png")
+        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+        put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Finances")
+    }
+    val resolver = context.contentResolver
+    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
+    resolver.openOutputStream(uri)?.use { out ->
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+    }
+    return uri
+}
+
+fun exporterRepartitionPng(
+    context: Context,
+    annee: Int,
+    exclureVirements: Boolean,
+    modeCamembert: Boolean,
+    totauxParNature: Map<String, BigDecimal>
+): Uri? {
+    if (totauxParNature.isEmpty()) return null
+    val width = 1600
+    val height = 960
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bitmap)
+    canvas.drawColor(android.graphics.Color.WHITE)
+
+    val pad = 48f
+    val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = "#111827".toColorInt()
+        textSize = 34f
+        isFakeBoldText = true
+    }
+    val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = "#4B5563".toColorInt()
+        textSize = 24f
+    }
+    val sousTitre = if (exclureVirements) "Sans virements" else "Tous mouvements"
+    val modeLabel = if (modeCamembert) "Camembert" else "Barres"
+    canvas.drawText("Répartition $annee — $modeLabel ($sousTitre)", pad, pad + 32f, titlePaint)
+
+    val triees = totauxParNature.entries.sortedByDescending { it.value.abs() }
+    val total = triees.fold(BigDecimal.ZERO) { acc, e -> acc.add(e.value.abs()) }
+    canvas.drawText(
+        "Total : ${GestionEuros.formaterEuros(total)}",
+        pad,
+        pad + 68f,
+        subPaint
+    )
+
+    val palette = listOf(
+        "#1E40AF".toColorInt(),
+        "#00897B".toColorInt(),
+        "#D81B60".toColorInt(),
+        "#FB8C00".toColorInt(),
+        "#5E35B1".toColorInt(),
+        "#039BE5".toColorInt(),
+        "#43A047".toColorInt(),
+        "#6D4C41".toColorInt()
+    )
+
+    val top = pad + 104f
+    val bottom = height - pad - 24f
+    val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = "#1F2937".toColorInt()
+        textSize = 24f
+    }
+    val valPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = "#111827".toColorInt()
+        textSize = 24f
+        isFakeBoldText = true
+        textAlign = Paint.Align.RIGHT
+    }
+
+    if (modeCamembert && total.compareTo(BigDecimal.ZERO) > 0) {
+        val radius = ((bottom - top) * 0.42f).coerceAtMost(320f)
+        val cx = pad + radius + 36f
+        val cy = (top + bottom) / 2f
+        val rect = android.graphics.RectF(cx - radius, cy - radius, cx + radius, cy + radius)
+        var startAngle = -90f
+        triees.forEachIndexed { i, entry ->
+            val sweep = entry.value.abs()
+                .multiply(BigDecimal(360))
+                .divide(total, 4, RoundingMode.HALF_UP)
+                .toFloat()
+            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette[i % palette.size]
+                style = Paint.Style.FILL
+            }
+            canvas.drawArc(rect, startAngle, sweep, true, p)
+            startAngle += sweep
+        }
+
+        var ly = top + 20f
+        val lx = cx + radius + 72f
+        triees.take(18).forEachIndexed { i, entry ->
+            if (ly > bottom - 20f) return@forEachIndexed
+            val swatch = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette[i % palette.size] }
+            canvas.drawRect(lx, ly - 18f, lx + 24f, ly + 4f, swatch)
+            val pct = total.takeIf { it.compareTo(BigDecimal.ZERO) > 0 }?.let {
+                entry.value.abs().multiply(BigDecimal(100)).divide(it, 1, RoundingMode.HALF_UP)
+            } ?: BigDecimal.ZERO
+            canvas.drawText("${entry.key} (${pct}%)", lx + 36f, ly + 2f, labelPaint)
+            canvas.drawText(GestionEuros.formaterEuros(entry.value), width - pad, ly + 2f, valPaint)
+            ly += 42f
+        }
+    } else {
+        val maxVal =
+            triees.firstOrNull()?.value?.abs()?.coerceAtLeast(BigDecimal.ONE) ?: BigDecimal.ONE
+        val barAreaLeft = pad + 340f
+        val barAreaRight = width - pad - 220f
+        val barAreaWidth = (barAreaRight - barAreaLeft).coerceAtLeast(100f)
+        val rowCount = triees.size.coerceAtLeast(1)
+        val rowH = ((bottom - top) / rowCount).coerceAtMost(56f)
+
+        triees.forEachIndexed { i, entry ->
+            val yCenter = top + i * rowH + rowH / 2f
+            if (yCenter > bottom) return@forEachIndexed
+            val lib = if (entry.key.length > 26) entry.key.take(25) + "…" else entry.key
+            canvas.drawText(lib, pad, yCenter + 8f, labelPaint)
+
+            val ratio = entry.value.abs().divide(maxVal, 4, RoundingMode.HALF_UP).toFloat()
+            val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette[i % palette.size] }
+            val barTop = yCenter - (rowH * 0.32f)
+            val barBottom = yCenter + (rowH * 0.32f)
+            canvas.drawRect(
+                barAreaLeft, barTop, barAreaLeft + barAreaWidth * ratio, barBottom, barPaint
+            )
+
+            canvas.drawText(
+                GestionEuros.formaterEuros(entry.value), width - pad, yCenter + 8f, valPaint
+            )
+        }
+    }
+
+    val values = ContentValues().apply {
+        put(
+            MediaStore.Images.Media.DISPLAY_NAME,
+            "repartition_${annee}_${System.currentTimeMillis()}.png"
+        )
+        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+        put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Finances")
+    }
+    val resolver = context.contentResolver
+    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
+    resolver.openOutputStream(uri)?.use { out ->
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+    }
+    return uri
 }

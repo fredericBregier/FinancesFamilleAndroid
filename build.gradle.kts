@@ -15,8 +15,8 @@ android {
         applicationId = "org.famille.finances.android"
         minSdk = 31
         targetSdk = 36
-        versionCode = 4       // entier à incrémenter à chaque mise à jour
-        versionName = "1.0.3"   // version lisible affichée à l'utilisateur
+        versionCode = 5       // entier à incrémenter à chaque mise à jour
+        versionName = "1.0.4"   // version lisible affichée à l'utilisateur
     }
 
     compileOptions {
@@ -34,8 +34,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             )
         }
     }

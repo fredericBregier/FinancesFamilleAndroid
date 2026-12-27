@@ -28,12 +28,11 @@ import androidx.compose.ui.unit.dp
 import org.famille.finances.metier.dto.Compte
 import org.famille.finances.metier.dto.Nature
 import org.famille.finances.metier.dto.TypeCompte
+import org.famille.finances.metier.outils.GestionDates
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import java.util.TreeMap
 
 @Composable
@@ -171,7 +170,7 @@ fun CompteFormDialog(
                     Text(
                         "Date début : ${
                             dateDebut.format(
-                                DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.FRANCE)
+                                GestionDates.FORMAT_DATE_TIRET
                             )
                         }"
                     )

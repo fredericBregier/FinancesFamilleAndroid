@@ -104,15 +104,4 @@ public class ServiceProjection {
         return lignes;
     }
 
-    public List<PointProjectionMensuel> trierPoints(final List<PointProjectionMensuel> points) {
-        final List<PointProjectionMensuel> tries = new ArrayList<>(points);
-        tries.sort((a, b) -> {
-            final int cmpMois = a.mois().compareTo(b.mois());
-            if (cmpMois != 0) {
-                return cmpMois;
-            }
-            return a.nomCompte().compareToIgnoreCase(b.nomCompte());
-        });
-        return tries;
-    }
 }
