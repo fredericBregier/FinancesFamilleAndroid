@@ -222,6 +222,39 @@ public final class PerequationRepository {
         return lireListe(sql, new String[]{type.name(), String.valueOf(type.ordinal())});
     }
 
+
+    public List<Perequation> listerInteretsPlage(final long idCompte,
+                                                 final LocalDate dateDebut,
+                                                 final LocalDate dateFinInclusive) {
+        final String sql = "SELECT " + COLONNES + " FROM " + TABLE +
+                " WHERE idcompte = ? AND type IN (?, ?) AND date >= ? AND date <= ? ORDER BY date" +
+                " ASC";
+        final String[] args = new String[]{
+                String.valueOf(idCompte),
+                TypeTransaction.INTERET.name(),
+                String.valueOf(TypeTransaction.INTERET.ordinal()),
+                dateDebut.toString(),
+                dateFinInclusive.toString()
+        };
+        return lireListe(sql, args);
+    }
+
+    public List<Perequation> listerPerequationsPlage(final long idCompte,
+                                                     final LocalDate dateDebut,
+                                                     final LocalDate dateFinInclusive) {
+        final String sql = "SELECT " + COLONNES + " FROM " + TABLE +
+                " WHERE idcompte = ? AND type IN (?, ?) AND date >= ? AND date <= ? ORDER BY date" +
+                " ASC";
+        final String[] args = new String[]{
+                String.valueOf(idCompte),
+                TypeTransaction.PEREQUATION.name(),
+                String.valueOf(TypeTransaction.PEREQUATION.ordinal()),
+                dateDebut.toString(),
+                dateFinInclusive.toString()
+        };
+        return lireListe(sql, args);
+    }
+
     public List<Perequation> listerPerequationsPourCompte(final long idCompte,
                                                           final LocalDate debutIntervalle,
                                                           final LocalDate finIntervalle,

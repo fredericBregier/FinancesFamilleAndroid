@@ -52,7 +52,8 @@ public final class FinancesContainer {
         this.calculDeltaAjustement =
                 new CalculDeltaAjustement(interet, statistiquesDepensesNatureService,
                         metierInterface);
-        this.serviceProjection = new ServiceProjection(calculParMois, metierInterface, calculDeltaAjustement);
+        this.serviceProjection =
+                new ServiceProjection(calculParMois, metierInterface, calculDeltaAjustement);
         this.virementService =
                 new VirementService(calculDeltaAjustement, metierInterface, transactionRunner);
     }

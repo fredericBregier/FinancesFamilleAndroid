@@ -2,8 +2,10 @@ package org.famille.finances.metier.usecase;
 
 import org.famille.finances.metier.dto.Compte;
 import org.famille.finances.metier.dto.LigneProjectionMensuelle;
+import org.famille.finances.metier.dto.OperationAffichage;
 import org.famille.finances.metier.dto.Perequation;
 import org.famille.finances.metier.dto.PointProjectionMensuel;
+import org.famille.finances.metier.dto.TypeTransaction;
 import org.famille.finances.metier.outils.GestionEuros;
 import org.famille.finances.metier.proxy.MetierInterface;
 
@@ -12,17 +14,15 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NavigableMap;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.HashSet;
-import java.util.NavigableMap;
 import java.util.Set;
 import java.util.TreeMap;
-import org.famille.finances.metier.dto.OperationAffichage;
-import org.famille.finances.metier.dto.TypeTransaction;
 
 public class ServiceProjection {
 
@@ -66,10 +66,12 @@ public class ServiceProjection {
         final List<PointProjectionMensuel> resultats = new ArrayList<>();
 
         for (final Compte compte : comptes) {
-            final Optional<NavigableMap<YearMonth, CalculDeltaAjustement.EntreeCacheProjectionMois>> cached =
-                    calculDeltaAjustement.recupererCacheProjectionPlage(compte.id(), moisDebut, moisFin);
+            final Optional<NavigableMap<YearMonth, CalculDeltaAjustement.EntreeCacheProjectionMois>>
+                    cached =
+                    calculDeltaAjustement.recupererCacheProjectionPlage(compte.id(), moisDebut,
+                            moisFin);
             if (cached.isPresent()) {
-                for (final var entry : cached.get().entrySet()) {
+                for (final Map.Entry<YearMonth, CalculDeltaAjustement.EntreeCacheProjectionMois> entry : cached.get().entrySet()) {
                     resultats.add(new PointProjectionMensuel(
                             compte.id(), compte.nom(), entry.getKey(),
                             entry.getValue().soldeDebutMois()));
@@ -93,6 +95,9 @@ public class ServiceProjection {
                         p.montantReel()));
             }
 
+            final CalculParMois.DonneesPlagePrechargees precharge =
+                    calculParMois.prechargerPlage(
+                            compte.id(), borneDebut, moisFin.plusMonths(1).atDay(1).minusDays(1));
             final Map<YearMonth, CalculDeltaAjustement.EntreeCacheProjectionMois> aCacher =
                     new LinkedHashMap<>();
             YearMonth courant = moisDebut;
@@ -100,8 +105,9 @@ public class ServiceProjection {
                 final Perequation pereqAvant = pereqParMois.get(courant);
                 if (pereqAvant != null) {
                     final List<OperationAffichage> ops = calculParMois.genererListeOperationsMois(
-                            compte.id(), courant.atDay(1), pereqAvant);
-                    final boolean neg = aSoldeIntermediaireNegatif(ops, pereqAvant.montantReel());
+                            precharge, courant.atDay(1), pereqAvant);
+                    final boolean neg = aSoldeIntermediaireNegatif(compte.id(), courant, ops,
+                            pereqAvant.montantReel());
                     aCacher.put(courant,
                             new CalculDeltaAjustement.EntreeCacheProjectionMois(
                                     pereqAvant.montantReel(), neg));
@@ -160,10 +166,12 @@ public class ServiceProjection {
         final Map<YearMonth, Set<Long>> passagesParMois = new TreeMap<>();
 
         for (final Compte compte : comptes) {
-            final Optional<NavigableMap<YearMonth, CalculDeltaAjustement.EntreeCacheProjectionMois>> cached =
-                    calculDeltaAjustement.recupererCacheProjectionPlage(compte.id(), moisDebut, moisFin);
+            final Optional<NavigableMap<YearMonth, CalculDeltaAjustement.EntreeCacheProjectionMois>>
+                    cached =
+                    calculDeltaAjustement.recupererCacheProjectionPlage(compte.id(), moisDebut,
+                            moisFin);
             if (cached.isPresent()) {
-                for (final var entry : cached.get().entrySet()) {
+                for (final Map.Entry<YearMonth, CalculDeltaAjustement.EntreeCacheProjectionMois> entry : cached.get().entrySet()) {
                     if (entry.getValue().passageNegatif()) {
                         passagesParMois.computeIfAbsent(entry.getKey(), k -> new HashSet<>())
                                 .add(compte.id());
@@ -188,7 +196,8 @@ public class ServiceProjection {
                 if (pereqAvant != null) {
                     final List<OperationAffichage> ops = calculParMois.genererListeOperationsMois(
                             compte.id(), courant.atDay(1), pereqAvant);
-                    final boolean neg = aSoldeIntermediaireNegatif(ops, pereqAvant.montantReel());
+                    final boolean neg = aSoldeIntermediaireNegatif(compte.id(), courant, ops,
+                            pereqAvant.montantReel());
                     aCacher.put(courant,
                             new CalculDeltaAjustement.EntreeCacheProjectionMois(
                                     pereqAvant.montantReel(), neg));
@@ -204,20 +213,27 @@ public class ServiceProjection {
         return passagesParMois;
     }
 
-    private boolean aSoldeIntermediaireNegatif(final List<OperationAffichage> ops,
-                                                 final BigDecimal soldeInitial) {
+    private boolean aSoldeIntermediaireNegatif(final long compteId,
+                                               final YearMonth mois,
+                                               final List<OperationAffichage> ops,
+                                               final BigDecimal soldeInitial) {
+        final LocalDate debutMois = mois.atDay(1);
         BigDecimal running = soldeInitial != null ? soldeInitial : BigDecimal.ZERO;
         for (final OperationAffichage op : ops) {
             if (op.id() == CalculParMois.PEREQUATION_SOLDE_AVANT_DATE) {
                 continue;
             }
+            if (op.date() != null && op.date().isBefore(debutMois)) {
+                continue;
+            }
+            final BigDecimal montant = op.montant() != null ? op.montant() : BigDecimal.ZERO;
             if (op.typeTransaction() == TypeTransaction.RECETTE
                     || op.typeTransaction() == TypeTransaction.INTERET) {
-                running = running.add(op.montant());
+                running = running.add(montant);
             } else if (op.typeTransaction() == TypeTransaction.DEPENSE) {
-                running = running.subtract(op.montant());
+                running = running.subtract(montant);
             } else if (op.typeTransaction() == TypeTransaction.PEREQUATION) {
-                running = op.montant();
+                running = montant;
             }
             if (GestionEuros.arrondirEuros(running).compareTo(BigDecimal.ZERO) < 0) {
                 return true;
@@ -236,7 +252,7 @@ public class ServiceProjection {
                     .put(pt.compteId(), pt.soldeDebutMois());
         }
         final List<LigneProjectionMensuelle> lignes = new ArrayList<>(parMois.size());
-        for (final var entry : parMois.entrySet()) {
+        for (final Map.Entry<YearMonth, Map<Long, BigDecimal>> entry : parMois.entrySet()) {
             final YearMonth mois = entry.getKey();
             final Map<Long, BigDecimal> mapComptes = entry.getValue();
             final Set<Long> passagesMois = passagesNegatifsParMois != null
@@ -253,7 +269,8 @@ public class ServiceProjection {
                 }
             }
             lignes.add(new LigneProjectionMensuelle(
-                    mois, mapComptes, GestionEuros.arrondirEuros(somme), Set.copyOf(actifs), globalNeg));
+                    mois, mapComptes, GestionEuros.arrondirEuros(somme), Set.copyOf(actifs),
+                    globalNeg));
         }
         return lignes;
     }
@@ -268,7 +285,7 @@ public class ServiceProjection {
             return base;
         }
         final Map<Integer, Set<Long>> parAnnee = new LinkedHashMap<>();
-        for (final var entry : passagesNegatifsMensuels.entrySet()) {
+        for (final Map.Entry<YearMonth, Set<Long>> entry : passagesNegatifsMensuels.entrySet()) {
             parAnnee.computeIfAbsent(entry.getKey().getYear(), k -> new HashSet<>())
                     .addAll(entry.getValue());
         }
@@ -284,7 +301,8 @@ public class ServiceProjection {
                 }
             }
             out.add(new LigneProjectionMensuelle(
-                    ligne.mois(), ligne.soldesParCompte(), ligne.soldeGlobal(), Set.copyOf(actifs), globalNeg));
+                    ligne.mois(), ligne.soldesParCompte(), ligne.soldeGlobal(), Set.copyOf(actifs),
+                    globalNeg));
         }
         return out;
     }

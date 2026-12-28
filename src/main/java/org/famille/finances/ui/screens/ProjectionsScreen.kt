@@ -492,11 +492,15 @@ private fun TableauProjectionsSection(
                         comptes.forEach { compte ->
                             val montant = ligne.soldePourCompte(compte.id())
                             val estNegatif = montant.compareTo(BigDecimal.ZERO) < 0
-                            val estPassageNegatif = !estNegatif && ligne.aPassageNegatif(compte.id())
+                            val estPassageNegatif =
+                                !estNegatif && ligne.aPassageNegatif(compte.id())
                             val [bg, fg, styleFont] = when {
                                 estNegatif -> Triple(bgRouge, texteRouge, FontStyle.Normal)
                                 estPassageNegatif -> Triple(bgAmbre, texteAmbre, FontStyle.Italic)
-                                else -> Triple(Color.Transparent, MaterialTheme.colorScheme.onSurface, FontStyle.Normal)
+                                else -> Triple(
+                                    Color.Transparent, MaterialTheme.colorScheme.onSurface,
+                                    FontStyle.Normal
+                                )
                             }
                             Box(
                                 modifier = Modifier
@@ -520,7 +524,10 @@ private fun TableauProjectionsSection(
                         val [bgTotal, fgTotal, styleTotal] = when {
                             totalNegatif -> Triple(bgRouge, texteRouge, FontStyle.Normal)
                             totalPassageNegatif -> Triple(bgAmbre, texteAmbre, FontStyle.Italic)
-                            else -> Triple(Color.Transparent, MaterialTheme.colorScheme.onSurface, FontStyle.Normal)
+                            else -> Triple(
+                                Color.Transparent, MaterialTheme.colorScheme.onSurface,
+                                FontStyle.Normal
+                            )
                         }
                         Box(
                             modifier = Modifier

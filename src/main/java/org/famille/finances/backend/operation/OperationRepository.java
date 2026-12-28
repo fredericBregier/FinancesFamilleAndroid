@@ -72,6 +72,28 @@ public final class OperationRepository {
         return lireListe(sql, new String[]{String.valueOf(idNature)});
     }
 
+
+    public List<Operation> recupererOperationsPlage(final long idCompte,
+                                                    final LocalDate dateDebut,
+                                                    final LocalDate dateFinInclusive) {
+        final String uniqueName = TypeFrequence.UNIQUE.name();
+        final String uniqueOrd = String.valueOf(TypeFrequence.UNIQUE.ordinal());
+        final String sql = "SELECT " + COLONNES + " FROM " + TABLE + " WHERE idcompte = ? AND (" +
+                "(debut >= ? AND debut <= ? AND typeFrequence IN (?, ?)) " +
+                "OR (debut <= ? AND (fin >= ? OR fin IS NULL) AND typeFrequence NOT IN (?, ?))" +
+                ") ORDER BY " + ORDRE;
+        final String[] args = new String[]{
+                String.valueOf(idCompte),
+                dateDebut.toString(),
+                dateFinInclusive.toString(),
+                uniqueName, uniqueOrd,
+                dateFinInclusive.toString(),
+                dateDebut.toString(),
+                uniqueName, uniqueOrd
+        };
+        return lireListe(sql, args);
+    }
+
     public List<Operation> recupererOperationsADate(final long idCompte, final LocalDate date) {
         final String uniqueName = TypeFrequence.UNIQUE.name();
         final String uniqueOrd = String.valueOf(TypeFrequence.UNIQUE.ordinal());
