@@ -895,6 +895,7 @@ fun FinancesNavHost(
             LaunchedEffect(
                 refreshKey,
                 projState.modePeriode,
+                projState.modeAnnuel,
                 projState.anneeCible,
                 projState.nbAnnees,
                 projState.comptesSelectionnes
@@ -922,7 +923,6 @@ fun FinancesNavHost(
                             current.anneeCible.coerceAtLeast(debut.year),
                             12
                         )
-
                         ModePeriode.PLURIANNUEL -> debut.plusYears(
                             current.nbAnnees.coerceAtLeast(1).toLong()
                         ).minusMonths(1)
@@ -930,7 +930,11 @@ fun FinancesNavHost(
 
                     val calcul = runCatching {
                         val container = FinancesContainer.getInstance()
-                        val service = ServiceProjection(container.calculParMois(), metier)
+                        val service = ServiceProjection(
+                            container.calculParMois(),
+                            metier,
+                            container.calculDeltaAjustement()
+                        )
                         val ordresIds = comptes.filter { it.id() in selectedIds }.map { it.id() }
                         val points = if (ordresIds.isEmpty()) {
                             emptyList()
@@ -944,7 +948,16 @@ fun FinancesNavHost(
                                 service.projeterSoldesDebutMois(ordresIds, debut, fin)
                             }
                         }
-                        service.construireLignesCroisees(points, ordresIds)
+                        val passagesNeg = service.detecterPassagesNegatifsMensuels(ordresIds, debut, fin)
+                        if (current.modeAnnuel) {
+                            val pointsAnnuels = points
+                                .groupBy { it.compteId() to it.mois().year }
+                                .values
+                                .map { groupe -> groupe.maxBy { it.mois() } }
+                            service.construireLignesCroiseesAnnuelles(pointsAnnuels, ordresIds, passagesNeg)
+                        } else {
+                            service.construireLignesCroisees(points, ordresIds, passagesNeg)
+                        }
                     }
 
                     mainHandler.post {
@@ -986,6 +999,9 @@ fun FinancesNavHost(
                 },
                 onSelectMode = { mode ->
                     projState = projState.copy(modePeriode = mode, chargement = true)
+                },
+                onToggleGranularite = { annuel ->
+                    projState = projState.copy(modeAnnuel = annuel, chargement = true)
                 },
                 onChangeAnneeCible = { annee ->
                     projState = projState.copy(anneeCible = annee, chargement = true)

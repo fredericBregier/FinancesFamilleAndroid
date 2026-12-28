@@ -42,5 +42,6 @@ data class ProjectionsUiState(
     val modePeriode: ModePeriode = ModePeriode.FIN_ANNEE_COURANTE,
     val anneeCible: Int = LocalDate.now().year + 1, val nbAnnees: Int = 3,
     val afficherGraphe: Boolean = false, val lignes: List<LigneProjectionMensuelle> = emptyList(),
-    val chargement: Boolean = false, val erreur: String? = null
+    val chargement: Boolean = false, val erreur: String? = null,
+    val modeAnnuel: Boolean = false
 )

@@ -64,6 +64,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -103,7 +104,8 @@ fun ProjectionsScreen(
     onSelectAllComptes: (() -> Unit)? = null,
     onSelectSoloCompte: ((Long) -> Unit)? = null,
     onChangeAnneeCible: ((Int) -> Unit)? = null,
-    onChangeNbAnnees: ((Int) -> Unit)? = null
+    onChangeNbAnnees: ((Int) -> Unit)? = null,
+    onToggleGranularite: (Boolean) -> Unit = {}
 ) {
     var modeSolo by remember { mutableStateOf(false) }
 
@@ -225,6 +227,23 @@ fun ProjectionsScreen(
                     label = { Text(mode.libelle) }
                 )
             }
+        }
+
+        // Granularité : Mensuel / Annuel
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = !state.modeAnnuel,
+                onClick = { onToggleGranularite(false) },
+                label = { Text("Mensuel") }
+            )
+            FilterChip(
+                selected = state.modeAnnuel,
+                onClick = { onToggleGranularite(true) },
+                label = { Text("Annuel") }
+            )
         }
 
         // Paramètres complémentaires selon le mode
@@ -410,7 +429,8 @@ fun ProjectionsScreen(
 @Composable
 private fun TableauProjectionsSection(
     lignes: List<LigneProjectionMensuelle>,
-    comptes: List<Compte>
+    comptes: List<Compte>,
+    modeAnnuel: Boolean = false
 ) {
     val scrollHoriz = rememberScrollState()
     val largeurColonne = 116.dp
@@ -456,26 +476,67 @@ private fun TableauProjectionsSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = ligne.mois().let { GestionDates.formaterMoisCourt(it) },
+                        text = if (modeAnnuel) {
+                            ligne.mois().year.toString()
+                        } else {
+                            ligne.mois().let { GestionDates.formaterMoisCourt(it) }
+                        },
                         modifier = Modifier.width(84.dp),
                         fontWeight = FontWeight.Medium
                     )
+                    val bgRouge = Color(0xFFFDE8E8)
+                    val texteRouge = Color(0xFF9B1C1C)
+                    val bgAmbre = Color(0xFFFEF3C7)
+                    val texteAmbre = Color(0xFF92400E)
                     Row(modifier = Modifier.horizontalScroll(scrollHoriz)) {
                         comptes.forEach { compte ->
+                            val montant = ligne.soldePourCompte(compte.id())
+                            val estNegatif = montant.compareTo(BigDecimal.ZERO) < 0
+                            val estPassageNegatif = !estNegatif && ligne.aPassageNegatif(compte.id())
+                            val [bg, fg, styleFont] = when {
+                                estNegatif -> Triple(bgRouge, texteRouge, FontStyle.Normal)
+                                estPassageNegatif -> Triple(bgAmbre, texteAmbre, FontStyle.Italic)
+                                else -> Triple(Color.Transparent, MaterialTheme.colorScheme.onSurface, FontStyle.Normal)
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .width(largeurColonne)
+                                    .background(bg, RoundedCornerShape(4.dp))
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                contentAlignment = Alignment.CenterEnd
+                            ) {
+                                Text(
+                                    text = GestionEuros.formaterEuros(montant),
+                                    color = fg,
+                                    fontStyle = styleFont,
+                                    fontWeight = if (estNegatif || estPassageNegatif) FontWeight.SemiBold else FontWeight.Normal,
+                                    textAlign = TextAlign.End
+                                )
+                            }
+                        }
+                        val total = ligne.soldeGlobal()
+                        val totalNegatif = total.compareTo(BigDecimal.ZERO) < 0
+                        val totalPassageNegatif = !totalNegatif && ligne.globalPassageNegatif()
+                        val [bgTotal, fgTotal, styleTotal] = when {
+                            totalNegatif -> Triple(bgRouge, texteRouge, FontStyle.Normal)
+                            totalPassageNegatif -> Triple(bgAmbre, texteAmbre, FontStyle.Italic)
+                            else -> Triple(Color.Transparent, MaterialTheme.colorScheme.onSurface, FontStyle.Normal)
+                        }
+                        Box(
+                            modifier = Modifier
+                                .width(largeurColonne)
+                                .background(bgTotal, RoundedCornerShape(4.dp))
+                                .padding(horizontal = 4.dp, vertical = 2.dp),
+                            contentAlignment = Alignment.CenterEnd
+                        ) {
                             Text(
-                                text = GestionEuros.formaterEuros(
-                                    ligne.soldePourCompte(compte.id())
-                                ),
-                                modifier = Modifier.width(largeurColonne),
+                                text = GestionEuros.formaterEuros(total),
+                                color = fgTotal,
+                                fontStyle = styleTotal,
+                                fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.End
                             )
                         }
-                        Text(
-                            text = GestionEuros.formaterEuros(ligne.soldeGlobal()),
-                            modifier = Modifier.width(largeurColonne),
-                            textAlign = TextAlign.End,
-                            fontWeight = FontWeight.Bold
-                        )
                     }
                 }
                 HorizontalDivider()
