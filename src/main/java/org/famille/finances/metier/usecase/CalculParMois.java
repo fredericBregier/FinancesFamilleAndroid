@@ -169,17 +169,6 @@ public class CalculParMois {
         return balanceEnCours;
     }
 
-    BigDecimal operationsParJourParCompte(final Compte compte, final LocalDate curseur,
-                                          final BigDecimal balanceCompte,
-                                          final List<OperationAffichage> operationAffichages) {
-        final List<Operation> operationsJour =
-                metierInterface.recupererOperationsADate(compte.id(), curseur);
-        final Optional<Perequation> perequationJour =
-                metierInterface.recupererPerequationADate(compte.id(), curseur);
-        return operationsParJourParCompte(compte, curseur, balanceCompte, operationAffichages,
-                operationsJour, perequationJour, null, null, null);
-    }
-
     private BigDecimal operationsParJourParCompte(
             final Compte compte, final LocalDate curseur,
             final BigDecimal balanceCompte,
@@ -237,12 +226,6 @@ public class CalculParMois {
             }
         }
         return GestionEuros.arrondirEuros(balanceCourante);
-    }
-
-    BigDecimal calculDesInterets(final Compte compte, final LocalDate curseur,
-                                 final List<OperationAffichage> operationAffichages,
-                                 final BigDecimal balance) {
-        return calculDesInterets(compte, curseur, operationAffichages, balance, null, null, null);
     }
 
     private BigDecimal calculDesInterets(final Compte compte, final LocalDate curseur,

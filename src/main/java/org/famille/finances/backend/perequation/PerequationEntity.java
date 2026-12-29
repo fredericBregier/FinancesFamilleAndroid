@@ -5,7 +5,6 @@ import org.famille.finances.metier.outils.GestionEuros;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Objects;
 
 public final class PerequationEntity {
     private long id;
@@ -80,7 +79,4 @@ public final class PerequationEntity {
         return this;
     }
 
-    public BigDecimal montantReelOuZero() {
-        return Objects.requireNonNullElse(montantReel, BigDecimal.ZERO);
-    }
 }

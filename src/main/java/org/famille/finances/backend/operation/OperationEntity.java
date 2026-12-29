@@ -1,6 +1,5 @@
 package org.famille.finances.backend.operation;
 
-import org.famille.finances.metier.dto.Operation;
 import org.famille.finances.metier.dto.TypeFrequence;
 import org.famille.finances.metier.dto.TypeTransaction;
 import org.famille.finances.metier.outils.GestionEuros;
@@ -121,8 +120,4 @@ public final class OperationEntity {
         return this;
     }
 
-    public Operation toDto() {
-        return new Operation(id, idCompte, idNature, label, montant, typeTransaction, typeFrequence,
-                frequence, debut, fin, virement);
-    }
 }

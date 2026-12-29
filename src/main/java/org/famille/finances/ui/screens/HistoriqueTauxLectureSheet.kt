@@ -150,7 +150,6 @@ fun HistoriqueTauxLectureSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TauxFormDialog(
     initial: TauxInteret?, onDismiss: () -> Unit, onConfirm: (LocalDate, BigDecimal) -> Unit

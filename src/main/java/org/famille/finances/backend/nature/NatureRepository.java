@@ -8,7 +8,6 @@ import org.famille.finances.metier.dto.Nature;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public final class NatureRepository {
     private final SQLiteDatabase db;
@@ -41,16 +40,6 @@ public final class NatureRepository {
             }
         }
         return natures;
-    }
-
-    public Optional<Nature> findById(final long id) {
-        try (final Cursor c = db.rawQuery("SELECT id, libelle FROM NatureEntity WHERE id = ?",
-                new String[]{String.valueOf(id)})) {
-            if (!c.moveToFirst()) {
-                return Optional.empty();
-            }
-            return Optional.of(mapEntity(c).toDto());
-        }
     }
 
     private NatureEntity mapEntity(final Cursor c) {

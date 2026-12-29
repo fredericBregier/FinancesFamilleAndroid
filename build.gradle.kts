@@ -59,4 +59,5 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.assertj)
     testRuntimeOnly(libs.slf4j.simple)
+    testImplementation(libs.mockito.core)
 }

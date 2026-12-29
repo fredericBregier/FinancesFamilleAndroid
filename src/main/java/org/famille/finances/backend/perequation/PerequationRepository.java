@@ -73,18 +73,6 @@ public final class PerequationRepository {
                 perequation.libelle(), perequation.type(), perequation.isAutomatique());
     }
 
-    public int effacerPerequationsOuInterets(final long idCompte) {
-        db.beginTransaction();
-        try {
-            final int deleted =
-                    db.delete(TABLE, "idcompte = ?", new String[]{String.valueOf(idCompte)});
-            db.setTransactionSuccessful();
-            return deleted;
-        } finally {
-            db.endTransaction();
-        }
-    }
-
     public int effacerPerequationOuInteret(final long id) {
         db.beginTransaction();
         try {
@@ -120,21 +108,6 @@ public final class PerequationRepository {
         } finally {
             db.endTransaction();
         }
-    }
-
-    public Perequation enregistrerAjustementAutomatique(final long idCompte, final LocalDate date,
-                                                        final BigDecimal montantReel,
-                                                        final String libelle) {
-        return ajouterPerequationOuInteret(new Perequation(0L, idCompte, date, montantReel, libelle,
-                TypeTransaction.PEREQUATION, true));
-    }
-
-    public Perequation enregistrerInteretAutomatique(final long idCompte, final LocalDate date,
-                                                     final BigDecimal montantReel,
-                                                     final String libelle) {
-        return ajouterPerequationOuInteret(
-                new Perequation(0L, idCompte, date, montantReel, libelle, TypeTransaction.INTERET,
-                        true));
     }
 
     public int effacerPerequationsOuInterets(final long idCompte, final LocalDate debut) {
@@ -189,27 +162,8 @@ public final class PerequationRepository {
         }
     }
 
-    public Optional<Perequation> perequationADate(final long idCompte,
-                                                  final LocalDate dateCourante) {
-        return trouverParDateEtType(idCompte, dateCourante, TypeTransaction.PEREQUATION);
-    }
-
     public Optional<Perequation> interetADate(final long idCompte, final LocalDate dateCourante) {
         return trouverParDateEtType(idCompte, dateCourante, TypeTransaction.INTERET);
-    }
-
-    public List<Perequation> listerPerequationsPourNature(final long idNature,
-                                                          final LocalDate debutIntervalle,
-                                                          final LocalDate finIntervalle) {
-        final TypeTransaction type =
-                idNature == ConfigurationFinancesService.ID_INTERETS_OPERATION ?
-                        TypeTransaction.INTERET : TypeTransaction.PEREQUATION;
-
-        final String sql = "SELECT " + COLONNES + " FROM " + TABLE +
-                " WHERE type IN (?, ?) AND date >= ? AND date <= ? AND isAutomatique = 0 " +
-                "ORDER BY date ASC";
-        return lireListe(sql, new String[]{type.name(), String.valueOf(type.ordinal()),
-                debutIntervalle.toString(), finIntervalle.toString()});
     }
 
     public List<Perequation> listerPerequationsPourNature(final long idNature) {

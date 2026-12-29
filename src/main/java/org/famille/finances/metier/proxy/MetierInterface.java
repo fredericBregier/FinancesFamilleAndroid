@@ -101,11 +101,6 @@ public class MetierInterface {
                 automaticOpt);
     }
 
-    public Optional<Perequation> recupererPerequationADate(final long idCompte,
-                                                           final LocalDate dateSelectionnee) {
-        return perequationRepository.perequationADate(idCompte, dateSelectionnee);
-    }
-
     public Optional<Perequation> interetADate(final long idCompte,
                                               final LocalDate dateSelectionnee) {
         return perequationRepository.interetADate(idCompte, dateSelectionnee);
@@ -117,12 +112,6 @@ public class MetierInterface {
                                                           final Optional<Boolean> automaticOpt) {
         return perequationRepository.listerPerequationsPourCompte(idCompte, debutIntervalle,
                 finIntervalle, automaticOpt);
-    }
-
-    public List<Perequation> listerPerequationsPourNature(final long idNature,
-                                                          final LocalDate start,
-                                                          final LocalDate end) {
-        return perequationRepository.listerPerequationsPourNature(idNature, start, end);
     }
 
     public List<Perequation> listerPerequationsPourNature(final long idNature) {
@@ -139,19 +128,6 @@ public class MetierInterface {
     public void supprimerPerequationsOuInterets(final long idCompte, final LocalDate dateDebut) {
         LOG.debug("supprimerPerequationsOuInterets {} {}", idCompte, dateDebut);
         perequationRepository.effacerPerequationsOuInterets(idCompte, dateDebut);
-    }
-
-    public OperationAffichage mettteAJourOuInsertionPerequation(
-            final OperationAffichage operationToEdit, final Perequation updatedOperation) {
-        OperationAffichage finalOp = null;
-        if (operationToEdit == null || updatedOperation.id() == ID_EMPTY) {
-            finalOp = creerPerequationOuInteret(updatedOperation).transformePerequation();
-        } else {
-            mettreAJourPerequationOuInteret(updatedOperation);
-        }
-        supprimerPerequationsOuInterets(updatedOperation.idCompte(),
-                updatedOperation.date().plusDays(1));
-        return finalOp;
     }
 
     public Perequation creerPerequationOuInteret(final Perequation perequation) {
@@ -205,20 +181,6 @@ public class MetierInterface {
 
     public List<Operation> recupereVirement(final UUID virement) {
         return operationRepository.recupereVirement(virement);
-    }
-
-    public OperationAffichage mettteAJourOperationOuInsertion(
-            final OperationAffichage operationToEdit, final OperationAffichage updatedOperation) {
-        OperationAffichage finalOp = null;
-        if (operationToEdit == null || updatedOperation.id() == ID_EMPTY) {
-            finalOp = creerOperation(updatedOperation.transformeOperation()).transforme(
-                    updatedOperation.date());
-        } else {
-            mettreAJourOperation(updatedOperation.transformeOperation());
-        }
-        supprimerPerequationsOuInterets(updatedOperation.idCompte(),
-                updatedOperation.debut().plusDays(1));
-        return finalOp;
     }
 
     public Operation creerOperation(final Operation operation) {

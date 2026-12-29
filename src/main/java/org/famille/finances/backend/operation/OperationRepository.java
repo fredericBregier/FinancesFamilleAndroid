@@ -147,18 +147,6 @@ public final class OperationRepository {
         return lireListe(sql, new String[]{virement.toString()});
     }
 
-    public int removeOperations(final long compteId) {
-        db.beginTransaction();
-        try {
-            final int deleted =
-                    db.delete(TABLE, "idcompte = ?", new String[]{String.valueOf(compteId)});
-            db.setTransactionSuccessful();
-            return deleted;
-        } finally {
-            db.endTransaction();
-        }
-    }
-
     public int removeOperationsByNature(final long natureId) {
         db.beginTransaction();
         try {

@@ -12,14 +12,6 @@ public interface GestionEuros {
         return Objects.requireNonNullElse(valeur, BigDecimal.ZERO).setScale(SCALE_EUROS, ROUNDING);
     }
 
-    static BigDecimal depuisDoubleString(final String valeur) {
-        return GestionEuros.depuisDouble(Double.parseDouble(valeur.trim().replace(',', '.')));
-    }
-
-    static BigDecimal depuisDouble(final double valeur) {
-        return BigDecimal.valueOf(valeur).setScale(SCALE_EUROS, ROUNDING);
-    }
-
     static String formaterGroupesMilliers(final BigDecimal valeur) {
         final BigDecimal v = Objects.requireNonNullElse(valeur, BigDecimal.ZERO);
         final String plain = v.toPlainString();
@@ -49,11 +41,4 @@ public interface GestionEuros {
         return formaterMontant(valeur) + " €";
     }
 
-    static String formaterMontantSansArrondi(final BigDecimal valeur) {
-        return formaterGroupesMilliers(valeur);
-    }
-
-    static String formaterEurosSansArrondi(final BigDecimal valeur) {
-        return formaterMontantSansArrondi(valeur) + " €";
-    }
 }

@@ -27,6 +27,7 @@ public class CalculDeltaAjustement {
     private final MetierInterface metierInterface;
     private final Interet interet;
     private final StatistiquesDepensesNatureService statistiquesDepensesNatureService;
+
     public CalculDeltaAjustement(final Interet interet,
                                  final StatistiquesDepensesNatureService statistiquesDepensesNatureService,
                                  final MetierInterface metierInterface) {

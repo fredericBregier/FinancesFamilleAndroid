@@ -71,7 +71,8 @@ public class ServiceProjection {
                     calculDeltaAjustement.recupererCacheProjectionPlage(compte.id(), moisDebut,
                             moisFin);
             if (cached.isPresent()) {
-                for (final Map.Entry<YearMonth, CalculDeltaAjustement.EntreeCacheProjectionMois> entry : cached.get().entrySet()) {
+                for (final Map.Entry<YearMonth, CalculDeltaAjustement.EntreeCacheProjectionMois> entry : cached.get()
+                        .entrySet()) {
                     resultats.add(new PointProjectionMensuel(
                             compte.id(), compte.nom(), entry.getKey(),
                             entry.getValue().soldeDebutMois()));
@@ -124,31 +125,6 @@ public class ServiceProjection {
                 .toList();
     }
 
-    public List<LigneProjectionMensuelle> construireLignesCroisees(
-            final List<PointProjectionMensuel> points, final List<Long> comptesOrdonnesIds) {
-        final Map<YearMonth, Map<Long, BigDecimal>> parMois = new TreeMap<>();
-
-        for (final PointProjectionMensuel pt : points) {
-            parMois.computeIfAbsent(pt.mois(), k -> new LinkedHashMap<>())
-                    .put(pt.compteId(), pt.soldeDebutMois());
-        }
-
-        final List<LigneProjectionMensuelle> lignes = new ArrayList<>(parMois.size());
-        for (final Map.Entry<YearMonth, Map<Long, BigDecimal>> entry : parMois.entrySet()) {
-            final YearMonth mois = entry.getKey();
-            final Map<Long, BigDecimal> mapComptes = entry.getValue();
-
-            BigDecimal somme = BigDecimal.ZERO;
-            for (final Long compteId : comptesOrdonnesIds) {
-                somme = somme.add(mapComptes.getOrDefault(compteId, BigDecimal.ZERO));
-            }
-            lignes.add(new LigneProjectionMensuelle(mois, mapComptes,
-                    GestionEuros.arrondirEuros(somme)));
-        }
-        return lignes;
-    }
-
-
     public Map<YearMonth, Set<Long>> detecterPassagesNegatifsMensuels(
             final Collection<Long> compteIds,
             final YearMonth moisDebut,
@@ -171,7 +147,8 @@ public class ServiceProjection {
                     calculDeltaAjustement.recupererCacheProjectionPlage(compte.id(), moisDebut,
                             moisFin);
             if (cached.isPresent()) {
-                for (final Map.Entry<YearMonth, CalculDeltaAjustement.EntreeCacheProjectionMois> entry : cached.get().entrySet()) {
+                for (final Map.Entry<YearMonth, CalculDeltaAjustement.EntreeCacheProjectionMois> entry : cached.get()
+                        .entrySet()) {
                     if (entry.getValue().passageNegatif()) {
                         passagesParMois.computeIfAbsent(entry.getKey(), k -> new HashSet<>())
                                 .add(compte.id());

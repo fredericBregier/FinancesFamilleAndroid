@@ -157,10 +157,16 @@ fun FinancesNavHost(
             }
 
             var vueAnnuelleDetailCompte by remember { mutableStateOf(false) }
-            var operationsAnnuelleDetailCompte by remember { mutableStateOf<List<OperationAffichage>>(emptyList()) }
+            var operationsAnnuelleDetailCompte by remember {
+                mutableStateOf<List<OperationAffichage>>(
+                    emptyList()
+                )
+            }
             var perequationJanvierDetailCompte by remember { mutableStateOf<Perequation?>(null) }
 
-            LaunchedEffect(detailOuvertId, readyData?.moisSelectionne, reloadTrigger, vueAnnuelleDetailCompte) {
+            LaunchedEffect(
+                detailOuvertId, readyData?.moisSelectionne, reloadTrigger, vueAnnuelleDetailCompte
+            ) {
                 val id = detailOuvertId ?: return@LaunchedEffect
                 val mois = readyData?.moisSelectionne ?: YearMonth.now()
                 dbExecutor.execute {
@@ -181,10 +187,12 @@ fun FinancesNavHost(
                                 if (m == 1) {
                                     pereqJan = pMois
                                 }
-                                val listeMois = calcParMois.genererListeOperationsMois(id, end, pMois)
+                                val listeMois =
+                                    calcParMois.genererListeOperationsMois(id, end, pMois)
                                 for (op in listeMois) {
                                     val isSoldeDebutFictif =
-                                        op.id().toInt() == org.famille.finances.metier.usecase.CalculParMois.PEREQUATION_SOLDE_AVANT_DATE
+                                        op.id()
+                                            .toInt() == org.famille.finances.metier.usecase.CalculParMois.PEREQUATION_SOLDE_AVANT_DATE
                                     if (m > 1 && isSoldeDebutFictif) {
                                         continue
                                     }
@@ -923,6 +931,7 @@ fun FinancesNavHost(
                             current.anneeCible.coerceAtLeast(debut.year),
                             12
                         )
+
                         ModePeriode.PLURIANNUEL -> debut.plusYears(
                             current.nbAnnees.coerceAtLeast(1).toLong()
                         ).minusMonths(1)
@@ -948,13 +957,16 @@ fun FinancesNavHost(
                                 service.projeterSoldesDebutMois(ordresIds, debut, fin)
                             }
                         }
-                        val passagesNeg = service.detecterPassagesNegatifsMensuels(ordresIds, debut, fin)
+                        val passagesNeg =
+                            service.detecterPassagesNegatifsMensuels(ordresIds, debut, fin)
                         if (current.modeAnnuel) {
                             val pointsAnnuels = points
                                 .groupBy { it.compteId() to it.mois().year }
                                 .values
                                 .map { groupe -> groupe.maxBy { it.mois() } }
-                            service.construireLignesCroiseesAnnuelles(pointsAnnuels, ordresIds, passagesNeg)
+                            service.construireLignesCroiseesAnnuelles(
+                                pointsAnnuels, ordresIds, passagesNeg
+                            )
                         } else {
                             service.construireLignesCroisees(points, ordresIds, passagesNeg)
                         }
