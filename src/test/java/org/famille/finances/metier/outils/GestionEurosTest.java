@@ -1,18 +1,20 @@
 package org.famille.finances.metier.outils;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.Test;
 
 import java.math.BigDecimal;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class GestionEurosTest {
 
     @Test
     public void arrondirEuros_arronditHalfUpEtGereNull() {
         assertThat(GestionEuros.arrondirEuros(null)).isEqualByComparingTo("0.00");
-        assertThat(GestionEuros.arrondirEuros(new BigDecimal("12.345"))).isEqualByComparingTo("12.35");
-        assertThat(GestionEuros.arrondirEuros(new BigDecimal("12.344"))).isEqualByComparingTo("12.34");
+        assertThat(GestionEuros.arrondirEuros(new BigDecimal("12.345"))).isEqualByComparingTo(
+                "12.35");
+        assertThat(GestionEuros.arrondirEuros(new BigDecimal("12.344"))).isEqualByComparingTo(
+                "12.34");
     }
 
     @Test

@@ -1,9 +1,9 @@
 package org.famille.finances.backend.nature;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.famille.finances.metier.dto.Nature;
 import org.junit.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class NatureEntityTest {
 

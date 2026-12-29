@@ -1,5 +1,7 @@
 package org.famille.finances.backend.compte;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import android.database.sqlite.SQLiteDatabase;
 
 import org.famille.finances.backend.SqliteSchemaInitializer;
@@ -19,8 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -65,7 +65,8 @@ public class TauxRepositoryTest {
         final TreeMap<LocalDate, TauxInteret> map = repo.tauxInterets(compteId);
         assertThat(map).containsKeys(LocalDate.of(2025, 1, 1), LocalDate.of(2025, 7, 1));
 
-        final Map<Long, TreeMap<LocalDate, TauxInteret>> groupes = repo.chargerTousGroupesParCompte();
+        final Map<Long, TreeMap<LocalDate, TauxInteret>> groupes =
+                repo.chargerTousGroupesParCompte();
         assertThat(groupes).containsKey(compteId);
         assertThat(groupes.get(compteId)).hasSize(2);
 

@@ -1,5 +1,8 @@
 package org.famille.finances.backend.nature;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import android.database.sqlite.SQLiteDatabase;
 
 import org.famille.finances.backend.SqliteSchemaInitializer;
@@ -13,9 +16,6 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)

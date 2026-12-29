@@ -1,12 +1,13 @@
 package org.famille.finances.backend.operation;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import android.database.sqlite.SQLiteDatabase;
 
 import org.famille.finances.backend.SqliteSchemaInitializer;
 import org.famille.finances.backend.compte.CompteRepository;
 import org.famille.finances.backend.nature.NatureRepository;
 import org.famille.finances.metier.dto.Compte;
-import org.famille.finances.metier.dto.Nature;
 import org.famille.finances.metier.dto.Operation;
 import org.famille.finances.metier.dto.TypeCompte;
 import org.famille.finances.metier.dto.TypeFrequence;
@@ -23,8 +24,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)

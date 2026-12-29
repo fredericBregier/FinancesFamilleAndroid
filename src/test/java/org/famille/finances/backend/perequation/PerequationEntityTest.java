@@ -1,12 +1,12 @@
 package org.famille.finances.backend.perequation;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.famille.finances.metier.dto.TypeTransaction;
 import org.junit.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class PerequationEntityTest {
 

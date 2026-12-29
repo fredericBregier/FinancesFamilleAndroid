@@ -1,5 +1,16 @@
 package org.famille.finances.metier.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import org.famille.finances.metier.dto.Compte;
 import org.famille.finances.metier.dto.Operation;
 import org.famille.finances.metier.dto.OperationAffichage;
@@ -25,17 +36,6 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.TreeMap;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 public class CalculParMoisTest {
     @Mock
     private Interet interet;
@@ -51,7 +51,7 @@ public class CalculParMoisTest {
         MockitoAnnotations.openMocks(this);
         calculParMois = new CalculParMois(interet, metier);
 
-        TreeMap<LocalDate, TauxInteret> taux = new TreeMap<>();
+        final TreeMap<LocalDate, TauxInteret> taux = new TreeMap<>();
         taux.put(LocalDate.of(2025, 1, 1), new TauxInteret(1, 1, LocalDate.of(2025, 1, 1),
                 new BigDecimal("0.03")));
 
@@ -65,8 +65,10 @@ public class CalculParMoisTest {
 
         when(interet.calculInteretQuinzaine(any(), any(), any())).thenReturn(BigDecimal.ZERO);
         when(metier.recupererCompte(1L)).thenReturn(Optional.of(compteLivret));
-        when(metier.recupererOperationsPlage(eq(1L), any(), any())).thenReturn(Collections.emptyList());
-        when(metier.listerPerequationsPlage(eq(1L), any(), any())).thenReturn(Collections.emptyList());
+        when(metier.recupererOperationsPlage(eq(1L), any(), any())).thenReturn(
+                Collections.emptyList());
+        when(metier.listerPerequationsPlage(eq(1L), any(), any())).thenReturn(
+                Collections.emptyList());
         when(metier.listerInteretsPlage(eq(1L), any(), any())).thenReturn(Collections.emptyList());
     }
 
@@ -113,12 +115,14 @@ public class CalculParMoisTest {
         interetsCache.put(d1, interetExistant);
         interetsCache.put(d2, interetExistant);
 
-        final CalculParMois.DonneesPlagePrechargees precharge = new CalculParMois.DonneesPlagePrechargees(
-                compte, new HashMap<>(), interetsCache, new HashMap<>(), List.of());
+        final CalculParMois.DonneesPlagePrechargees precharge =
+                new CalculParMois.DonneesPlagePrechargees(
+                        compte, new HashMap<>(), interetsCache, new HashMap<>(), List.of());
         final Perequation pereqAvant = new Perequation(1L, 1L, d1, new BigDecimal("1000.00"),
                 "Init", TypeTransaction.PEREQUATION, true);
 
-        when(interet.calculInteretQuinzaine(any(), any(), any())).thenReturn(new BigDecimal("5.00"));
+        when(interet.calculInteretQuinzaine(any(), any(), any())).thenReturn(
+                new BigDecimal("5.00"));
         doThrow(new NoSuchElementException()).when(metier)
                 .mettreAJourPerequationOuInteret(any());
         when(metier.creerPerequationOuInteret(any()))
@@ -134,13 +138,13 @@ public class CalculParMoisTest {
 
     @Test
     public void dernierPerequation_quandAucuneEnBase_retournePerequationInitialeDuCompte() {
-        LocalDate dateRef = LocalDate.of(2025, 6, 15);
+        final LocalDate dateRef = LocalDate.of(2025, 6, 15);
         when(metier.recupererCompte(1L)).thenReturn(Optional.of(compteLivret));
         when(metier.dernierPerequationAvantDate(eq(1L), eq(LocalDate.of(2025, 6, 1)), any()))
                 .thenReturn(Optional.empty());
         when(metier.creerPerequationOuInteret(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        Perequation res = calculParMois.dernierPerequation(dateRef, 1L);
+        final Perequation res = calculParMois.dernierPerequation(dateRef, 1L);
 
         assertNotNull(res);
         assertEquals(LocalDate.of(2025, 6, 1), res.date());
@@ -149,8 +153,8 @@ public class CalculParMoisTest {
 
     @Test
     public void dernierPerequation_quandExisteEnBase_laRetourne() {
-        LocalDate dateRef = LocalDate.of(2025, 6, 15);
-        Perequation p = new Perequation(
+        final LocalDate dateRef = LocalDate.of(2025, 6, 15);
+        final Perequation p = new Perequation(
                 10L, 1L, LocalDate.of(2025, 5, 1),
                 new BigDecimal("1200.00"), "Ajustement",
                 TypeTransaction.PEREQUATION, false
@@ -160,7 +164,7 @@ public class CalculParMoisTest {
                 .thenReturn(Optional.of(p));
         when(metier.creerPerequationOuInteret(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        Perequation res = calculParMois.dernierPerequation(dateRef, 1L);
+        final Perequation res = calculParMois.dernierPerequation(dateRef, 1L);
 
         assertNotNull(res);
         assertEquals(LocalDate.of(2025, 6, 1), res.date());
@@ -169,24 +173,25 @@ public class CalculParMoisTest {
     @Test(expected = IllegalArgumentException.class)
     public void getCompte_quandIntrouvable_leveException() {
         when(metier.recupererCompte(99L)).thenReturn(Optional.empty());
-        when(metier.dernierPerequationAvantDate(eq(99L), any(), any())).thenReturn(Optional.empty());
+        when(metier.dernierPerequationAvantDate(eq(99L), any(), any())).thenReturn(
+                Optional.empty());
 
         calculParMois.dernierPerequation(LocalDate.of(2025, 6, 1), 99L);
     }
 
     @Test
     public void prechargerPlage_et_genererListeOperationsMois_avecOperationsEtPerequations() {
-        LocalDate debut = LocalDate.of(2025, 1, 1);
-        LocalDate fin = LocalDate.of(2025, 1, 31);
+        final LocalDate debut = LocalDate.of(2025, 1, 1);
+        final LocalDate fin = LocalDate.of(2025, 1, 31);
 
-        Operation op = new Operation(
+        final Operation op = new Operation(
                 100L, 1L, 2L, "Salaire",
                 new BigDecimal("2000.00"),
                 TypeTransaction.RECETTE,
                 TypeFrequence.MENSUEL,
                 1, debut, fin, null
         );
-        Perequation p = new Perequation(
+        final Perequation p = new Perequation(
                 5L, 1L, LocalDate.of(2025, 1, 10),
                 new BigDecimal("1500.00"), "Recalage",
                 TypeTransaction.PEREQUATION, false
@@ -198,8 +203,10 @@ public class CalculParMoisTest {
         when(metier.listerInteretsPlage(eq(1L), any(), any())).thenReturn(Collections.emptyList());
         when(interet.calculInteretQuinzaine(any(), any(), any())).thenReturn(BigDecimal.ZERO);
 
-        CalculParMois.DonneesPlagePrechargees precharge = calculParMois.prechargerPlage(1L, debut, fin);
-        List<OperationAffichage> resultat = calculParMois.genererListeOperationsMois(precharge, debut, p);
+        final CalculParMois.DonneesPlagePrechargees precharge =
+                calculParMois.prechargerPlage(1L, debut, fin);
+        final List<OperationAffichage> resultat =
+                calculParMois.genererListeOperationsMois(precharge, debut, p);
 
         assertNotNull(resultat);
         assertFalse(resultat.isEmpty());
@@ -207,41 +214,48 @@ public class CalculParMoisTest {
 
     @Test
     public void genererListeOperationsMois_sansPrechargement_retourneListe() {
-        LocalDate dateMois = LocalDate.of(2025, 2, 1);
-        Perequation pInit = new Perequation(
+        final LocalDate dateMois = LocalDate.of(2025, 2, 1);
+        final Perequation pInit = new Perequation(
                 1L, 1L, LocalDate.of(2025, 1, 1),
                 new BigDecimal("1000.00"), "Init",
                 TypeTransaction.PEREQUATION, false
         );
 
         when(metier.recupererCompte(1L)).thenReturn(Optional.of(compteLivret));
-        when(metier.recupererOperationsPlage(eq(1L), any(), any())).thenReturn(Collections.emptyList());
-        when(metier.listerPerequationsPlage(eq(1L), any(), any())).thenReturn(Collections.emptyList());
+        when(metier.recupererOperationsPlage(eq(1L), any(), any())).thenReturn(
+                Collections.emptyList());
+        when(metier.listerPerequationsPlage(eq(1L), any(), any())).thenReturn(
+                Collections.emptyList());
         when(metier.listerInteretsPlage(eq(1L), any(), any())).thenReturn(Collections.emptyList());
         when(interet.calculInteretQuinzaine(any(), any(), any())).thenReturn(BigDecimal.ZERO);
 
-        List<OperationAffichage> ops = calculParMois.genererListeOperationsMois(1L, dateMois, pInit);
+        final List<OperationAffichage> ops =
+                calculParMois.genererListeOperationsMois(1L, dateMois, pInit);
 
         assertNotNull(ops);
     }
 
     @Test
     public void creerPerequationsRetourneLeDernier_avecDeltaPositif() {
-        LocalDate debut = LocalDate.of(2025, 1, 1);
-        LocalDate dateCible = LocalDate.of(2025, 2, 1);
-        Perequation pInit = new Perequation(
+        final LocalDate debut = LocalDate.of(2025, 1, 1);
+        final LocalDate dateCible = LocalDate.of(2025, 2, 1);
+        final Perequation pInit = new Perequation(
                 1L, 1L, debut,
                 new BigDecimal("1000.00"), "Init",
                 TypeTransaction.PEREQUATION, false
         );
 
-        when(metier.recupererOperationsPlage(eq(1L), any(), any())).thenReturn(Collections.emptyList());
-        when(metier.listerPerequationsPlage(eq(1L), any(), any())).thenReturn(Collections.emptyList());
+        when(metier.recupererOperationsPlage(eq(1L), any(), any())).thenReturn(
+                Collections.emptyList());
+        when(metier.listerPerequationsPlage(eq(1L), any(), any())).thenReturn(
+                Collections.emptyList());
         when(metier.listerInteretsPlage(eq(1L), any(), any())).thenReturn(Collections.emptyList());
-        when(interet.calculInteretQuinzaine(any(), any(), any())).thenReturn(new BigDecimal("1.25"));
+        when(interet.calculInteretQuinzaine(any(), any(), any())).thenReturn(
+                new BigDecimal("1.25"));
         when(metier.creerPerequationOuInteret(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        Perequation res = calculParMois.creerPerequationsRetourneLeDernier(compteLivret, dateCible, pInit);
+        final Perequation res =
+                calculParMois.creerPerequationsRetourneLeDernier(compteLivret, dateCible, pInit);
 
         assertNotNull(res);
     }

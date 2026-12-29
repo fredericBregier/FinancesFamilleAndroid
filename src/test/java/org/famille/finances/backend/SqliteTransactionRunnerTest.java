@@ -1,19 +1,24 @@
 package org.famille.finances.backend;
 
-import android.database.sqlite.SQLiteDatabase;
-
-import org.junit.Before;
-import org.junit.Test;
-import org.mockito.InOrder;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import android.database.sqlite.SQLiteDatabase;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InOrder;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 36)
 public class SqliteTransactionRunnerTest {
 
     @Mock
@@ -47,5 +52,17 @@ public class SqliteTransactionRunnerTest {
         verify(db).beginTransaction();
         verify(db, never()).setTransactionSuccessful();
         verify(db).endTransaction();
+    }
+
+    @Test
+    public void financesContainer_initEtAccesServicesSousRobolectric() {
+        FinancesContainer.init(org.robolectric.RuntimeEnvironment.getApplication(), db);
+        final FinancesContainer container = FinancesContainer.getInstance();
+
+        assertThat(container.configStore()).isNotNull();
+        assertThat(container.configurationService()).isNotNull();
+        assertThat(container.metierInterface()).isNotNull();
+        assertThat(container.transactionRunner()).isNotNull();
+        assertThat(container.calculParMois()).isNotNull();
     }
 }

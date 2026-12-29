@@ -1,5 +1,7 @@
 package org.famille.finances.backend.perequation;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import android.database.sqlite.SQLiteDatabase;
 
 import org.famille.finances.backend.SqliteSchemaInitializer;
@@ -21,8 +23,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.TreeMap;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)

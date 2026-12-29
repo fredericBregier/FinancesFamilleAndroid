@@ -1,5 +1,10 @@
 package org.famille.finances.metier.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.when;
+
 import org.famille.finances.configuration.ConfigurationFinancesService;
 import org.famille.finances.metier.dto.Compte;
 import org.famille.finances.metier.dto.Nature;
@@ -19,11 +24,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.when;
 
 public class StatistiquesDepensesNatureServiceTest {
 
@@ -58,12 +58,14 @@ public class StatistiquesDepensesNatureServiceTest {
         when(calculParMois.genererListeOperationsMois(anyLong(), any(), any()))
                 .thenReturn(List.of(loyer, virement));
 
-        final Map<String, BigDecimal> sansVir = service.calculerDepensesAnnuellesParNature(2025, c, true);
+        final Map<String, BigDecimal> sansVir =
+                service.calculerDepensesAnnuellesParNature(2025, c, true);
         assertThat(sansVir).containsKey("Logement");
         assertThat(sansVir.get("Logement")).isEqualByComparingTo("6000.00");
 
         service.viderCache();
-        final Map<String, BigDecimal> avecVir = service.calculerDepensesAnnuellesParNature(2025, c, false);
+        final Map<String, BigDecimal> avecVir =
+                service.calculerDepensesAnnuellesParNature(2025, c, false);
         assertThat(avecVir).containsKey("Sans nature");
         assertThat(avecVir.get("Sans nature")).isEqualByComparingTo("2400.00");
     }

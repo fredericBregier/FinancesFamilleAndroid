@@ -1,5 +1,7 @@
 package org.famille.finances.backend.compte;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.famille.finances.metier.dto.Compte;
 import org.famille.finances.metier.dto.TauxInteret;
 import org.famille.finances.metier.dto.TypeCompte;
@@ -8,8 +10,6 @@ import org.junit.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.TreeMap;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class CompteEntityTest {
 

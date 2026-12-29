@@ -1,13 +1,13 @@
 package org.famille.finances.metier.dto;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.Test;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.Map;
 import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class LigneProjectionMensuelleTest {
 

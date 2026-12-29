@@ -1,5 +1,7 @@
 package org.famille.finances.backend;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import android.database.sqlite.SQLiteDatabase;
 
 import org.junit.After;
@@ -11,8 +13,6 @@ import org.robolectric.annotation.Config;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -34,7 +34,8 @@ public class ImportJsonTest {
     }
 
     @Test
-    public void importerDepuisStream_importeComptesNaturesOperationsPerequationsTaux() throws Exception {
+    public void importerDepuisStream_importeComptesNaturesOperationsPerequationsTaux()
+            throws Exception {
         final String json = """
                 {
                   "comptes": [{"id": 10, "nom": "Courant", "balanceInitial": "100.00", "dateDebut": "2025-01-01", "type": "COURANT"}],

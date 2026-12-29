@@ -1,11 +1,11 @@
 package org.famille.finances.metier.outils;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.Test;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class GestionDatesTest {
 

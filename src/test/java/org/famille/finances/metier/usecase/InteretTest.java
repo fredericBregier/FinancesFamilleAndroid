@@ -1,5 +1,7 @@
 package org.famille.finances.metier.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.famille.finances.metier.dto.Compte;
 import org.famille.finances.metier.dto.TauxInteret;
 import org.famille.finances.metier.dto.TypeCompte;
@@ -9,8 +11,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.TreeMap;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class InteretTest {
 

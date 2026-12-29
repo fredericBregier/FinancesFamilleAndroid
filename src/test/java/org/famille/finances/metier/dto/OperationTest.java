@@ -1,11 +1,11 @@
 package org.famille.finances.metier.dto;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class OperationTest {
 
@@ -24,7 +24,8 @@ public class OperationTest {
     public void activeACetteDate_hebdomadaireMensuelAnnuel() {
         final LocalDate debut = LocalDate.of(2025, 1, 31);
         final Operation hebdo = new Operation(2L, 1L, 5L, "Hebdo", BigDecimal.TEN,
-                TypeTransaction.DEPENSE, TypeFrequence.HEBDOMADAIRE, 2, debut, debut.plusWeeks(6), null);
+                TypeTransaction.DEPENSE, TypeFrequence.HEBDOMADAIRE, 2, debut, debut.plusWeeks(6),
+                null);
         assertThat(hebdo.activeACetteDate(debut)).isTrue();
         assertThat(hebdo.activeACetteDate(debut.plusWeeks(1))).isFalse();
         assertThat(hebdo.activeACetteDate(debut.plusWeeks(2))).isTrue();
@@ -36,7 +37,8 @@ public class OperationTest {
         assertThat(mensuel.activeACetteDate(LocalDate.of(2025, 2, 27))).isFalse();
 
         final Operation annuel = new Operation(4L, 1L, 5L, "Annuel", BigDecimal.TEN,
-                TypeTransaction.RECETTE, TypeFrequence.ANNUEL, 2, LocalDate.of(2025, 5, 10), null, null);
+                TypeTransaction.RECETTE, TypeFrequence.ANNUEL, 2, LocalDate.of(2025, 5, 10), null,
+                null);
         assertThat(annuel.activeACetteDate(LocalDate.of(2026, 5, 10))).isFalse();
         assertThat(annuel.activeACetteDate(LocalDate.of(2027, 5, 10))).isTrue();
     }

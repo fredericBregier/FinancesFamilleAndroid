@@ -1,5 +1,7 @@
 package org.famille.finances.backend.operation;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.famille.finances.metier.dto.TypeFrequence;
 import org.famille.finances.metier.dto.TypeTransaction;
 import org.junit.Test;
@@ -7,8 +9,6 @@ import org.junit.Test;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class OperationEntityTest {
 

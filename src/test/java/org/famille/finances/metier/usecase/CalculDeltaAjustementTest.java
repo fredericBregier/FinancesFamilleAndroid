@@ -1,5 +1,14 @@
 package org.famille.finances.metier.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import org.famille.finances.metier.dto.Compte;
 import org.famille.finances.metier.dto.Operation;
 import org.famille.finances.metier.dto.Perequation;
@@ -21,15 +30,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 public class CalculDeltaAjustementTest {
 
@@ -80,7 +80,7 @@ public class CalculDeltaAjustementTest {
     @Test
     public void cacheProjection_enregistreEtRecupere() {
         final YearMonth m1 = YearMonth.of(2025, 1);
-        final var entree = new CalculDeltaAjustement.EntreeCacheProjectionMois(
+        final CalculDeltaAjustement.EntreeCacheProjectionMois entree = new CalculDeltaAjustement.EntreeCacheProjectionMois(
                 new BigDecimal("500.00"), false);
 
         calculDelta.mettreEnCacheProjectionCompte(1L, Map.of(m1, entree));
@@ -89,30 +89,30 @@ public class CalculDeltaAjustementTest {
 
     @Test
     public void calculerResumeAnnuelCompte_avecRecettesDepensesEtVirement() {
-        LocalDate debutAnnee = LocalDate.of(2025, 1, 1);
+        final LocalDate debutAnnee = LocalDate.of(2025, 1, 1);
 
-        Operation recette = new Operation(
+        final Operation recette = new Operation(
                 1L, 1L, 10L, "Salaire",
                 new BigDecimal("2000.00"),
                 TypeTransaction.RECETTE,
                 TypeFrequence.UNIQUE, 1,
                 LocalDate.of(2025, 1, 25), null, null
         );
-        Operation depense = new Operation(
+        final Operation depense = new Operation(
                 2L, 1L, 11L, "Courses",
                 new BigDecimal("300.00"),
                 TypeTransaction.DEPENSE,
                 TypeFrequence.UNIQUE, 1,
                 LocalDate.of(2025, 2, 10), null, null
         );
-        Operation virement = new Operation(
+        final Operation virement = new Operation(
                 3L, 1L, 1L, "Virement épargne",
                 new BigDecimal("500.00"),
                 TypeTransaction.DEPENSE,
                 TypeFrequence.UNIQUE, 1,
                 LocalDate.of(2025, 3, 5), null, UUID.randomUUID()
         );
-        Perequation pereq = new Perequation(
+        final Perequation pereq = new Perequation(
                 4L, 1L, LocalDate.of(2025, 4, 1),
                 new BigDecimal("1800.00"), "Ajustement",
                 TypeTransaction.PEREQUATION, false
@@ -128,7 +128,7 @@ public class CalculDeltaAjustementTest {
         when(interet.calculInteretQuinzaine(any(), any(), any()))
                 .thenReturn(BigDecimal.ZERO);
 
-        ResumeAnnuelCompte resume = calculDelta.calculerResumeAnnuelCompte(1L, debutAnnee);
+        final ResumeAnnuelCompte resume = calculDelta.calculerResumeAnnuelCompte(1L, debutAnnee);
 
         assertNotNull(resume);
         assertEquals(1L, resume.compteId());
@@ -136,12 +136,14 @@ public class CalculDeltaAjustementTest {
 
     @Test
     public void invaliderTousDeltas_et_invaliderCacheProjectionCompte_neLeventPasException() {
-        YearMonth ym1 = YearMonth.of(2025, 1);
-        YearMonth ym2 = YearMonth.of(2025, 2);
+        final YearMonth ym1 = YearMonth.of(2025, 1);
+        final YearMonth ym2 = YearMonth.of(2025, 2);
 
         calculDelta.mettreEnCacheProjectionCompte(1L, Map.of(
-                ym1, new CalculDeltaAjustement.EntreeCacheProjectionMois(new BigDecimal("100"), false),
-                ym2, new CalculDeltaAjustement.EntreeCacheProjectionMois(new BigDecimal("200"), true)
+                ym1,
+                new CalculDeltaAjustement.EntreeCacheProjectionMois(new BigDecimal("100"), false),
+                ym2,
+                new CalculDeltaAjustement.EntreeCacheProjectionMois(new BigDecimal("200"), true)
         ));
 
         assertTrue(calculDelta.recupererCacheProjectionPlage(1L, ym1, ym2).isPresent());

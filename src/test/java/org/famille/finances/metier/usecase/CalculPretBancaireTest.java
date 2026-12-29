@@ -1,11 +1,11 @@
 package org.famille.finances.metier.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 public class CalculPretBancaireTest {
 
@@ -36,9 +36,11 @@ public class CalculPretBancaireTest {
     @Test
     public void casLimitesEtErreurs() {
         final LocalDate d = LocalDate.of(2025, 1, 1);
-        assertThat(CalculPretBancaire.calculerMensualite(BigDecimal.ZERO, BigDecimal.ONE, 12, 0, d).valide())
+        assertThat(CalculPretBancaire.calculerMensualite(BigDecimal.ZERO, BigDecimal.ONE, 12, 0, d)
+                .valide())
                 .isFalse();
-        assertThat(CalculPretBancaire.calculerCapital(BigDecimal.ZERO, BigDecimal.ONE, 12, 0, d).valide())
+        assertThat(CalculPretBancaire.calculerCapital(BigDecimal.ZERO, BigDecimal.ONE, 12, 0, d)
+                .valide())
                 .isFalse();
         assertThat(CalculPretBancaire.calculerDuree(
                 new BigDecimal("100000.00"), new BigDecimal("10.00"),

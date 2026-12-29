@@ -1,5 +1,9 @@
 package org.famille.finances.metier.proxy;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import org.famille.finances.backend.compte.CompteRepository;
 import org.famille.finances.backend.nature.NatureRepository;
 import org.famille.finances.backend.operation.OperationRepository;
@@ -26,10 +30,6 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 public class MetierInterfaceTest {
 
     @Mock
@@ -50,11 +50,13 @@ public class MetierInterfaceTest {
                 compteRepository, natureRepository, perequationRepository, operationRepository);
     }
 
-    private Compte compte(final long id, final LocalDate dateDebut, final TreeMap<LocalDate, TauxInteret> taux) {
+    private Compte compte(final long id, final LocalDate dateDebut,
+                          final TreeMap<LocalDate, TauxInteret> taux) {
         return new Compte(id, "Compte " + id, BigDecimal.TEN, dateDebut, TypeCompte.COURANT, taux);
     }
 
-    private Operation operation(final long id, final long idCompte, final long idNature, final LocalDate debut) {
+    private Operation operation(final long id, final long idCompte, final long idNature,
+                                final LocalDate debut) {
         return new Operation(id, idCompte, idNature, "Op " + id, BigDecimal.TEN,
                 TypeTransaction.DEPENSE, TypeFrequence.UNIQUE, 1, debut, debut, null);
     }
@@ -144,7 +146,9 @@ public class MetierInterfaceTest {
 
         assertThat(metier.dernierPerequationAvantDate(2L, d, Optional.empty())).contains(p);
         assertThat(metier.interetADate(2L, d)).contains(p);
-        assertThat(metier.listerPerequationsPourCompte(2L, d, d, Optional.of(true))).containsExactly(p);
+        assertThat(
+                metier.listerPerequationsPourCompte(2L, d, d, Optional.of(true))).containsExactly(
+                p);
         assertThat(metier.listerPerequationsPourNature(4L)).containsExactly(p);
         assertThat(metier.listerInteretsPlage(2L, d, d)).containsExactly(p);
         assertThat(metier.listerPerequationsPlage(2L, d, d)).containsExactly(p);
