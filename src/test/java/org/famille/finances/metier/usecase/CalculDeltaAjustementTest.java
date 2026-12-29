@@ -80,8 +80,9 @@ public class CalculDeltaAjustementTest {
     @Test
     public void cacheProjection_enregistreEtRecupere() {
         final YearMonth m1 = YearMonth.of(2025, 1);
-        final CalculDeltaAjustement.EntreeCacheProjectionMois entree = new CalculDeltaAjustement.EntreeCacheProjectionMois(
-                new BigDecimal("500.00"), false);
+        final CalculDeltaAjustement.EntreeCacheProjectionMois entree =
+                new CalculDeltaAjustement.EntreeCacheProjectionMois(
+                        new BigDecimal("500.00"), false);
 
         calculDelta.mettreEnCacheProjectionCompte(1L, Map.of(m1, entree));
         assertThat(calculDelta.recupererCacheProjectionPlage(1L, m1, m1)).isPresent();

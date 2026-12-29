@@ -183,7 +183,7 @@ public final class PerequationRepository {
         final String sql = "SELECT " + COLONNES + " FROM " + TABLE +
                 " WHERE idcompte = ? AND type IN (?, ?) AND date >= ? AND date <= ? ORDER BY date" +
                 " ASC";
-        final String[] args = new String[]{
+        final String[] args = {
                 String.valueOf(idCompte),
                 TypeTransaction.INTERET.name(),
                 String.valueOf(TypeTransaction.INTERET.ordinal()),
@@ -199,7 +199,7 @@ public final class PerequationRepository {
         final String sql = "SELECT " + COLONNES + " FROM " + TABLE +
                 " WHERE idcompte = ? AND type IN (?, ?) AND date >= ? AND date <= ? ORDER BY date" +
                 " ASC";
-        final String[] args = new String[]{
+        final String[] args = {
                 String.valueOf(idCompte),
                 TypeTransaction.PEREQUATION.name(),
                 String.valueOf(TypeTransaction.PEREQUATION.ordinal()),

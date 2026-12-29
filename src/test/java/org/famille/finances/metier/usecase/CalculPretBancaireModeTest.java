@@ -8,7 +8,8 @@ public class CalculPretBancaireModeTest {
 
     @Test
     public void modeCalculPret_exposeDesLibellesNonVides() {
-        for (final CalculPretBancaire.ModeCalculPret mode : CalculPretBancaire.ModeCalculPret.values()) {
+        for (final CalculPretBancaire.ModeCalculPret mode :
+                CalculPretBancaire.ModeCalculPret.values()) {
             assertThat(mode.libelle()).isNotBlank();
         }
         assertThat(CalculPretBancaire.ModeCalculPret.values()).isNotEmpty();

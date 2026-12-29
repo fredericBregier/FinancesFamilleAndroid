@@ -4,6 +4,7 @@ import org.famille.finances.metier.outils.GestionEuros;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
+import java.time.Clock;
 import java.time.LocalDate;
 
 /**
@@ -24,7 +25,8 @@ public final class CalculPretBancaire {
                                                             final int dureeMois,
                                                             final int decalageMois,
                                                             final LocalDate datePret) {
-        final LocalDate dPret = datePret != null ? datePret : LocalDate.now();
+        final LocalDate dPret =
+                datePret != null ? datePret : LocalDate.now(Clock.systemDefaultZone());
         final int diff = Math.max(0, decalageMois);
         if (capital == null || capital.compareTo(BigDecimal.ZERO) <= 0 || dureeMois <= 0) {
             return erreur(dPret, diff, "Le capital et la durée doivent être strictement positifs.");
@@ -58,7 +60,8 @@ public final class CalculPretBancaire {
                                                          final int dureeMois,
                                                          final int decalageMois,
                                                          final LocalDate datePret) {
-        final LocalDate dPret = datePret != null ? datePret : LocalDate.now();
+        final LocalDate dPret =
+                datePret != null ? datePret : LocalDate.now(Clock.systemDefaultZone());
         final int diff = Math.max(0, decalageMois);
         if (mensualite == null || mensualite.compareTo(BigDecimal.ZERO) <= 0 || dureeMois <= 0) {
             return erreur(dPret, diff,
@@ -81,7 +84,8 @@ public final class CalculPretBancaire {
                                                        final BigDecimal tauxAnnuelPct,
                                                        final int decalageMois,
                                                        final LocalDate datePret) {
-        final LocalDate dPret = datePret != null ? datePret : LocalDate.now();
+        final LocalDate dPret =
+                datePret != null ? datePret : LocalDate.now(Clock.systemDefaultZone());
         final int diff = Math.max(0, decalageMois);
         if (capital == null || capital.compareTo(BigDecimal.ZERO) <= 0 || mensualite == null ||
                 mensualite.compareTo(BigDecimal.ZERO) <= 0) {
@@ -128,7 +132,8 @@ public final class CalculPretBancaire {
                 mensualiteActuelle == null ? BigDecimal.ZERO :
                         mensualiteActuelle.max(BigDecimal.ZERO));
         final LocalDate dBase =
-                dateProchaineEcheance != null ? dateProchaineEcheance : LocalDate.now();
+                dateProchaineEcheance != null ? dateProchaineEcheance :
+                        LocalDate.now(Clock.systemDefaultZone());
 
         if (capRest.compareTo(BigDecimal.ZERO) <= 0) {
             return new EtatPretVivant(BigDecimal.ZERO, taux, mens, BigDecimal.ZERO, BigDecimal.ZERO,

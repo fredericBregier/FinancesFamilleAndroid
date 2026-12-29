@@ -107,7 +107,7 @@ public class ServiceProjection {
                 if (pereqAvant != null) {
                     final List<OperationAffichage> ops = calculParMois.genererListeOperationsMois(
                             precharge, courant.atDay(1), pereqAvant);
-                    final boolean neg = aSoldeIntermediaireNegatif(compte.id(), courant, ops,
+                    final boolean neg = aSoldeIntermediaireNegatif(courant, ops,
                             pereqAvant.montantReel());
                     aCacher.put(courant,
                             new CalculDeltaAjustement.EntreeCacheProjectionMois(
@@ -173,7 +173,7 @@ public class ServiceProjection {
                 if (pereqAvant != null) {
                     final List<OperationAffichage> ops = calculParMois.genererListeOperationsMois(
                             compte.id(), courant.atDay(1), pereqAvant);
-                    final boolean neg = aSoldeIntermediaireNegatif(compte.id(), courant, ops,
+                    final boolean neg = aSoldeIntermediaireNegatif(courant, ops,
                             pereqAvant.montantReel());
                     aCacher.put(courant,
                             new CalculDeltaAjustement.EntreeCacheProjectionMois(
@@ -190,8 +190,7 @@ public class ServiceProjection {
         return passagesParMois;
     }
 
-    private boolean aSoldeIntermediaireNegatif(final long compteId,
-                                               final YearMonth mois,
+    private boolean aSoldeIntermediaireNegatif(final YearMonth mois,
                                                final List<OperationAffichage> ops,
                                                final BigDecimal soldeInitial) {
         final LocalDate debutMois = mois.atDay(1);

@@ -52,6 +52,7 @@ jacoco {
 }
 
 tasks.register<JacocoReport>("jacocoTestDebugUnitTestReport") {
+    description = "Jacoco Tes Debug Unit Test Report"
     dependsOn("testDebugUnitTest")
 
     reports {

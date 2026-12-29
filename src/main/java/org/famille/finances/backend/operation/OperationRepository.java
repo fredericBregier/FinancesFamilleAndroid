@@ -60,7 +60,7 @@ public final class OperationRepository {
                 "(debut >= ? AND debut < ? AND typeFrequence IN (?, ?)) " +
                 "OR (debut < ? AND (fin >= ? OR fin IS NULL) AND typeFrequence NOT IN (?, ?))" +
                 ") ORDER BY " + ORDRE;
-        final String[] args = new String[]{String.valueOf(idNature), debutIntervalle.toString(),
+        final String[] args = {String.valueOf(idNature), debutIntervalle.toString(),
                 finIntervalle.toString(), uniqueName, uniqueOrd, finIntervalle.toString(),
                 debutIntervalle.toString(), uniqueName, uniqueOrd};
         return lireListe(sql, args);
@@ -82,7 +82,7 @@ public final class OperationRepository {
                 "(debut >= ? AND debut <= ? AND typeFrequence IN (?, ?)) " +
                 "OR (debut <= ? AND (fin >= ? OR fin IS NULL) AND typeFrequence NOT IN (?, ?))" +
                 ") ORDER BY " + ORDRE;
-        final String[] args = new String[]{
+        final String[] args = {
                 String.valueOf(idCompte),
                 dateDebut.toString(),
                 dateFinInclusive.toString(),
@@ -102,7 +102,7 @@ public final class OperationRepository {
                 "OR (debut <= ? AND (fin >= ? OR fin IS NULL) AND typeFrequence NOT IN (?, ?))" +
                 ") ORDER BY " + ORDRE;
         final String[] args =
-                new String[]{String.valueOf(idCompte), date.toString(), uniqueName, uniqueOrd,
+                {String.valueOf(idCompte), date.toString(), uniqueName, uniqueOrd,
                         date.toString(), date.toString(), uniqueName, uniqueOrd};
         return lireListe(sql, args).stream().filter(op -> op.activeACetteDate(date)).toList();
     }
