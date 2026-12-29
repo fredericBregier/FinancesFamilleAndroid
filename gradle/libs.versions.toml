@@ -11,6 +11,7 @@ desugar = "2.1.5"
 junit = "4.13.2"
 assertj = "3.27.7"
 mockito = "5.25.0"
+robolectric = "4.18.1"
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -34,3 +35,4 @@ assertj = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
