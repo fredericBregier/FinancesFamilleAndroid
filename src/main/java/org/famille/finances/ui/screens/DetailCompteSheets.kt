@@ -252,7 +252,7 @@ private fun OperationSheetContent(
                 montantTexte = initial?.montant()?.toPlainString() ?: "",
                 typeTransaction = initial?.typeTransaction() ?: TypeTransaction.DEPENSE,
                 typeFrequence = initial?.typeFrequence() ?: TypeFrequence.UNIQUE,
-                frequenceTexte = (initial?.frequence() ?: 1).toString(),
+                frequenceTexte = (initial?.frequence()?.takeIf { it > 0 } ?: 1).toString(),
                 date = dateInitiale,
                 dateDebut = initial?.debut() ?: dateInitiale,
                 dateFin = initial?.fin()
