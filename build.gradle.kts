@@ -16,8 +16,8 @@ android {
         applicationId = "org.famille.finances.android"
         minSdk = 31
         targetSdk = 36
-        versionCode = 9       // entier à incrémenter à chaque mise à jour
-        versionName = "1.0.8"   // version lisible affichée à l'utilisateur
+        versionCode = 10       // entier à incrémenter à chaque mise à jour
+        versionName = "1.0.9"   // version lisible affichée à l'utilisateur
     }
 
     compileOptions {

@@ -50,11 +50,24 @@ class ComptesViewModel(
         rafraichir()
     }
 
-    fun rafraichir(compteCibleId: Long? = null) {
+    fun changerAnnee(nouvelleAnnee: Int) {
+        val current = (_state.value as? UiState.Ready)?.data
+        if (current != null && current.anneeSelectionnee == nouvelleAnnee) return
+        rafraichir(current?.compteSelectionneId, nouvelleAnnee)
+    }
+
+    private fun calculerDateReference(annee: Int): LocalDate {
+        val aujourdHui = LocalDate.now()
+        return if (annee == aujourdHui.year) aujourdHui else LocalDate.of(annee, 12, 31)
+    }
+
+    fun rafraichir(compteCibleId: Long? = null, anneeCible: Int? = null) {
         val currentData = (_state.value as? UiState.Ready)?.data
         val selectedId = compteCibleId ?: currentData?.compteSelectionneId
         val mois = currentData?.moisSelectionne ?: YearMonth.now()
-        val refDate = LocalDate.now()
+        val annee = anneeCible ?: currentData?.anneeSelectionnee ?: LocalDate.now().year
+        val refDate = calculerDateReference(annee)
+        val dateLimiteSolde = refDate.withDayOfMonth(1).plusMonths(1)
 
         viewModelScope.launch {
             if (currentData == null) {
@@ -66,7 +79,8 @@ class ComptesViewModel(
                     val comptes = metier.listerComptes()
                     val resumes = comptes.map { compte ->
                         CompteResumeUi(
-                            compte = compte, soldeActuel = calculerSolde(metier, compte, refDate),
+                            compte = compte,
+                            soldeActuel = calculerSolde(metier, compte, dateLimiteSolde),
                             deltaAnnuel = calculerDeltaAnnuel(metier, compte, refDate)
                         )
                     }
@@ -81,7 +95,8 @@ class ComptesViewModel(
 
                     ComptesScreenState(
                         comptes = resumes, compteSelectionneId = actifId,
-                        moisSelectionne = mois, soldeMois = actifId?.let { id ->
+                        moisSelectionne = mois, anneeSelectionnee = annee,
+                        soldeMois = actifId?.let { id ->
                             resumes.firstOrNull { it.compte.id() == id }?.soldeActuel
                         }, deltaMois = actifId?.let { id ->
                             resumes.firstOrNull { it.compte.id() == id }?.deltaAnnuel?.delta()

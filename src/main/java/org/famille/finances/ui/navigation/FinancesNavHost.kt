@@ -362,6 +362,10 @@ fun FinancesNavHost(
                             erreurEditionCompte = null
                             afficherCreationCompte = false
                             compteEnEdition = compte
+                        },
+                        anneeReference = readyData?.anneeSelectionnee ?: LocalDate.now().year,
+                        onChangeAnnee = { nouvelleAnnee ->
+                            comptesVm.changerAnnee(nouvelleAnnee)
                         })
                 }
             }

@@ -13,6 +13,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.Month;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
@@ -21,7 +23,11 @@ import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class CalculDeltaAjustement {
-    private final Map<Long, ResumeAnnuelCompte> resultatDeltaAnnuelMap = new ConcurrentHashMap<>();
+    private record CleDeltaAnnuel(long compteId, int annee) {
+    }
+
+    private final Map<CleDeltaAnnuel, ResumeAnnuelCompte> resultatDeltaAnnuelMap =
+            new ConcurrentHashMap<>();
     private final Map<Long, NavigableMap<YearMonth, EntreeCacheProjectionMois>>
             cacheProjectionParCompte = new ConcurrentHashMap<>();
     private final MetierInterface metierInterface;
@@ -37,10 +43,13 @@ public class CalculDeltaAjustement {
     }
 
     public void invalideDeltaCompte(final long compteId, final LocalDate dateDeModification) {
-        final ResumeAnnuelCompte resultatDeltaAnnuel = resultatDeltaAnnuelMap.get(compteId);
-        if (resultatDeltaAnnuel != null &&
-                resultatDeltaAnnuel.dateReference().isAfter(dateDeModification.minusDays(1))) {
-            resultatDeltaAnnuelMap.remove(compteId);
+        if (dateDeModification == null) {
+            resultatDeltaAnnuelMap.keySet().removeIf(cle -> cle.compteId() == compteId);
+        } else {
+            final LocalDate limite = dateDeModification.minusDays(1);
+            resultatDeltaAnnuelMap.entrySet().removeIf(
+                    entry -> entry.getKey().compteId() == compteId &&
+                            entry.getValue().dateReference().isAfter(limite));
         }
         statistiquesDepensesNatureService.invaliderCacheCompte(compteId);
         invaliderCacheProjectionCompte(compteId, dateDeModification);
@@ -48,17 +57,19 @@ public class CalculDeltaAjustement {
 
     public ResumeAnnuelCompte calculerResumeAnnuelCompte(final long compteId,
                                                          final LocalDate dateReference) {
-        if (resultatDeltaAnnuelMap.containsKey(compteId)) {
-            return resultatDeltaAnnuelMap.get(compteId);
-        }
         final int annee = dateReference.getYear();
+        final CleDeltaAnnuel cle = new CleDeltaAnnuel(compteId, annee);
+        final ResumeAnnuelCompte enCache = resultatDeltaAnnuelMap.get(cle);
+        if (enCache != null) {
+            return enCache;
+        }
         final LocalDate debutAnnee = LocalDate.of(annee, Month.JANUARY, 1);
         final LocalDate finAnnee = LocalDate.of(annee, Month.DECEMBER, 31);
 
         final Compte compte = metierInterface.recupererCompte(compteId).orElseThrow();
         final Optional<Perequation> derniereManuelleOpt =
                 metierInterface.dernierPerequationAvantDate(compteId, finAnnee,
-                        Optional.of(Boolean.FALSE));
+                        Optional.of(Boolean.FALSE)).filter(p -> !p.date().isBefore(debutAnnee));
 
         final LocalDate dateLimite = derniereManuelleOpt.map(Perequation::date).orElse(null);
         final LocalDate dateResultat = dateLimite != null ? dateLimite : finAnnee;
@@ -67,12 +78,17 @@ public class CalculDeltaAjustement {
         BigDecimal recettes = BigDecimal.ZERO;
         BigDecimal depenses = BigDecimal.ZERO;
 
+        final List<Operation> operationsPlage =
+                metierInterface.recupererOperationsPlage(compteId, debutAnnee, finAnnee);
+        final Map<LocalDate, List<Operation>> operationsParJour =
+                indexerOperationsParJour(operationsPlage, debutAnnee, finAnnee);
+
         LocalDate curseur = debutAnnee;
         while (!curseur.isAfter(finAnnee)) {
             final boolean avantDateLimite = dateLimite != null && curseur.isBefore(dateLimite);
 
             final List<Operation> operationsJour =
-                    metierInterface.recupererOperationsADate(compteId, curseur);
+                    operationsParJour.getOrDefault(curseur, List.of());
 
             BigDecimal mouvementSoldeJour = BigDecimal.ZERO;
             if (!operationsJour.isEmpty()) {
@@ -134,13 +150,32 @@ public class CalculDeltaAjustement {
         final ResumeAnnuelCompte resumeAnnuelCompte =
                 new ResumeAnnuelCompte(compteId, dateResultat, delta, recettesArrondies,
                         depensesArrondies);
-        resultatDeltaAnnuelMap.put(compteId, resumeAnnuelCompte);
+        resultatDeltaAnnuelMap.put(cle, resumeAnnuelCompte);
         return resumeAnnuelCompte;
     }
 
     private boolean estVirementNatureVirement(final Operation operation) {
         return operation.virement() != null &&
                 operation.idNature() == ConfigurationFinancesService.ID_VIREMENT_OPERATION;
+    }
+
+    private static Map<LocalDate, List<Operation>> indexerOperationsParJour(
+            final List<Operation> operationsPlage, final LocalDate debutAnnee,
+            final LocalDate finAnnee) {
+        final Map<LocalDate, List<Operation>> parJour = new HashMap<>();
+        if (operationsPlage == null || operationsPlage.isEmpty()) {
+            return parJour;
+        }
+        LocalDate curseur = debutAnnee;
+        while (!curseur.isAfter(finAnnee)) {
+            for (final Operation op : operationsPlage) {
+                if (op != null && op.activeACetteDate(curseur)) {
+                    parJour.computeIfAbsent(curseur, t -> new ArrayList<>()).add(op);
+                }
+            }
+            curseur = curseur.plusDays(1);
+        }
+        return parJour;
     }
 
     private BigDecimal determinerSoldeDepartDebutAnnee(final Compte compte,
@@ -185,10 +220,8 @@ public class CalculDeltaAjustement {
         }
     }
 
-    public Optional<NavigableMap<YearMonth, EntreeCacheProjectionMois>>
-    recupererCacheProjectionPlage(final long compteId,
-                                  final YearMonth moisDebut,
-                                  final YearMonth moisFin) {
+    public Optional<NavigableMap<YearMonth, EntreeCacheProjectionMois>> recupererCacheProjectionPlage(
+            final long compteId, final YearMonth moisDebut, final YearMonth moisFin) {
         final NavigableMap<YearMonth, EntreeCacheProjectionMois> map =
                 cacheProjectionParCompte.get(compteId);
         if (map == null) {
@@ -209,9 +242,8 @@ public class CalculDeltaAjustement {
         }
     }
 
-    public void mettreEnCacheProjectionCompte(
-            final long compteId,
-            final Map<YearMonth, EntreeCacheProjectionMois> entrees) {
+    public void mettreEnCacheProjectionCompte(final long compteId,
+                                              final Map<YearMonth, EntreeCacheProjectionMois> entrees) {
         if (entrees == null || entrees.isEmpty()) {
             return;
         }
@@ -222,9 +254,6 @@ public class CalculDeltaAjustement {
         }
     }
 
-    public record EntreeCacheProjectionMois(
-            BigDecimal soldeDebutMois,
-            boolean passageNegatif
-    ) {
+    public record EntreeCacheProjectionMois(BigDecimal soldeDebutMois, boolean passageNegatif) {
     }
 }

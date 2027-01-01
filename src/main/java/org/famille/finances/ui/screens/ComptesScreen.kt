@@ -101,14 +101,15 @@ fun ComptesRootScreen(
     onToggleVueAnnuelle: () -> Unit = {}, modifier: Modifier = Modifier,
     onVoirTaux: (Compte) -> Unit = {}, editionActif: Boolean = false,
     onEditerCompte: (Compte) -> Unit = {}, recettesAnnuelles: BigDecimal? = null,
-    depensesAnnuelles: BigDecimal? = null, anneeReference: Int = LocalDate.now().year
+    depensesAnnuelles: BigDecimal? = null, anneeReference: Int = LocalDate.now().year,
+    onChangeAnnee: (Int) -> Unit = {}
 ) {
     if (detailState == null) {
         ListeComptesScreen(
             comptes = comptes, onSelectCompte = onSelectCompte, onVoirTaux = onVoirTaux,
             modifier = modifier, editionActif = editionActif, onEditerCompte = onEditerCompte,
             recettesAnnuelles = recettesAnnuelles, depensesAnnuelles = depensesAnnuelles,
-            anneeReference = anneeReference
+            anneeReference = anneeReference, onChangeAnnee = onChangeAnnee
         )
     } else {
         DetailCompteScreen(
@@ -125,7 +126,8 @@ private fun ListeComptesScreen(
     comptes: List<CompteResumeUi>, onSelectCompte: (Long) -> Unit, onVoirTaux: (Compte) -> Unit,
     modifier: Modifier = Modifier, editionActif: Boolean = false,
     onEditerCompte: (Compte) -> Unit = {}, recettesAnnuelles: BigDecimal? = null,
-    depensesAnnuelles: BigDecimal? = null, anneeReference: Int = LocalDate.now().year
+    depensesAnnuelles: BigDecimal? = null, anneeReference: Int = LocalDate.now().year,
+    onChangeAnnee: (Int) -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -136,7 +138,25 @@ private fun ListeComptesScreen(
             modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Comptes", style = MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Comptes", style = MaterialTheme.typography.titleLarge)
+                IconButton(onClick = { onChangeAnnee(anneeReference - 1) }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Année précédente"
+                    )
+                }
+                Text(
+                    text = anneeReference.toString(), style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                IconButton(onClick = { onChangeAnnee(anneeReference + 1) }) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = "Année suivante"
+                    )
+                }
+            }
             if (recettesAnnuelles != null || depensesAnnuelles != null) {
                 val rec = recettesAnnuelles ?: BigDecimal.ZERO
                 val dep = depensesAnnuelles ?: BigDecimal.ZERO
@@ -201,8 +221,7 @@ private fun ListeComptesScreen(
                                 GestionEuros.formaterMontant(
                                     item.compte.balanceInitial()
                                 )
-                            } €)",
-                            style = MaterialTheme.typography.bodySmall,
+                            } €)", style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         val hasTaux = !item.compte.tauxInterets().isNullOrEmpty()
@@ -215,10 +234,8 @@ private fun ListeComptesScreen(
                             if (delta != null) {
                                 val deltaVal = delta.delta()
                                 val signe = if (deltaVal > BigDecimal.ZERO) "+" else ""
-                                val dateRefFmt =
-                                    delta.dateDerniereCorrection()
-                                        ?.let { GestionDates.formaterDate(it) }
-                                        ?: ""
+                                val dateRefFmt = delta.dateDerniereCorrection()
+                                    ?.let { GestionDates.formaterDate(it) } ?: ""
                                 val suffixeDate =
                                     if (dateRefFmt.isNotBlank()) " ($dateRefFmt)" else ""
                                 Text(
@@ -226,8 +243,7 @@ private fun ListeComptesScreen(
                                         GestionEuros.formaterMontant(
                                             deltaVal
                                         )
-                                    } €$suffixeDate",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    } €$suffixeDate", style = MaterialTheme.typography.bodySmall,
                                     color = if (deltaVal >= BigDecimal.ZERO) Color(
                                         0xFF2E7D32
                                     ) else MaterialTheme.colorScheme.error,
@@ -318,10 +334,9 @@ private fun DetailCompteScreen(
                     state.dernierePerequation?.let { p ->
                         Text(
                             "Péréqu. : ${p.montantReel()} € (${
-                                p.date().let { GestionDates.formaterDate(it) }
-                            })", style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                            p.date().let { GestionDates.formaterDate(it) }
+                        })", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -350,8 +365,7 @@ private fun DetailCompteScreen(
                         if (state.vueAnnuelle) state.moisCourant.minusYears(1)
                         else state.moisCourant.minusMonths(1)
                     )
-                },
-                modifier = Modifier.height(36.dp)
+                }, modifier = Modifier.height(36.dp)
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
@@ -360,12 +374,11 @@ private fun DetailCompteScreen(
             }
             Text(
                 if (state.vueAnnuelle) {
-                    "Année ${state.moisCourant.year}"
-                } else {
-                    state.moisCourant.let { GestionDates.formaterMoisAnnee(it) }
-                        .replaceFirstChar { it.titlecase(Locale.FRENCH) }
-                },
-                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium,
+                "Année ${state.moisCourant.year}"
+            } else {
+                state.moisCourant.let { GestionDates.formaterMoisAnnee(it) }
+                    .replaceFirstChar { it.titlecase(Locale.FRENCH) }
+            }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium,
                 modifier = Modifier
                     .clickable { afficherSelecteurMois = true }
                     .padding(horizontal = 12.dp, vertical = 6.dp))
@@ -375,8 +388,7 @@ private fun DetailCompteScreen(
                         if (state.vueAnnuelle) state.moisCourant.plusYears(1)
                         else state.moisCourant.plusMonths(1)
                     )
-                },
-                modifier = Modifier.height(36.dp)
+                }, modifier = Modifier.height(36.dp)
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowForward,
@@ -421,8 +433,7 @@ private fun DetailCompteScreen(
                         GestionEuros.formaterMontant(
                             soldeFinMois
                         )
-                    } €",
-                    modifier = Modifier.padding(12.dp), fontWeight = FontWeight.SemiBold
+                    } €", modifier = Modifier.padding(12.dp), fontWeight = FontWeight.SemiBold
                 )
             }
         }
@@ -443,9 +454,8 @@ private fun DetailCompteScreen(
                 val meta = buildString {
                     append(
                         "${
-                            op.date().let { GestionDates.formaterDate(it) }
-                        } • ${op.typeTransaction().name}"
-                    )
+                        op.date().let { GestionDates.formaterDate(it) }
+                    } • ${op.typeTransaction().name}")
                     if (!nomNature.isNullOrBlank()) {
                         append(" • $nomNature")
                     }
@@ -454,11 +464,10 @@ private fun DetailCompteScreen(
                         append(" • $freqLabel")
                     }
                 }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onOperationClick(op) }
-                        .padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween,
+                Row(modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOperationClick(op) }
+                    .padding(vertical = 5.dp), horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(op.label() ?: "", fontWeight = FontWeight.Medium)
@@ -476,8 +485,7 @@ private fun DetailCompteScreen(
                         }
                         Text(
                             "${GestionEuros.formaterMontant(op.montant())} €",
-                            fontWeight = FontWeight.SemiBold,
-                            color = couleurMontant
+                            fontWeight = FontWeight.SemiBold, color = couleurMontant
                         )
                         val soldeNegatif = ligne.soldeApres.compareTo(BigDecimal.ZERO) < 0
                         Box(
